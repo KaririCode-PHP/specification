@@ -1,0 +1,16 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*~
+
+# Python (tools/)
+__pycache__/
+*.pyc
+.venv/
+
+# Build / tmp
+/tmp/
+*.tmp

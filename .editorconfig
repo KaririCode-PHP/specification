@@ -1,0 +1,19 @@
+# EditorConfig — aligns with PER Coding Style basics
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.md]
+indent_size = 2
+trim_trailing_whitespace = false  # trailing spaces can be meaningful in Markdown
+
+[*.py]
+indent_size = 4
+
+[*.{yml,yaml,json}]
+indent_size = 2
