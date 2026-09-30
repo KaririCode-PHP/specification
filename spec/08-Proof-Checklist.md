@@ -1,85 +1,87 @@
-# KaririCode Specification V4.3.2 — Proof Checklist
+# KaririCode Specification V4.3.3 — Proof Checklist
 
-> **Module 08 of the KaririCode Specification V4.3.2 (ARFA 1.3).** Verification that the standard's claims hold, by the strongest available means — not a rubber stamp. Per §29 / E-006 (no score inflation), an all-green badge would itself be suspect; the honest residual is stated plainly.
-
-**Verdict legend:** ✅ PROVEN (in-sandbox script) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
+> **KaririCode Specification V4.3.3 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
-## A. Structural soundness — *mechanically verified on V4.3.2*
+**Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
-| # | Claim | Result | Verdict |
-|---|---|---|---|
-| A1 | Sections §1–§33 contiguous, no gaps | true | ✅ |
-| A2 | Every `§N` cross-reference resolves | 0 broken (3 inline-bold labels noted) | ✅ |
-| A3 | Every errata reference defined/glossed | E-023…E-039 expanded; E-001…E-022 glossed | ✅ |
-| A4 | Code fences balanced | even | ✅ |
-| A5 | No expression-bodied **named** methods (the V4.1 defect) | **0** | ✅ |
-| A6 | Braces/parens balanced in every PHP block | **0 imbalances** | ✅ |
-| A7 | Every PHP snippet passes `php -l` on PHP 8.4 | **NOT RUN — no PHP runtime, network disabled** | ⚠️ OPEN |
+## Tools used for this version
 
-> **A7** is environmental, not a content defect: lint is unavailable in this sandbox. Compilation is *manually verified + RFC-cited* (§C). A5/A6 catch the specific defect classes that broke V4.1, but are not a full parse. To close A7: run `php -l` + PHPStan locally over the snippets.
+PHP **8.4.23** and **8.5.8** (`php -l` plus execution, through `tools/php_snippets.py`); PHP-CS-Fixer 3.95.27 (`@PER-CS`); markdownlint-cli2 0.23.2, the version bundled by the pinned CI action; actionlint 1.7.12; zizmor 1.30.1; cffconvert 2.0.0; the EditorConfig cores for Python and JavaScript (3.0.2); Python 3.9 to 3.13 (through uv) for `tools/verify.py`.
 
-## B. Dogfooding — *the spec obeys its own rules*
+## A. PHP examples: compiled, not just read
 
-| # | Claim | Result | Verdict |
-|---|---|---|---|
-| B1–B4 | Spec's own code has no `toArray`/`fromArray`/`jsonSerialize`, no `Manager`/`Helper`/`Util`, no magic methods, no `Interface`-suffixed identifiers | clean | ✅ |
-| B5 | The "no `Interface` suffix" rule vs the ecosystem's `ExceptionInterface` | **RESOLVED in V4.3.1 (E-035):** narrow carve-out for sanctioned base/root contracts (§16.3); ban retained for capability interfaces | ✅ |
+| # | Claim | Evidence | Verdict |
+| --- | --- | --- | --- |
+| A1 | All 14 PHP examples compile, link and load without a warning on PHP 8.4.23 and 8.5.8 | `tools/php_snippets.py`, also run by CI | ✅ |
+| A2 | Two V4.3.2 examples (§5.2, §8.2) did not compile: *"Hooked properties cannot be readonly"* | `php -l` on both versions; fixed by E-040 | ✅ |
+| A3 | The §8.2 implementation links against the interface the spec itself defines | autoloading between examples in `tools/php_snippets.py` | ✅ |
+| A4 | The spec's PHP follows PER Coding Style | PHP-CS-Fixer `@PER-CS`: `fn (` and the missing blank line after `namespace` were real and are fixed (E-046). Its one remaining suggestion, removing the blank line between attributed parameters, is allowed by PER-CS 3.1 (section 12.2); the tool implements 3.0 | ✅ / ⚖️ |
 
-## C. PHP 8.4 feature validity — *verified external*
+## B. Runtime behavior behind the rules (PHP 8.4.23 and 8.5.8)
 
-Property hooks, asymmetric visibility (`private(set)`), readonly classes, interface properties, `match` as a method name (semi-reserved), `ReflectionClass::newInstanceWithoutConstructor()` — all real, shipped features (php.net). 🔎
+| # | Rule | Observed | Verdict |
+| --- | --- | --- | --- |
+| B1 | Both VO forms are immutable (§5.2) | writes throw `Error` (readonly property; virtual get-only property) | ✅ |
+| B2 | `setValue()` runs `set` hooks (§9.2) | legacy row rejected by the hook | ✅ |
+| B3 | Scope-bound closures run `set` hooks (§9.2) | legacy row rejected by the hook | ✅ |
+| B4 | `setRawValue()` bypasses `set` hooks (§9.2) | legacy value stored | ✅ |
+| B5 | `setRawValue()` initializes a `readonly` property from outside its class | value stored | ✅ |
+| B6 | A `readonly` property cannot be re-initialized through Reflection, so refresh builds a new instance | `Error` | ✅ |
+| B7 | `setRawValue()` on a virtual property throws, so hydrators skip `isVirtual()` | `Error` | ✅ |
+| B8 | `private(set)` blocks external writes; the report satisfies the interface properties (§8.2) | `Error`; class links | ✅ |
 
-## D. Security-mapping accuracy — *verified external*
+## C. Repository and CI: audited with specialized tools
 
-| Claim | Verdict |
-|---|---|
-| OWASP ASVS 5.0 — May 2025, ~350 requirements, 17 chapters, 3 levels | 🔎 |
-| OWASP Top 10:2025 — A03 Supply-Chain & A10 Exceptional-Conditions new; SSRF → A01; A02 → #2 | 🔎 |
-| PER Coding Style supersedes PSR-12 for PHP 8+ | 🔎 |
-| ASVS ch.1 = Encoding & Sanitization; §1.2.x = Injection Prevention | 🔎 |
+| # | Claim | Evidence | Verdict |
+| --- | --- | --- | --- |
+| C1 | Every Markdown file, `spec/` included, passes markdownlint with the repository config | markdownlint-cli2 0.23.2: 0 violations (V4.3.2: 242 as CI ran it) | ✅ |
+| C2 | The workflow is well-formed | actionlint: no findings | ✅ |
+| C3 | The workflow follows supply-chain hardening (§32): SHA-pinned actions, no persisted credentials | zizmor, pedantic persona included: no findings (V4.3.2: 4 unpinned actions, 2 credential warnings) | ✅ |
+| C4 | `CITATION.cff` is valid | cffconvert: valid against schema 1.2.0 | ✅ |
+| C5 | `.editorconfig` resolves the same way in the Python and JavaScript cores | both resolve `trim_trailing_whitespace = false` for Markdown | ✅ |
+| C6 | `tools/verify.py` runs on Python 3.9, 3.10, 3.11, 3.12 and 3.13 | V4.3.2's script raised `SyntaxError` on 3.10 and 3.11 | ✅ |
+| C7 | `tools/verify.py` catches the blind spots measured in the V4.3.2 review | controlled mutations: a dangling subsection reference, an undefined erratum id, version drift in a module header, a zero-argument getter, a hook in a readonly class; all caught | ✅ |
+| C8 | `tools/php_snippets.py` catches real compile and link errors | mutations: hook in a readonly class; implementation that no longer matches its interface; both caught | ✅ |
 
-## E. Ecosystem grounding — *the two decisions, checked against real code*
+## D. External sources
 
-| # | Claim | Verdict |
-|---|---|---|
-| E1 | `Contract\Result\*` = `ValidationResult`/`SanitizationResult`/`TransformationResult` | 🧩 |
-| E2 | `Contract\Exception\*` = `ExceptionInterface`,`Validation`,`NotFound`,`ContainerFailure`,`Configuration`,`Protocol`,`Runtime` | 🧩 |
-| E3 | Authorization: `AuthorizationResult` + `Decision` (Granted/Denied/Abstain), fail-closed | 🧩 |
-| E4 | Reconstitution: Data Mapper + `ReflectionHydrator`/`ReadonlyHydrator` via `newInstanceWithoutConstructor()` | 🧩 |
-| E5 | Reconstitution does not re-validate (validation optional post-hydration) | 🧩 |
-| E6 | Failure vocabulary `catch*`/`reject*`/`prevent*`/`handle*` (StoryDrivenFlow) | 🧩 |
-| E7 | `find()` nullable vs `get()` throws `NotFound` | **RESOLVED in V4.3.1 (E-036):** labelled a RECOMMENDED convention that fixes the ecosystem's current `find()` inconsistency, with a migration note (§9.3) | ✅/🧩 |
-| E8 | `Async\Promise` exists as the L2 carrier | 🧩 |
-| E9 | Literature Map (Fowler/Evans/Vernon) corroborated by the `Repository` contract's own citations | 🧩 |
+| # | Claim | Source | Verdict |
+| --- | --- | --- | --- |
+| D1 | Hooks on readonly properties are a language restriction since PHP 8.4, and the RFC to relax it was declined | PHPStan error identifier `property.hookReadOnly`; wiki.php.net RFC *Readonly hooks* (status: Declined) | 🔎 |
+| D2 | `ReflectionProperty::setRawValue()` bypasses `set` hooks and throws on virtual properties | php.net manual | 🔎 |
+| D3 | PHP-FIG's naming bylaw suffixes every interface and binds only FIG-released code | php-fig.org, *PSR Naming Conventions* | 🔎 |
+| D4 | PER Coding Style 3.1 is the current version | php-fig.org/per/coding-style | 🔎 |
+| D5 | NIST SP 800-63-4 is final (31 July 2025) and supersedes 800-63-3 | csrc.nist.gov | 🔎 |
+| D6 | The OWASP Top 10:2025 list matches §21 | owasp.org/Top10/2025 | 🔎 |
+| D7 | Pinning to a full commit SHA is the only immutable way to reference an action | GitHub Actions security-hardening guide | 🔎 |
 
-## F. ARFA-level integrity — *verified on V4.3.2*
+## E. Ecosystem grounding
 
-| # | Claim | Verdict |
-|---|---|---|
-| F1 | P5 formal definition matches its prose (four signals incl. profiling) | **RESOLVED in V4.3.2 (E-038):** formula now includes `∧ ∃ profile(op)` | ✅ |
-| F2 | ARFA provenance is accurate (no false "unchanged from 1.2") | **RESOLVED in V4.3.2 (E-039):** ARFA changelog added (§3.1); ARFA correctly stays 1.3 | ✅ |
-| F3 | No principle added/removed/redefined by the V4.x work → no ARFA bump | argued from the principle set; L1/L2 already in 1.3 | ⚖️ |
+| # | Claim | Evidence | Verdict |
+| --- | --- | --- | --- |
+| E1 | Hybrid error model: domain Result objects plus `Contract\Exception\*` (§8) | carried from V4.3 (E-032) | 🧩 |
+| E2 | `kariricode/authorization` ships `AuthorizationResult` as `final readonly class` with `isGranted()`/`isDenied()` query methods | component source; basis of E-040's default VO form | 🧩 |
+| E3 | `kariricode/validator`'s `ValidationResult` is a mutable accumulator with `merge()`, exposing `isValid()`/`getErrors()` methods | component source; basis of E-042 | 🧩 |
+| E4 | `kariricode/contract ^4.1` names shared contracts with the `Interface` suffix (Configurator ADR-007) | ADR-007; basis of E-043 | 🧩 |
+| E5 | The ORM hydrates with `newInstanceWithoutConstructor()` plus Reflection or bound closures | ORM source; E-041 migration applies | 🧩 |
 
-## G. Design theses — *defensible positions, not theorems*
+## F. Still open
 
-Axiom "Type-Safety > Performance Raw"; "prefer deep modules" (Ousterhout); connascence (Page-Jones); make-illegal-states-unrepresentable (Minsky/Wlaschin); the hybrid error model (Meyer's CQS + ecosystem). All literature-backed stances. ⚖️ (the error model is additionally 🧩 grounded.)
+| # | Item | Why it is open | Verdict |
+| --- | --- | --- | --- |
+| F1 | CI has not yet run on GitHub | its three jobs were reproduced locally with the same tool versions; closes on the first push | ⚠️ |
+| F2 | The `v4.3.3` tag must be signed | only the author's key can sign (`git tag -s`) | ⚠️ |
+| F3 | Naming convention for `kariricode/contract` | author decision (E-043) | ⚠️ |
+| F4 | Copyright holder: personal name or the brand owner | author decision | ⚠️ |
+| F5 | PHPStan at level max over the examples | the examples reference domain types they do not define, by design; compile and load is the gate | ⚖️ |
 
-## H. Previously-flagged empirical claim
+## Final verdict (V4.3.3)
 
-| # | Claim | Verdict |
-|---|---|---|
-| H1 | Immutability "+0–18% CPU" | **RESOLVED in V4.3.1 (E-037):** unsupported figure removed; cost stated qualitatively (§1.1) | ✅ |
+The claim that closed V4.3.2, "structurally sound", was true but insufficient: the examples had never met a compiler. V4.3.3 closes that gap. Every PHP example now compiles, links and loads on PHP 8.4 and 8.5, in CI as well as here; the rules behind the examples were tested at runtime; and the repository passes the linters and the Actions security audit it previously failed. What remains open is listed in section F: one environmental item (the first CI run on GitHub), one action only the author can take (signing the tag), and two decisions that belong to the author.
 
 ---
 
-## Final verdict (V4.3.2)
-
-**Every content-level gap the earlier checklist found is now closed** (B5, E7, G1 in V4.3.1; F1/F2 in V4.3.2). What is **proven** mechanically: structural integrity, cross-reference resolution, errata completeness, the two V4.1 compile-defect classes are gone, and the spec's own examples obey its antipattern bans. What is **verified/grounded**: PHP-8.4 features, security-standard facts, ARFA integrity, and the core of both architectural decisions against the real KaririCode code. What remains **open** is a single *environmental* item — **A7**, full `php -l` compilation, which this sandbox cannot run (no PHP; network disabled). That is the only honest qualifier on the "correct" claim, and it is closable by linting the snippets locally.
-
----
-
-*KaririCode Specification **V4.3.2** — ARFA 1.3. Module: Proof Checklist.*
-*Sources: in-sandbox scripts; php.net; OWASP ASVS 5.0 & Top 10:2025; PHP-FIG PER; prior KaririCode build sessions.*
-*© 2025–2026 Walmir Silva. MIT.*
+*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

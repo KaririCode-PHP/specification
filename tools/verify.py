@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""
-KaririCode Specification — self-validation.
+"""KaririCode Specification: structural and consistency self-validation.
 
-Checks, over spec/*.md:
-  1. every module carries the version stamp from /VERSION;
-  2. global sections (## N.) are contiguous 1..N with no gaps;
-  3. every referenced section (§N) resolves to a defined section;
-  4. code fences are balanced in every file;
-  5. dogfooding — the spec's own PHP examples obey its own antipatterns
-     (no toArray/fromArray/jsonSerialize, no Manager/Helper/Util classes,
-      no magic __get/__set/__call, no expression-bodied named methods).
+Requires Python >= 3.9. No third-party dependencies.
+Compile-checking the PHP examples is a separate tool: tools/php_snippets.py.
 
-Exit code 0 on success, 1 on any failure. No third-party dependencies.
+Checks:
+  1. Version consistency: VERSION, CITATION.cff, the top CHANGELOG entry, the
+     README badge, the `"spec"` keys, and the header and footer of every module.
+  2. Global sections (`## N.`) are contiguous from 1.
+  3. Every `§N` and `§N.M` reference resolves (a `### N.M` heading or a
+     `**N.M ...` inline label). `§` is reserved for this specification;
+     external documents are cited as "PER-CS 3.1, section 2.3".
+  4. Every `E-NNN` reference resolves, the errata ids are contiguous from
+     E-001, and every advertised "E-001 … E-NNN" range matches the last id.
+  5. Code fences are balanced in every Markdown file.
+  6. Dogfooding: the spec's own PHP obeys its antipattern bans (§18) and
+     PER-CS 3.1, including the ban on hooks in readonly classes (§11).
+
+Exit status: 0 when every check passes, 1 otherwise.
 """
 from __future__ import annotations
+
 import glob
 import os
 import re
@@ -22,67 +29,163 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "spec")
 
+SECTION_HEADING = re.compile(r"^## (\d+)\.", re.M)
+SUBSECTION_HEADING = re.compile(r"^### (\d+)\.(\d+)\b", re.M)
+SUBSECTION_LABEL = re.compile(r"\*\*(\d+)\.(\d+) ")
+SECTION_REF = re.compile(r"§(\d+)(?:\.(\d+))?")
+ERRATUM_HEADING = re.compile(r"^### E-(\d{3})\b", re.M)
+ERRATUM_REF = re.compile(r"\bE-(\d{3})\b")
+ERRATA_RANGE = re.compile(r"E-001\s*…\s*E-(\d{3})")
+VERSION_STAMP = re.compile(r"V(\d+\.\d+\.\d+)")
+PHP_BLOCK = re.compile(r"```php\n(.*?)```", re.S)
 
-def fail(msg: str, bucket: list[str]) -> None:
-    bucket.append(msg)
+BANNED_PHP = [
+    ("toArray()/fromArray()/jsonSerialize() (§9)", re.compile(r"\b(toArray|fromArray|jsonSerialize)\s*\(")),
+    ("Manager/Helper/Util class (§18)", re.compile(r"class\s+\w*(Manager|Helper|Util)\b")),
+    ("magic __get/__set/__call (§18)", re.compile(r"function\s+__(get|set|call)\b")),
+    ("expression-bodied named method", re.compile(r"function\s+\w+\s*\([^;{]*\)\s*(?::\s*[\w\\|?]+)?\s*=>")),
+    ("zero-argument getX() accessor (§18)", re.compile(r"function\s+get[A-Z]\w*\s*\(\s*\)")),
+    ("setX() mutator (§18)", re.compile(r"function\s+set[A-Z]\w*\s*\(")),
+    ("`fn (` with a space (PER-CS 3.1, section 7.1)", re.compile(r"\bfn\s+\(")),
+    ("hook on a readonly property (§11)", re.compile(r"\breadonly\s+[\w\\?|]+\s+\$\w+\s*\{\s*(get|set)\b")),
+]
+HOOK = re.compile(r"\$\w+\s*\{\s*(get|set)\b")
+READONLY_CLASS = re.compile(r"\breadonly\s+class\s+\w+[^{]*\{")
+
+
+def read(path: str) -> str:
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
+def class_body(code: str, open_brace: int) -> str:
+    depth = 0
+    for index in range(open_brace, len(code)):
+        if code[index] == "{":
+            depth += 1
+        elif code[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return code[open_brace:index]
+    return code[open_brace:]
+
+
+def check_versions(version: str, modules: dict, errors: list) -> None:
+    citation = re.search(r'^version:\s*"?([\d.]+)"?', read(os.path.join(ROOT, "CITATION.cff")), re.M)
+    if not citation or citation.group(1) != version:
+        errors.append("CITATION.cff version does not match VERSION " + version)
+
+    changelog = re.search(r"^## \[(\d+\.\d+\.\d+)\]", read(os.path.join(ROOT, "CHANGELOG.md")), re.M)
+    if not changelog or changelog.group(1) != version:
+        errors.append("top CHANGELOG.md entry does not match VERSION " + version)
+
+    readme = read(os.path.join(ROOT, "README.md"))
+    if "`Version " + version + "`" not in readme:
+        errors.append("README.md badge does not show `Version " + version + "`")
+
+    for name, text in [("README.md", readme)] + sorted(modules.items()):
+        for found in re.findall(r'"spec":\s*"([\d.]+)"', text):
+            if found != version:
+                errors.append(name + ': "spec" key is ' + found + ", expected " + version)
+
+    for name, text in sorted(modules.items()):
+        lines = text.splitlines()
+        rules = [i for i, line in enumerate(lines) if line.strip() == "---"]
+        footer = lines[rules[-1] + 1:] if rules else lines[-3:]
+        for part, chunk in (("header", lines[:4]), ("footer", footer)):
+            stamps = VERSION_STAMP.findall("\n".join(chunk))
+            if version not in stamps:
+                errors.append(name + ": " + part + " lacks V" + version)
+            for stamp in stamps:
+                if stamp != version:
+                    errors.append(name + ": " + part + " carries V" + stamp + ", expected V" + version)
+
+
+def check_sections(combined: str, errors: list) -> list:
+    sections = sorted({int(n) for n in SECTION_HEADING.findall(combined)})
+    if not sections or sections != list(range(1, sections[-1] + 1)):
+        missing = sorted(set(range(1, (sections or [0])[-1] + 1)) - set(sections))
+        errors.append("global sections are not contiguous; missing " + str(missing))
+
+    defined = set(sections)
+    subsections = {(int(a), int(b)) for a, b in SUBSECTION_HEADING.findall(combined)}
+    subsections |= {(int(a), int(b)) for a, b in SUBSECTION_LABEL.findall(combined)}
+    for major, minor in sorted(set(SECTION_REF.findall(combined))):
+        if int(major) not in defined:
+            errors.append("broken reference §" + major)
+        elif minor and (int(major), int(minor)) not in subsections:
+            errors.append("broken reference §" + major + "." + minor)
+    return sections
+
+
+def check_errata(modules: dict, readme: str, errors: list) -> int:
+    errata_text = modules.get("07-Changelog-and-Errata.md", "")
+    defined = {int(n) for n in ERRATUM_HEADING.findall(errata_text)}
+    summary = re.search(r"^> \*\*Carried-forward summary\.\*\*.*$", errata_text, re.M)
+    if summary:
+        defined |= {int(n) for n in ERRATUM_REF.findall(summary.group(0))}
+    last = max(defined) if defined else 0
+    missing = sorted(set(range(1, last + 1)) - defined)
+    if missing:
+        errors.append("errata ids are not contiguous; missing " + ", ".join("E-%03d" % n for n in missing))
+
+    for name, text in sorted(modules.items()):
+        for ref in sorted({int(n) for n in ERRATUM_REF.findall(text)} - defined):
+            errors.append(name + ": reference to undefined erratum E-%03d" % ref)
+
+    # Only the places that advertise the full range: the README, the index and
+    # the errata module's header (the body also cites historical sub-ranges).
+    advertised = [("README.md", readme), ("00-README.md", modules.get("00-README.md", "")),
+                  ("07 header", "\n".join(errata_text.splitlines()[:4]))]
+    for name, text in advertised:
+        for found in ERRATA_RANGE.findall(text):
+            if int(found) != last:
+                errors.append(name + ": advertises E-001 … E-" + found + ", last defined is E-%03d" % last)
+    return last
+
+
+def check_php(combined: str, errors: list) -> int:
+    blocks = PHP_BLOCK.findall(combined)
+    code = "\n".join(blocks)
+    for label, pattern in BANNED_PHP:
+        if pattern.search(code):
+            errors.append("spec's own PHP violates: " + label)
+    for match in READONLY_CLASS.finditer(code):
+        if HOOK.search(class_body(code, match.end() - 1)):
+            errors.append("spec's own PHP declares a hook inside a readonly class (§11)")
+    return len(blocks)
 
 
 def main() -> int:
-    errors: list[str] = []
-
-    version = open(os.path.join(ROOT, "VERSION")).read().strip()
-    files = sorted(glob.glob(os.path.join(SPEC, "*.md")))
-    if not files:
+    errors: list = []
+    version = read(os.path.join(ROOT, "VERSION")).strip()
+    paths = sorted(glob.glob(os.path.join(SPEC, "*.md")))
+    if not paths:
         print("no spec/*.md found", file=sys.stderr)
         return 1
 
-    combined = ""
-    for f in files:
-        text = open(f, encoding="utf-8").read()
-        combined += "\n" + text
-        name = os.path.basename(f)
+    modules = {os.path.basename(p): read(p) for p in paths}
+    combined = "\n".join(modules.values())
+    readme = read(os.path.join(ROOT, "README.md"))
 
-        # 1. version stamp
-        if version not in text:
-            fail(f"{name}: missing version stamp {version!r}", errors)
+    markdown = glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True)
+    for path in sorted(markdown):
+        if read(path).count("```") % 2:
+            errors.append(os.path.relpath(path, ROOT) + ": unbalanced code fences")
 
-        # 4. balanced fences
-        if text.count("```") % 2 != 0:
-            fail(f"{name}: unbalanced ``` code fences", errors)
+    check_versions(version, modules, errors)
+    sections = check_sections(combined, errors)
+    last_erratum = check_errata(modules, readme, errors)
+    php_blocks = check_php(combined, errors)
 
-    # 2. contiguous global sections
-    secs = sorted({int(m) for m in re.findall(r"^## (\d+)\.", combined, re.M)})
-    if secs and secs != list(range(1, secs[-1] + 1)):
-        gaps = sorted(set(range(1, secs[-1] + 1)) - set(secs))
-        fail(f"section numbering not contiguous; missing: {gaps}", errors)
-
-    # 3. cross-reference resolution
-    defined = set(secs)
-    referenced = {int(s) for s, _ in re.findall(r"§(\d+)(?:\.(\d+))?", combined)}
-    broken = sorted(referenced - defined)
-    if broken:
-        fail(f"broken section cross-references: §{broken}", errors)
-
-    # 5. dogfooding on PHP blocks
-    code = "\n".join(re.findall(r"```php\n(.*?)```", combined, re.S))
-    banned = {
-        "toArray()/fromArray()/jsonSerialize()": r"\b(toArray|fromArray|jsonSerialize)\s*\(",
-        "Manager/Helper/Util class": r"class\s+\w*(Manager|Helper|Util)\b",
-        "magic __get/__set/__call": r"function\s+__(get|set|call)\b",
-        "expression-bodied named method": r"function\s+\w+\s*\([^;{]*\)\s*(?::\s*[\w\\\|\?]+)?\s*=>",
-    }
-    for label, pat in banned.items():
-        if re.search(pat, code):
-            fail(f"spec's own examples violate its antipattern: {label}", errors)
-
-    # report
-    print(f"KaririCode Specification v{version} — verifying {len(files)} modules")
-    print(f"  sections present: §1..§{secs[-1] if secs else 0}")
-    print(f"  errata blocks: {len(re.findall(r'^### E-\d+', combined, re.M))}")
+    print("KaririCode Specification v" + version + ": " + str(len(paths)) + " modules")
+    print("  sections §1..§" + str(sections[-1] if sections else 0)
+          + " · errata E-001..E-%03d" % last_erratum
+          + " · " + str(php_blocks) + " PHP examples")
     if errors:
         print("\nFAILED:")
-        for e in errors:
-            print(f"  - {e}")
+        for error in errors:
+            print("  - " + error)
         return 1
     print("\nAll checks passed.")
     return 0

@@ -26,7 +26,7 @@ conduct which could reasonably be considered inappropriate.
 ## Enforcement
 
 Instances of unacceptable behavior may be reported to the maintainer at
-**walmir.silva@kariricode.org**. All complaints will be reviewed and investigated
+<walmir.silva@kariricode.org>. All complaints will be reviewed and investigated
 promptly and fairly. Maintainers are obligated to respect the privacy and
 security of the reporter.
 

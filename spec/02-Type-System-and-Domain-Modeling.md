@@ -1,6 +1,6 @@
-# KaririCode Specification V4.3.2 — Part II — Type System & Domain Modeling
+# KaririCode Specification V4.3.3 — Part II — Type System & Domain Modeling
 
-> **KaririCode Specification V4.3.2 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.3.3 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -27,7 +27,7 @@ final readonly class CreateUserInput
 }
 ```
 
-**Rules.** No methods except `__construct`. No `toArray()`/`fromArray()`/`jsonSerialize()` (§9). No `set` hooks. `get` hooks only for pure derivations.
+**Rules.** No methods except `__construct`. No `toArray()`/`fromArray()`/`jsonSerialize()` (§9). **No property hooks:** a `readonly class` makes every property readonly, and PHP rejects hooks on readonly properties (§11, E-040). A DPO carries data; derivations belong to its consumer.
 
 ### 5.2 Value Object  *(canonical: Evans/Fowler Value Object)*
 
@@ -39,7 +39,8 @@ final readonly class EmailAddress
     private function __construct(public string $address)
     {
         if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException("Invalid email: {$address}");
+            // Never echo the rejected value into the message: it is PII (§23.7).
+            throw new InvalidArgumentException('Invalid email address.');
         }
     }
 
@@ -48,14 +49,43 @@ final readonly class EmailAddress
         return new self($address);
     }
 
-    // Computed property via get hook (valid on readonly classes)
-    public string $domain {
-        get => substr(strrchr($this->address, '@'), 1) ?: '';
+    // Derived value as a query method: a readonly class cannot declare hooks (§11).
+    public function domain(): string
+    {
+        $at = strrpos($this->address, '@');
+
+        return $at === false ? '' : substr($this->address, $at + 1);
     }
 
     public function equals(self $other): bool
     {
         return $this->address === $other->address;
+    }
+}
+```
+
+This is the ecosystem's own idiom: `kariricode/authorization` exposes `AuthorizationResult::isGranted()` the same way (§8.2).
+
+**Alternative form: property-style derivations.** When a derived value must read as a property, drop `readonly` from the *class* and declare every backed property `readonly` instead; the derivation becomes a get-only virtual hook. Immutability then rests on each property rather than on the class, so the conformance suite checks that every non-virtual property of such a VO is `readonly` (§29.2). Both forms compile and stay immutable on PHP 8.4 and 8.5.
+
+```php
+final class EmailAddress
+{
+    private function __construct(public readonly string $address)
+    {
+        if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Invalid email address.');
+        }
+    }
+
+    public static function from(string $address): self
+    {
+        return new self($address);
+    }
+
+    // Virtual and get-only: writing it throws Error, like writing a readonly property.
+    public string $domain {
+        get => substr($this->address, (int) strrpos($this->address, '@') + 1);
     }
 }
 ```
@@ -88,13 +118,13 @@ final class Order
 ### 5.4 Decision Matrix
 
 | Characteristic | DPO | Value Object | Entity |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Canonical term | Command / Input Model | Value Object | Entity |
-| PHP keyword | `final readonly class` | `final readonly class` | `final class` |
+| PHP keyword | `final readonly class` | `final readonly class` (default); `final class` with every backed property `readonly` (alternative, §5.2) | `final class` |
 | Mutability | Immutable | Immutable | Controlled mutation |
 | Identity | None (transient) | By value | By ID |
-| Behavior | None | Derived only | Rich domain logic |
-| `set` hooks | **Prohibited** | **Prohibited** | Validation on assign |
+| Behavior | None | Derived only: query methods, or get-only virtual hooks in the alternative form | Rich domain logic |
+| Property hooks | **Prohibited** (compile error on readonly, §11) | **Prohibited** in the default form; get-only virtual hooks in the alternative form | `get` for derivations; `set` for validation on assign |
 | Named constructors | No | Yes (`::from`, `::of`) | No (use factories/DI) |
 | Serialization methods | **Prohibited** | **Prohibited** | **Prohibited** |
 
@@ -103,7 +133,7 @@ final class Order
 The highest-leverage type rule. Where a primitive can hold invalid data, introduce a type that cannot.
 
 | Smell (primitive obsession) | Replacement |
-|---|---|
+| --- | --- |
 | `string $email` validated repeatedly | `EmailAddress` value object |
 | `int $percentage` (0–100 assumed) | `Percentage` value object (validated once) |
 | `?DateTime $start, ?DateTime $end` (order unchecked) | `DateRange` enforcing `start ≤ end` |
@@ -141,7 +171,7 @@ final class ShoppingCart // Aggregate Root
     {
         return array_reduce(
             $this->lines,
-            static fn (Quantity $sum, CartLine $line): Quantity => $sum->plus($line->quantity),
+            static fn(Quantity $sum, CartLine $line): Quantity => $sum->plus($line->quantity),
             Quantity::zero(),
         );
     }
@@ -149,7 +179,7 @@ final class ShoppingCart // Aggregate Root
     public Money $total {
         get => array_reduce(
             $this->lines,
-            static fn (Money $sum, CartLine $line): Money => $sum->plus($line->subtotal),
+            static fn(Money $sum, CartLine $line): Money => $sum->plus($line->subtotal),
             Money::zero(),
         );
     }
@@ -163,7 +193,7 @@ KaririCode does not pick a single error mechanism; it uses the **hybrid the ecos
 ### 8.1 Failure Taxonomy — the tie-breaker
 
 | Class | Example | Mechanism |
-|---|---|---|
+| --- | --- | --- |
 | **Validation / sanitization / transformation** (collect-all) | bad input on a DPO, form errors | **Domain Result object** — `Contract\Result\ValidationResult` etc. (gather *every* error) |
 | **Decision that may legitimately not succeed** | authorization; a "find" that may be empty | **Result value object** (`AuthorizationResult` + `Decision`) or nullable; **fail closed** |
 | **State-transition / invariant guard** (caller contract breach) | confirm a non-draft order; null where non-null required | **Throw a domain exception** (`Contract\Exception\*`), **fail fast**; pair with a `canX()` query (§8.5) |
@@ -174,18 +204,21 @@ KaririCode does not pick a single error mechanism; it uses the **hybrid the ecos
 
 ### 8.2 Domain Result objects (the canonical mechanism)
 
-These already live in `Contract\Result\*`. They collect a structured outcome instead of throwing, so callers handle it explicitly and a UI can surface *all* problems at once.
+These live in `Contract\Result\*` and in the components that produce them. They collect a structured outcome instead of throwing, so callers handle it explicitly and a UI can surface *all* problems at once.
 
 ```php
 namespace KaririCode\Contract\Result;
 
-/** Structured validation outcome: collects ALL errors, never throws. */
+/**
+ * Collecting Parameter (Beck): gathers ALL errors during one validation pass
+ * and never throws. Request-scoped (§12); read-only once returned.
+ */
 interface ValidationResult
 {
     public bool $isValid { get; }
 
-    /** @return list<ValidationError> */
-    public function getErrors(): array;
+    /** @var list<ValidationError> */
+    public array $errors { get; }
 
     public function addError(string $property, string $message, string $code): void;
 
@@ -194,29 +227,71 @@ interface ValidationResult
 }
 ```
 
-A decision-style result is the same idea with a domain enum (as Authorization does):
+An implementation satisfies both interface properties with PHP 8.4 features: asymmetric visibility for the stored list, a get-only virtual hook for the derived flag.
+
+```php
+namespace KaririCode\Validator\Result;
+
+use KaririCode\Contract\Result\ValidationError;
+use KaririCode\Contract\Result\ValidationResult;
+
+final class ValidationReport implements ValidationResult
+{
+    /** @var list<ValidationError> */
+    public private(set) array $errors = [];
+
+    public bool $isValid {
+        get => $this->errors === [];
+    }
+
+    public function addError(string $property, string $message, string $code): void
+    {
+        $this->errors[] = new ValidationError($property, $message, $code);
+    }
+
+    public function merge(ValidationResult $other): void
+    {
+        array_push($this->errors, ...$other->errors);
+    }
+}
+```
+
+**Why a mutable result does not break P1.** A `ValidationResult` is a **Collecting Parameter** (Beck, 1997): a transient accumulator that lives for one validation pass. It mutates only while collecting, is request-scoped (never held by a shared service, §12), and is read-only once returned. It is not a Value Object, so P1's value immutability does not apply to it. Its data is exposed through interface properties, not `getX()` accessors (§18).
+
+> **Ecosystem status (E-042).** `kariricode/validator`'s `ValidationResult` currently exposes `isValid()` and `getErrors()` as methods. Migration without a break: add the `$isValid`/`$errors` properties now (a PHP class may declare a property and a method with the same name), mark the methods `@deprecated`, and remove them on the next major.
+
+A decision-style result is the same idea with a domain enum. `kariricode/authorization` ships it as a `final readonly class` whose derived answers are **query methods**, not hooks:
 
 ```php
 final readonly class AuthorizationResult
 {
     private function __construct(
         public Decision $decision,            // pure enum: Granted | Denied | Abstain
-        public string $policyName,
-        public ?string $reason,
+        public string $reason,                // audit only: never rendered to the requester
         public \DateTimeImmutable $evaluatedAt,
+        public ?string $policyName = null,
     ) {}
 
-    public static function granted(string $policy, \DateTimeImmutable $at): self
-    {
-        return new self(Decision::Granted, $policy, null, $at);
+    public static function granted(
+        string $reason,
+        \DateTimeImmutable $at,
+        ?string $policyName = null,
+    ): self {
+        return new self(Decision::Granted, $reason, $at, $policyName);
     }
 
-    public static function denied(string $policy, string $reason, \DateTimeImmutable $at): self
-    {
-        return new self(Decision::Denied, $policy, $reason, $at);
+    public static function denied(
+        string $reason,
+        \DateTimeImmutable $at,
+        ?string $policyName = null,
+    ): self {
+        return new self(Decision::Denied, $reason, $at, $policyName);
     }
 
-    public bool $isGranted { get => $this->decision === Decision::Granted; }
+    public function isGranted(): bool
+    {
+        return $this->decision === Decision::Granted;
+    }
 }
 ```
 
@@ -230,8 +305,14 @@ public function authorize(Identity $identity, Action $action): AuthorizationResu
     try {
         return $this->policy->evaluate($identity, $action);
     } catch (\Throwable $e) {
-        $this->observer->securityEvent('authz_evaluation_error', $e);                       // A09:2025
-        return AuthorizationResult::denied('fail-closed', 'evaluation_error', $this->clock->now()); // A10:2025
+        $this->observer->securityEvent('authz_evaluation_error', $e); // A09:2025
+
+        // A10:2025: resolve to the safe state; never fail open.
+        return AuthorizationResult::denied(
+            'evaluation_error',
+            $this->clock->now(),
+            policyName: 'fail-closed',
+        );
     }
 }
 ```
@@ -284,10 +365,12 @@ For P2 pipeline composition (§3) a small `Result<T, E>` with `map`/`flatMap`/`m
 Both directions of the persistence/transport boundary obey one principle: **domain objects neither serialize nor rebuild themselves.** The infrastructure layer owns the conversion.
 
 ### 9.1 Serialization (out)
+
 State is exposed via `public readonly` properties; native `json_encode()` handles them. Custom shaping lives in a presentation/infrastructure adapter, never on the domain object.
 
 ```php
 namespace KaririCode\Contract;
+
 /** Marker. Safe for json_encode() via public readonly properties. No methods. */
 interface SerializableData {}
 ```
@@ -303,26 +386,38 @@ final readonly class UserApiTransformer
 }
 ```
 
-### 9.2 Reconstitution (in)  *(the ORM's existing Data Mapper / Hydrator)*
+### 9.2 Reconstitution (in)  *(the ORM's Data Mapper / Hydrator; corrected by E-041)*
 
-Validating constructors and `private(set)` make domain objects safe to *create* but hard to *rebuild* from a row — by design. Reconstitution is therefore the job of a **Data Mapper** (Fowler, *PoEAA*) with a `Hydrator`, exactly as the ORM already implements (`ReflectionHydrator`, `ReadonlyHydrator`):
+Validating constructors, `private(set)` and `set` hooks make domain objects safe to *create* but hard to *rebuild* from a row, by design. Reconstitution is therefore the job of a **Data Mapper** (Fowler, *PoEAA*) with a `Hydrator`, as the ORM implements (`ReflectionHydrator`, `ReadonlyHydrator`):
 
-- The hydrator builds the instance with **`newInstanceWithoutConstructor()`** and assigns properties by reflection (cached `ReflectionClass` + bound closures for speed) — **bypassing the validating constructor**.
-- Reconstitution **does not re-validate.** A row was validated on the way in; re-running constructor invariants on read is wasteful and would wrongly reject legacy data. (Integrity of stored data is an A08 concern handled at write time and by signing, not by re-validation on read.)
+- The hydrator builds the instance with **`newInstanceWithoutConstructor()`**, bypassing the validating constructor, and caches `ReflectionClass`/`ReflectionProperty` per class.
+- It writes backed properties with **`ReflectionProperty::setRawValue()`** (PHP 8.4+). `setValue()` and scope-bound closures both run `set` hooks, which would re-validate every row and reject legacy data; `setRawValue()` does not. The bound-closure fast path is valid only for properties without a `set` hook.
+- It **skips virtual properties** (`ReflectionProperty::isVirtual()`): they have no backing store, and writing one throws `Error`.
+- A `readonly` property initializes **once**; re-initializing it through Reflection throws `Error`. A *refresh* therefore hydrates a **new instance** instead of mutating the old one.
+- Reconstitution **does not re-validate.** A row was validated on the way in; re-running invariants on read is wasteful and would wrongly reject legacy data. (Integrity of stored data is an A08 concern handled at write time and by signing, not by re-validation on read.)
 - Types are resolved from the **PHP type hint** via the `TypeRegistry` (not from the column name); embedded value objects map by column prefix.
 - Domain objects expose **no `fromArray()`** and no setters; the only reconstitution surface is the hydrator in the persistence layer.
 
 ```php
-// Persistence layer — reconstitutes WITHOUT invoking the validating constructor
-$ref = $this->reflectionFor($class);
+// Persistence layer: no validating constructor, no set hooks, no re-validation.
+$ref = $this->reflectionFor($class);                 // cached per class
 $entity = $ref->newInstanceWithoutConstructor();
+
 foreach ($metadata->fields as $field) {
     $prop = $ref->getProperty($field->propertyName);
-    $prop->setValue($entity, $this->types->get($this->resolvePropertyType($prop))->toPHP($row[$field->column]));
+    if ($prop->isVirtual()) {
+        continue;                                    // computed: nothing stored to restore
+    }
+
+    $type = $this->resolvePropertyType($prop);
+    $prop->setRawValue($entity, $this->types->get($type)->toPHP($row[$field->column]));
 }
 ```
 
+Every rule above is exercised on PHP 8.4 and 8.5 in `08-Proof-Checklist.md`.
+
 ### 9.3 Repository lookup contract  *(RECOMMENDED convention — E-036)*
+
 Two distinct intents deserve two distinct methods: `find()` returns the entity **or `null`** (the empty case is expected — §8.1); `get()` returns the entity or **throws `NotFound`** (absence is a breach the caller asserted against). Pick `find` when emptiness is normal, `get` when it is not.
 
 > **Status.** This is a *clarifying convention*, not yet uniform in the ecosystem: today `find()` is used both ways (nullable in `Repository`/CQRS read models, but throwing `NotFound` in some examples), and there is no consistent `get()`. The split removes that ambiguity. **Migration:** rename any `find()` that throws to `get()`; keep `find()` strictly nullable. New components MUST follow the split; existing ones migrate on next touch.
@@ -332,19 +427,22 @@ Two distinct intents deserve two distinct methods: `find()` returns the entity *
 Pure enums are the default (identity = name). Backed enums are permitted only when the value crosses an **external boundary**.
 
 | Type | When | Example |
-|---|---|---|
+| --- | --- | --- |
 | Pure (default) | Internal domain logic | `enum OrderStatus { case Draft; case Confirmed; }` |
 | Backed `string` | DB column, API field, config, DDL | `enum ChannelType: string { case Email = 'email'; }` |
 | Backed `int` | Numeric wire/protocol code | `enum Priority: int { case Low = 1; case High = 10; }` |
 
 **Heuristic.** Persisted, transmitted, or configured → backed. PHP-internal only → pure.
 
-## 11. Property Hooks  *(resolves E-002, E-007)*
+## 11. Property Hooks  *(resolves E-002, E-007, E-040)*
 
-**Allowed:** `get` for computed derivations and pure format transforms; `set` (Entities only) for validation/normalization on assignment.
-**Prohibited:** `set` on `readonly` (compile error); lazy initialization; I/O; logging/metrics; business logic.
+**Allowed:** `get` for computed derivations and pure format transforms; `set` (Entities only) for validation/normalization on assignment. Hooks live only on **non-readonly** properties: Entities, Aggregates, Collecting Parameters (§8.2) and the alternative VO form (§5.2).
 
-> **Caution.** A normalizing `set` hook makes the stored value differ from the assigned value — acceptable only when documented (principle of least astonishment). When in doubt, validate-and-reject rather than silently transform.
+**Prohibited:** any hook on a `readonly` property. A `readonly class` makes every property readonly, so it cannot declare hooks at all: PHP 8.4 and 8.5 refuse to compile it (*"Hooked properties cannot be readonly"*), and the RFC that proposed relaxing this was declined. Also prohibited: lazy initialization; I/O; logging/metrics; business logic.
+
+> **Caution.** A normalizing `set` hook makes the stored value differ from the assigned value, which is acceptable only when documented (principle of least astonishment). When in doubt, validate-and-reject rather than silently transform.
+
+**Reconstitution.** A `set` hook runs on every write made outside the hook itself, including `ReflectionProperty::setValue()` and scope-bound closures. Hydrators therefore write with `setRawValue()` (§9.2).
 
 ## 12. Concurrency & State Safety  *(NEW, resolves E-029)*
 
@@ -360,5 +458,5 @@ Immutability (P1) removes most data races, but **L2** runtimes reuse the PHP pro
 
 ---
 
-*KaririCode Specification **V4.3.2** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.3.2; index: `00-README.md`.*
-*© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63. Formatting: PER Coding Style.*
+*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

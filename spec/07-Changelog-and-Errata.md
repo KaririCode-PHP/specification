@@ -1,12 +1,14 @@
-# KaririCode Specification V4.3.2 — Changelog & Errata
+# KaririCode Specification V4.3.3 — Changelog & Errata
 
-> **KaririCode Specification V4.3.2 · ARFA 1.3** — E-001 … E-039: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.3.3 · ARFA 1.3** — E-001 … E-047: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
-Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 adds E-038 … E-039, making the ARFA 1.3 errata binding.
+Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 adds E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools.
 
 > **Carried-forward summary.** E-001 jsonSerialize≡toArray (use `SerializableData` + native encode) · E-002 hooks+readonly compile error (taxonomy) · E-003 backed-enum ban too strict (external-boundary rule) · E-004 named-constructor ban too broad (allowed on VOs) · E-005 doc line-count metric (content criteria) · E-006 score inflation (automated gate) · E-007 hook misuse (computed/validation only) · E-008 DPO/VO/Entity confusion (matrix) · E-009 P2/P3 vs PHP-FPM (conformance levels) · E-010 version drift (single canonical) · E-011 history paradox (HistoryPolicy) · E-012 adaptive CPU (BudgetedAdaptiveContext) · E-013 "DPO" jargon · E-014 fail-fast unsafe for security · E-015 expected vs exceptional failures · E-016 vague coupling · E-017 no complexity budgets · E-018 Clean Code vs APoSD · E-019 zero-dep vs crypto · E-020 missing aggregates · E-021 stale observability pillars · E-022 no aesthetics standard.
+
+## Errata E-023 onward (detailed)
 
 ### E-023 [CRITICAL] — Expression-bodied methods do not parse
 
@@ -110,9 +112,53 @@ The §1.1 trade-off table asserted immutability costs "+0–18% CPU" with no ben
 
 **Resolution.** §3 now states that principle *names and intent* are stable since 1.2, and a new **ARFA changelog (§3.1)** records exactly what 1.3 refined. It also affirms that the V4.x Specification work is Specification-level, so **ARFA remains 1.3** — no bump is warranted. (Errata are made binding in place, as PHP-FIG does for PSR errata.)
 
----
+### E-040 [CRITICAL] — Property hooks on `readonly` properties do not compile (E-002 was half-resolved)
+
+E-002 banned only `set` hooks on readonly properties; §5.1, §5.2, §11 and §30 still allowed `get` hooks in `readonly` classes. The §5.2 `EmailAddress` and §8.2 `AuthorizationResult` examples failed on PHP 8.4.23 and 8.5.8 with *"Hooked properties cannot be readonly"*. The restriction is part of the language, and the RFC that proposed relaxing it was declined. Found by the first real `php -l` run, which closes proof-checklist item A7.
+
+**Resolution.** No hook of any kind on a readonly property; a `readonly class` therefore declares no hooks (§11). Value Objects default to `final readonly class` with derivations as **query methods** (`domain()`, `isGranted()`), the shape `kariricode/authorization` already ships; an alternative form (`final class`, every backed property `readonly`, get-only virtual hooks) is allowed and conformance-checked (§5.2, §5.4, §29.2). DPOs declare no hooks. CI now compiles every PHP example on 8.4 and 8.5 (`tools/php_snippets.py`).
+
+### E-041 [HIGH] — Reconstitution through `setValue()` re-validated via `set` hooks
+
+§9.2 promised reconstitution without re-validation, but `ReflectionProperty::setValue()` and scope-bound closures both run `set` hooks, which §11 allows on Entities, so legacy rows were rejected. Virtual properties have no backing store, and re-initializing a `readonly` property through Reflection throws.
+
+**Resolution.** Hydrators write backed properties with `setRawValue()` (PHP 8.4+), keep the bound-closure fast path only for properties without a `set` hook, skip `isVirtual()` properties, and hydrate a new instance on refresh (§9.2, §11). Each behavior is verified on 8.4 and 8.5.
+
+### E-042 [MEDIUM] — §8.2's `ValidationResult` contradicted §18 and P1
+
+The example contract exposed `getErrors()`, an accessor banned by §18, and mutators on a "Result", which reads as a P1 violation.
+
+**Resolution.** The pattern is named: a **Collecting Parameter** (Beck, 1997), a request-scoped accumulator that mutates during one validation pass and is read-only once returned; P1's value immutability does not apply to it. The contract uses PHP 8.4 interface properties (`$isValid`, `$errors`) and shows an implementation. `kariricode/validator` currently exposes `isValid()`/`getErrors()` methods; it adds the properties now and drops the methods on its next major. §18 now bans *zero-argument* `getX()` accessors and `setX()` mutators over stored state, and names the alternatives.
+
+### E-043 [MEDIUM] — §16.3's rationale misstated PHP-FIG, and the ecosystem diverges from the rule
+
+E-035 claimed that PSR suffixes only base contracts. PHP-FIG's naming bylaw requires the `Interface` suffix on *every* interface and binds only code released by PHP-FIG. Separately, the ecosystem does not apply §16.3 uniformly: `kariricode/contract ^4.1` (Configurator ADR-007) introduced suffixed shared contracts and deprecated their unsuffixed aliases, while component-local interfaces remain unsuffixed.
+
+**Resolution.** Rationale corrected; `Psr\*` interfaces are exempt from the naming check. **Open decision for the author:** whether shared contracts in `kariricode/contract` follow §16.3 or ADR-007. Until then the naming check reports suffixed `KaririCode\Contract\*` interfaces without failing, and enforces the rule on component-local interfaces.
+
+### E-044 [LOW] — `extra.kariricode.spec` was shown in the README but undefined in §4
+
+**Resolution.** §4 defines `spec` as RECOMMENDED: it records the Specification version the component was verified against. Gate G4 still requires only `arfa.level` and `asvs.level`.
+
+### E-045 [LOW] — External references without a pinned version
+
+"NIST SP 800-63" carried no revision, and E-031 described PER Coding Style as "currently 3.0".
+
+**Resolution.** The Specification cites **NIST SP 800-63-4** (final, 31 July 2025; A07 controls cite SP 800-63B-4) and **PER Coding Style 3.1**, the version PHP-FIG now publishes.
+
+### E-046 [LOW] — The spec's own formatting contradicted PER-CS 3.1
+
+§25 imposed a hard 120-column limit, which PER-CS 3.1 forbids (section 2.3); §7 wrote `static fn (` with a space, which PER-CS 3.1 forbids (section 7.1); §9.1 had no blank line after `namespace` (PER-CS 3.1, section 3). PHP-CS-Fixer's `@PER-CS` ruleset confirmed the last two.
+
+**Resolution.** Soft limit 100, no hard limit; `fn(` without a space; blank line after `namespace`. Components with `fn (` (for example `kariricode/validator`) migrate with their next formatting pass.
+
+### E-047 [LOW] — The §5.2 example leaked PII into an exception message
+
+`"Invalid email: {$address}"` echoed the rejected address; §23.7 requires PII redaction in telemetry, and exception messages reach logs.
+
+**Resolution.** Generic message (`Invalid email address.`); rejected values are never echoed into messages.
 
 ---
 
-*KaririCode Specification **V4.3.2** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.3.2; index: `00-README.md`.*
-*© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63. Formatting: PER Coding Style.*
+*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
