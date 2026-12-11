@@ -157,7 +157,10 @@
         "baseline": false
       },
       "phpCsFixer": {
-        "ruleSet": "@PER-CS3x0"
+        "ruleSet": "@PER-CS3x0",
+        "acceptedAliases": [
+          "@PER-CS3.0"
+        ]
       },
       "phpunit": {
         "failOnRisky": true,
