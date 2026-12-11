@@ -6,9 +6,10 @@ abstract: >-
   The code-quality specification for the KaririCode Framework ecosystem,
   defining the Adaptive Reactive Flow Architecture (ARFA 1.3), the type
   system, error model, security baseline (OWASP ASVS 5.0 / Top 10:2025),
-  code-standardization, aesthetics, and quality gate for PHP 8.4+ components.
-version: "4.3.3"
-date-released: "2026-09-30"
+  code-standardization, aesthetics, quality gate, and supply-chain and CI
+  hardening for PHP 8.4+ components.
+version: "4.4.0"
+date-released: "2026-12-10"
 license: MIT
 authors:
   - family-names: Silva
@@ -25,3 +26,4 @@ keywords:
   - kariricode
   - specification
   - owasp
+  - supply-chain-security

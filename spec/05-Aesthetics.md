@@ -1,6 +1,6 @@
-# KaririCode Specification V4.3.3 — Part V — Aesthetics
+# KaririCode Specification V4.4.0 — Part V — Aesthetics
 
-> **KaririCode Specification V4.3.3 · ARFA 1.3** — §25–§27: Code Aesthetics, Output Aesthetics, UI Design Tokens. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — §25–§27: Code Aesthetics, Output Aesthetics, UI Design Tokens. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -35,6 +35,7 @@ public function confirm(Clock $clock): void
 - **CLI.** Aligned columns; restrained semantic color (green=success, red=error, yellow=warning, dim=secondary); progress for long operations; quiet by default, verbose on request; respects `NO_COLOR`.
 - **Error messages.** Three parts — *what* failed, *why*, *what to do next* — plus a correlation ID. Never a raw stack trace to an end user (A10:2025). Tone: precise and blameless.
 - **Generated docs.** Consistent heading hierarchy, an example near the top, tables for option/parameter reference, scannable structure over walls of prose.
+- **Machine-readable output and exit status (E-059).** A command that checks something offers `--json`: one JSON document on standard output, diagnostics on standard error. Exit status 0 means the check ran and passed, 1 that it ran and found something, 2 that it could not complete (invalid input, a missing tool, a timeout, partial output). A check that did not run never exits 0 (§24.1).
 
 ## 27. UI Design Tokens (components that render UI)
 
@@ -54,5 +55,5 @@ Styling is driven by **tokens**, never ad-hoc values.
 
 ---
 
-*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Part V — Aesthetics. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part V — Aesthetics. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

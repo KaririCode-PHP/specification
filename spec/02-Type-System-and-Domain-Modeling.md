@@ -1,6 +1,6 @@
-# KaririCode Specification V4.3.3 — Part II — Type System & Domain Modeling
+# KaririCode Specification V4.4.0 — Part II — Type System & Domain Modeling
 
-> **KaririCode Specification V4.3.3 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -458,5 +458,5 @@ Immutability (P1) removes most data races, but **L2** runtimes reuse the PHP pro
 
 ---
 
-*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

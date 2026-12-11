@@ -42,17 +42,17 @@ Use `PHP_BINARY=/path/to/php python3 tools/php_snippets.py` to test another PHP 
 ## Versioning rule (SemVer)
 
 - **Patch** (`4.3.x`): corrections and clarifications only; no new normative sections (for example V4.3.1, V4.3.2, V4.3.3).
-- **Minor** (`4.x.0`): additive normative content, backward compatible (a new section, a new control).
+- **Minor** (`4.x.0`): additive normative content, backward compatible (a new section, a new control; for example V4.4.0).
 - **Major** (`x.0.0`): an incompatible change to existing requirements.
 - **ARFA** versions independently and only on principle or architecture change; record it in §3.1.
 
 ## Releasing
 
-Releases are **signed** tags, as §32 requires:
+Releases are **signed** tags, as §32.2 requires:
 
 ```bash
-git tag -s v4.3.3 -m "KaririCode Specification v4.3.3 (ARFA 1.3)"
-git push origin v4.3.3
+git tag -s v4.4.0 -m "KaririCode Specification v4.4.0 (ARFA 1.3)"
+git push origin v4.4.0
 ```
 
 CI actions are pinned to full commit SHAs; Dependabot (`.github/dependabot.yml`) proposes SHA updates weekly, after a seven-day cooldown.

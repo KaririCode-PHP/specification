@@ -1,10 +1,10 @@
-# KaririCode Specification V4.3.3 — Changelog & Errata
+# KaririCode Specification V4.4.0 — Changelog & Errata
 
-> **KaririCode Specification V4.3.3 · ARFA 1.3** — E-001 … E-047: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — E-001 … E-060: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
-Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 adds E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools.
+Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 adds E-048 … E-060, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories, and records one open decision (E-060).
 
 > **Carried-forward summary.** E-001 jsonSerialize≡toArray (use `SerializableData` + native encode) · E-002 hooks+readonly compile error (taxonomy) · E-003 backed-enum ban too strict (external-boundary rule) · E-004 named-constructor ban too broad (allowed on VOs) · E-005 doc line-count metric (content criteria) · E-006 score inflation (automated gate) · E-007 hook misuse (computed/validation only) · E-008 DPO/VO/Entity confusion (matrix) · E-009 P2/P3 vs PHP-FPM (conformance levels) · E-010 version drift (single canonical) · E-011 history paradox (HistoryPolicy) · E-012 adaptive CPU (BudgetedAdaptiveContext) · E-013 "DPO" jargon · E-014 fail-fast unsafe for security · E-015 expected vs exceptional failures · E-016 vague coupling · E-017 no complexity budgets · E-018 Clean Code vs APoSD · E-019 zero-dep vs crypto · E-020 missing aggregates · E-021 stale observability pillars · E-022 no aesthetics standard.
 
@@ -158,7 +158,85 @@ E-035 claimed that PSR suffixes only base contracts. PHP-FIG's naming bylaw requ
 
 **Resolution.** Generic message (`Invalid email address.`); rejected values are never echoed into messages.
 
+### E-048 [MEDIUM] — §29.1 named Composer scripts, not what they run
+
+V4.3.3 listed `composer phpstan`, `composer cs-check` and the rest, and left each component to decide what the script ran and with which configuration. The components converged on KaririCode Devkit behind those scripts (a `devkit.php` in 20 of 20), but the specification named neither the commands nor where their configuration lives, so two components could pass "the same gate" at different strengths.
+
+**Resolution.** §29.1 keeps the script names as the interface and names the Devkit command each runs, with the configuration committed at the repository root (`root_configs: true`, as all 20 components set it). Devkit 1.5.0 is the reference toolchain; another runner conforms when the criteria hold.
+
+### E-049 [MEDIUM] — §29.1 pass criteria were open to interpretation
+
+"Strict" set no Psalm level; "PER Coding Style 3.1 clean" named no rule set, and PHP-CS-Fixer ships none for 3.1; "100% green" let PHPUnit exit 0 with risky tests, warnings, notices and deprecations; and §19.5 declared coverage floors that no row of §29.1 checked. The components filled the gaps unevenly: PHPStan `level: max` in 20 of 20, Psalm `errorLevel="1"` in 19 (one at level 2, with baselines), PHP-CS-Fixer on a 3.0 set in 14, on `@PER-CS2.0` in 5 and on the moving `@PER-CS` alias in 1, `failOnRisky` and `failOnWarning` in 20 but `failOnNotice` in 16. Devkit's generated defaults sit below all of them: PHPStan level 9, Psalm level 3, `@PSR12`, and PHPUnit that does not fail on risky tests or warnings.
+
+**Resolution.** Exact criteria in §29.1: PHPStan `level: max` (the highest level, 10 in PHPStan 2) over `src`, zero errors, no baseline; Psalm `errorLevel="1"`, zero errors, no baseline; PHP-CS-Fixer `@PER-CS3x0`, with §25 deciding where 3.0 and 3.1 differ; `failOnRisky`, `failOnWarning`, `failOnNotice` and `failOnDeprecation`; a coverage row for the floors of §19.5; MSI and covered-code MSI ≥ 80% (§19.4). A component that relies on Devkit's generated configuration does not meet §29.1; the gap in those defaults is recorded as F6.
+
+### E-050 [MEDIUM] — §19.6 put the toolchain in `require-dev`; the components keep it out
+
+§19.6 called `require-dev` tooling "permitted and expected". No component does that: all 20 install their QA toolchain through Devkit into `.kcode/`, pinned by exact versions in `devkit.php`, and keep `require-dev` for libraries their suites use (PSR-7 implementations, a reference parser for differential tests). Exact versions pin the direct tools only. The resolved graph behind them, over a hundred packages in the framework's SBOM, is pinned only by `devkit.lock`, which 1 of the 20 commits, and no rule audited it.
+
+**Resolution.** §19.6: the toolchain is provisioned outside the component and pinned by `devkit.php` and the committed `devkit.lock` (`kcode init --lock`); `require-dev` holds only what the suites use. §31 lists the files, and §24.2 audits the toolchain lock like the runtime lock.
+
+### E-051 [MEDIUM] — §13 did not say how its budgets are measured, and contradicted itself
+
+§13 called a flat 12-arm `match` "high-cyclomatic but … acceptable", yet a McCabe count gives it 12, over the ≤ 10 budget. Nothing said whether the count starts at 1 or whether `??`, `&&` and `catch` count, so two tools could disagree on the same method. The ≤ 4 parameter budget, whose remedy is a Parameter Object, failed the Parameter Object's own constructor. And there was no rule for breaches in existing code.
+
+**Resolution.** §13.1 defines the count that Devkit's `kcode complexity` applies: cyclomatic is 1 plus the decisions, a `match` counting once (the one deliberate departure from McCabe, which makes the example and the budget agree); nesting counts from the method body; the all-promoted constructor of a `readonly class` is exempt from the parameter budget; public methods are reported only. Cognitive complexity is PHPStan's rule at 15. §13.2 admits a committed baseline for legacy breaches, each with its reason, that only shrinks; 19 of the 20 components already keep one.
+
+### E-052 [LOW] — Gate G2 was "Partial" without saying which part is automated
+
+G2 required the five documentation criteria of §17 and marked itself *Partial*, but no section said what a tool checks and what a reviewer judges, nor which documents a component must have.
+
+**Resolution.** §17 states what is mechanical (`README.md`, `LICENSE` and `composer.json` present, local links and anchors resolving, PHP examples in the documentation tokenizing, docblock coverage of the public API; Devkit's `kcode docs:quality`) and that C1–C5 stay a reviewer's judgment. It lists the required documents: a README with a *Conformance* section, as Devkit's README standard lays it out; `SECURITY.md` (§24.5); `LICENSE`; the quality record (§29.4).
+
+### E-053 [LOW] — Gate results had no required record
+
+E-006 replaced self-assessed scores with automated checks, but the specification never said where the measured results go. Each component writes them anyway: `docs/quality/QD-V433-COMPLIANCE.md` in 19 of 20, and an older `QD-V40` record in the twentieth, in a shape the specification did not define.
+
+**Resolution.** §29.4 defines the record: the status of the automated gates, the measured value of each §29.1 check, accepted baselines with their reasons, the run that reproduces the measurement, and what still needs a reviewer, never a score. Machine evidence from `kcode assure --evidence` is optional and is verified against a digest carried apart from it.
+
+### E-054 [HIGH] — The security gate could pass on a check that never ran
+
+§24 required "secret-scanning is clean" and the other checks, but did not define when a check counts as passed. A scanner that crashed, timed out, was not installed, or was silenced by a marker in the scanned code reports no findings, and "no findings" read as clean: the gate that enforces fail-closed behavior (§20) itself failed open (A10:2025). Nor did §24 say which severity blocks, what an ungraded finding does, or how a run is evidenced.
+
+**Resolution.** §24.1–§24.4: three results (`passed`, `failed`, `incomplete`, exit 0, 1 and 2), and incomplete never passes; the required checks (§24.2); an owner policy at `medium` or stricter, where an ungraded finding blocks and confidence never waives one; no suppression from inside the scanned code; tools pinned by SHA-256; normalized findings and evidence bound to the revision and verified by recomputing the decision. Devkit's security specifications (SPEC-005 and SPEC-009 to SPEC-011) implement exactly these rules.
+
+### E-055 [MEDIUM] — §23 named practices, not the constructs a tool can flag
+
+"Parameterized statements everywhere" and "no `unserialize()` of untrusted input" are right, but cannot be checked as written, and several weaknesses had no rule: dynamic `eval()`, fast digests over passwords, ECB mode, tokens derived from `uniqid()` or `time()`, disabled TLS verification, XML external entities.
+
+**Resolution.** §23.1, §23.3 and §23.4 name the forbidden constructs with their CWE ids, which match the eight PHP rules Devkit ships. The new §23.8 forbids re-enabling entity substitution or DTD loading on untrusted XML (`LIBXML_NOENT`, `LIBXML_DTDLOAD`, `LIBXML_DTDVALID`), as the PHP manual advises for libxml 2.9 and later.
+
+### E-056 [MEDIUM] — Configuration outside PHP code had no control
+
+§23.6 covered the error handler, but nothing covered the files that configure PHP, Composer and containers, where one setting reopens a class of attack: `allow_url_include`, session ids in URLs, `secure-http: false`, `allow-plugins: true`, `latest` base images, piped install scripts, containers that run as root.
+
+**Resolution.** The new §23.9 lists the forbidden settings with their CWE ids, matching Devkit's configuration rules; the CI rules are in §32.1.
+
+### E-057 [HIGH] — "Pinned CI actions" and "signed artifacts" were slogans
+
+§32 asked for pinned actions and signed artifacts, but said nothing about token scope, persisted credentials, `pull_request_target`, untrusted values in shell steps, timeouts, install-time code execution, or how a built artifact is shown to come from its revision. Measured on 2026-12-10: 19 of the 20 component workflows set no job timeout, none installs with `--no-scripts --no-plugins`, and one checkout keeps its credentials.
+
+**Resolution.** §32.1 (CI hardening) and §32.2 (release integrity: signed tags, `sha256sum` checksums, a build-provenance attestation verified for the expected repository, revision, ref and workflow, a CycloneDX SBOM with scopes and dependency graph; no SLSA level claimed). Grounded in Devkit's SPEC-012 and its release admission (`kcode security:release`).
+
+### E-058 [MEDIUM] — The security document and the handling of reports were undefined
+
+§22 and §24 asked for "a threat-model note" and a "security doc" listing ASVS requirements, without saying what either holds, and the specification had no process for a reported vulnerability. 18 of the 20 components keep a `SECURITY.md`; their contents vary.
+
+**Resolution.** §24.5 defines `SECURITY.md` (supported versions, private reporting, a threat model with controls, residual risk and ASVS references, the ASVS map to tests, the supply chain), the shape `kariricode/framework` already uses. §24.6 defines handling after ISO/IEC 30111 and disclosure after ISO/IEC 29147, with acknowledgement and triage targets of 7 and 14 days, as Devkit's security policy sets them.
+
+### E-059 [LOW] — §26 governed CLI text but not what other programs read
+
+A command that exits 0 when it could not run is indistinguishable, to CI, from a pass; §26 covered colors and messages only.
+
+**Resolution.** §26 adds `--json` output (one document on standard output, diagnostics on standard error) and the exit statuses 0 (passed), 1 (findings) and 2 (could not complete), as Devkit's commands use them; a check that did not run never exits 0.
+
+### E-060 [MEDIUM] — §4 and ARFA 1.3 define conformance levels differently (open)
+
+§4 defines two levels by principle set and ties P2 and P3 to L2 (§3.2). ARFA 1.3 defines three levels by capability: its level 1 (*Core*) already runs a synchronous pipeline and evaluates adaptive rules after each request, and WebSocket and streaming belong to its level 3 (*Full*), which §4 does not have. Components declare `"level": 1` under either reading.
+
+**Resolution.** Recorded, not decided: reconciling the two texts belongs to the author, with the ARFA 1.3 text kept next to this specification (proof checklist F7). §4 states the divergence; requirements are unchanged, and gate G4 still requires only a declared `arfa.level`.
+
 ---
 
-*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

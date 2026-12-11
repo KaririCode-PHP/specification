@@ -1,6 +1,6 @@
-# KaririCode Specification V4.3.3 — Part I — Foundations
+# KaririCode Specification V4.4.0 — Part I — Foundations
 
-> **KaririCode Specification V4.3.3 · ARFA 1.3** — §1–§4: Philosophy, Literature Map, ARFA Principles, Conformance Levels. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — §1–§4: Philosophy, Literature Map, ARFA Principles, Conformance Levels. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -47,6 +47,12 @@ Every normative concept traces to a primary source; treat the right column as ca
 | Observability signals | OpenTelemetry; modern SRE practice |
 | Coding style, autoloading, interop | PER Coding Style 3.1 (successor to PSR-12); PSR-1, PSR-4, PSR-3/6/7/11/14/16 |
 | Security verification & risk | OWASP ASVS 5.0; OWASP Top 10:2025; NIST SP 800-63-4 (2025) |
+| Threat modeling by trust boundary (STRIDE) | Loren Kohnfelder & Praerit Garg, *The Threats to Our Products* (Microsoft, 1999); Adam Shostack, *Threat Modeling: Designing for Security* (2014) |
+| Weakness and vulnerability identifiers | MITRE CWE; CVE; FIRST CVSS |
+| Static-analysis results interchange | OASIS SARIF 2.1.0 (2020) |
+| Software bill of materials | OWASP CycloneDX 1.5 (2023) |
+| Build provenance | SLSA v1.0 (OpenSSF, 2023); in-toto attestations signed through Sigstore |
+| Vulnerability handling and disclosure | ISO/IEC 30111:2019; ISO/IEC 29147:2018 |
 
 ## 3. ARFA 1.3 Principles (re-grounded)
 
@@ -86,7 +92,7 @@ P4 and P5 are *structural* (achievable everywhere); P1 is *foundational* (always
     "kariricode": {
       "arfa": { "version": "1.3", "level": 1 },
       "asvs": { "version": "5.0", "level": 2 },
-      "spec": "4.3.3"
+      "spec": "4.4.0"
     }
   }
 }
@@ -94,9 +100,11 @@ P4 and P5 are *structural* (achievable everywhere); P1 is *foundational* (always
 
 `spec` is **RECOMMENDED**: it records the Specification version the component was verified against (E-044). Gate G4 (§29.3) still requires only `arfa.level` and `asvs.level`.
 
----
+> **Open decision (E-060).** ARFA 1.3 defines its levels by capability, not by principle set: its level 1 (*Core*) already runs a synchronous pipeline and evaluates adaptive rules after each request on any PHP 8.4 runtime; level 2 (*Reactive*) adds a Future-based pipeline over a non-blocking event loop; level 3 (*Full*) adds worker mode, WebSocket and SSE streaming, and adaptation across requests. This section ties P2 and P3 to L2 (§3.2) and places WebSocket at L2. The numbers 1 and 2 are shared, and level 3 exists only in ARFA 1.3. Reconciling the two texts is the author's decision (proof checklist F7); until then nothing changes for components, and gate G4 (§29.3) still requires only a declared `arfa.level`.
 
 ---
 
-*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Part I — Foundations. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+---
+
+*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part I — Foundations. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

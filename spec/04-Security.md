@@ -1,6 +1,6 @@
-# KaririCode Specification V4.3.3 — Part IV — Security
+# KaririCode Specification V4.4.0 — Part IV — Security
 
-> **KaririCode Specification V4.3.3 · ARFA 1.3** — §20–§24: Security Philosophy, OWASP Top 10:2025 & ASVS 5.0 maps, Controls, Security Gate. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — §20–§24: Security Philosophy, OWASP Top 10:2025 & ASVS 5.0 maps, Controls, the fail-closed Security Gate, `SECURITY.md`, Vulnerability Handling. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -27,15 +27,15 @@ Reflects the OWASP Top 10:2025 (8th edition; final release January 2026), includ
 | Rank | Category (2025) | KaririCode control |
 | --- | --- | --- |
 | **A01** | Broken Access Control (SSRF folded in) | Authorization; deny-by-default; fail-closed authz (§8.3); SSRF allow-list on outbound URLs |
-| **A02** | Security Misconfiguration | Secure defaults; Dotenv schema validation; no debug output in production (§23.6) |
-| **A03** | **Software Supply Chain Failures** *(new)* | Zero runtime Composer deps (§20.4); committed `composer.lock`; SBOM; signed releases; pinned CI actions (§32) |
-| **A04** | Cryptographic Failures | Core crypto only (§20.4); Argon2id; TLS-only; post-quantum awareness per ASVS 5.0 |
-| **A05** | Injection (XSS, SQLi, command) | Parameterized queries (Database/ORM); context-aware encoding; no string-built queries or shell |
-| **A06** | Insecure Design | Threat model per component; value objects exclude illegal states (§6); secure-by-design tenets (§20) |
-| **A07** | Authentication Failures | Authenticator; NIST SP 800-63B-4-aligned password rules; rate limiting; secure session/token handling |
-| **A08** | Software or Data Integrity Failures | Signed artifacts; integrity checks on deserialization; no unsafe `unserialize()` of untrusted data |
+| **A02** | Security Misconfiguration | Secure defaults; Dotenv schema validation; no debug output in production (§23.6); XML without entity substitution (§23.8); forbidden configuration settings (§23.9) |
+| **A03** | **Software Supply Chain Failures** *(new)* | Zero runtime Composer deps (§20.4); committed `composer.lock` and `devkit.lock` (§19.6), both audited (§24.2); SBOM, signed tags and verified build provenance (§32.2); hardened CI (§32.1) |
+| **A04** | Cryptographic Failures | Core crypto only (§20.4); Argon2id; TLS-only, verification never disabled (§23.3); post-quantum awareness per ASVS 5.0 |
+| **A05** | Injection (XSS, SQLi, command) | Parameterized queries (Database/ORM); context-aware encoding; no string-built queries, dynamic `eval()` or shell (§23.1); taint analysis (§24.2) |
+| **A06** | Insecure Design | Threat model per component (§24.5); value objects exclude illegal states (§6); secure-by-design tenets (§20) |
+| **A07** | Authentication Failures | Authenticator; NIST SP 800-63B-4-aligned password rules; rate limiting; secure session/token handling, no session id in URLs (§23.9) |
+| **A08** | Software or Data Integrity Failures | Checksums and verified build provenance (§32.2); `unserialize()` only with an explicit `allowed_classes` list, never on untrusted data (§23.4) |
 | **A09** | Security Logging & Alerting Failures | Observability: structured security events, correlation IDs, alerting hooks, **PII redaction** |
-| **A10** | **Mishandling of Exceptional Conditions** *(new)* | Domain Result objects + fail-closed (§8.1–8.3); structured exception hierarchy (§8.4); no fail-open `catch`; no stack traces to users |
+| **A10** | **Mishandling of Exceptional Conditions** *(new)* | Domain Result objects + fail-closed (§8.1–8.3); structured exception hierarchy (§8.4); no fail-open `catch`; no stack traces to users; a security check that did not complete never passes (§24.1) |
 
 ## 22. OWASP ASVS 5.0 Alignment
 
@@ -47,25 +47,103 @@ The baseline is the OWASP Application Security Verification Standard 5.0 (releas
 | **L2** | Apps handling sensitive data (recommended default) | **Required** for Authenticator, Authorization, Database, ORM, NoSQL, HTTP, Tenancy |
 | **L3** | Critical/high-assurance | Target for multi-tenant isolation and cryptographic components |
 
-ASVS 5.0 modernizations adopted: password rules aligned to NIST SP 800-63; updated cryptography guidance with post-quantum considerations; the dedicated web-frontend-security chapter; and the self-contained-tokens chapter for JWT-style credentials. Each component records its verified ASVS level in `composer.json` (§4) and lists satisfied requirement IDs (e.g., `1.2.x` Injection Prevention) in its security doc.
+ASVS 5.0 modernizations adopted: password rules aligned to NIST SP 800-63; updated cryptography guidance with post-quantum considerations; the dedicated web-frontend-security chapter; and the self-contained-tokens chapter for JWT-style credentials. Each component records its verified ASVS level in `composer.json` (§4) and, in its `SECURITY.md` (§24.5), maps each satisfied requirement ID (e.g., `1.2.x` Injection Prevention) to the test that verifies it; a requirement without a test is not claimed.
 
 ## 23. Concrete Controls
 
-- **23.1 Injection (A05).** Parameterized statements everywhere; the query builder forbids raw interpolation. Shell execution prohibited; where unavoidable, arguments via `escapeshellarg()`, never concatenated.
+Each prohibition names the weakness it prevents (MITRE CWE), so a finding can be traced to its rule; §24.2 lists the checks that detect them.
+
+- **23.1 Injection (A05).** Parameterized statements everywhere: a SQL statement is never built by concatenating or interpolating a value (CWE-89), and the query builder forbids raw interpolation. `eval()` never receives anything but a literal (CWE-95). Shell execution prohibited; where unavoidable, arguments via `escapeshellarg()`, never concatenated (CWE-78).
 - **23.2 Access control (A01).** Deny-by-default. Every protected action passes an explicit `authorize()` whose error path denies (§8.3). Outbound URLs validated against an allow-list (SSRF).
-- **23.3 Crypto (A04).** Argon2id passwords; libsodium for symmetric/auth; `random_bytes()` tokens; constant-time comparison (`hash_equals`). No `md5`/`sha1`/`mt_rand` for security.
-- **23.4 Integrity (A08).** No `unserialize()` of untrusted input; prefer signed JSON or `igbinary` with HMAC; verify artifact signatures on load.
-- **23.5 Secrets (A03/A04).** Dotenv loads secrets from the environment with schema validation; secrets typed and never logged; CI fails on detected leakage.
+- **23.3 Crypto (A04).** Passwords: Argon2id through `password_hash()`, never a fast digest such as `md5()`, `sha1()` or `hash('sha256', …)` (CWE-916). Encryption: libsodium for symmetric and authenticated encryption; no block cipher in ECB mode (CWE-327). Tokens: `random_bytes()` or `random_int()`, never derived from `uniqid()`, `rand()`, `mt_rand()`, `time()` or `microtime()` (CWE-338). Secrets compared in constant time (`hash_equals`). TLS: peer and host verification are never disabled; `CURLOPT_SSL_VERIFYPEER`, `CURLOPT_SSL_VERIFYHOST` and the stream-context options `verify_peer` and `verify_peer_name` keep their defaults (CWE-295). No `md5`/`sha1`/`mt_rand` for any security purpose.
+- **23.4 Integrity (A08).** No `unserialize()` of untrusted input; where `unserialize()` cannot be avoided, it receives an explicit `allowed_classes` list, never the default that admits every class (CWE-502). Prefer signed JSON or `igbinary` with HMAC; verify the checksum and provenance of an artifact before using it (§32.2).
+- **23.5 Secrets (A03/A04).** Dotenv loads secrets from the environment with schema validation; secrets typed and never logged; secret scanning (§24.2) fails the gate on detected leakage. There is no ignore list: a secret-shaped test fixture is generated when the test runs, never committed.
 - **23.6 Configuration & errors (A02/A10).** Production error handler returns a generic message + correlation ID to the user and full diagnostics only to telemetry. Debug mode cannot be enabled in production builds.
 - **23.7 Logging & telemetry (A09).** Structured, correlated security events; PII/secrets redacted by a mandatory processor; alerting thresholds per security-event class.
+- **23.8 XML (A02).** Untrusted XML is parsed with entity substitution and DTD loading off, as libxml 2.9 and later leave them: no `LIBXML_NOENT`, `LIBXML_DTDLOAD` or `LIBXML_DTDVALID` option, and no `libxml_disable_entity_loader(false)`, a call deprecated since PHP 8.0 (CWE-611). Where PHP 8.4 runs with libxml 2.13 or later, pass `LIBXML_NO_XXE` as well.
+- **23.9 Configuration files (A02/A03).** Configuration is code; a component ships or builds none of these settings:
+  - **`php.ini` for production:** `display_errors` on (CWE-209); `allow_url_include` on (CWE-98); a session id accepted from or written into the URL, that is `session.use_only_cookies` off or `session.use_trans_sid` on (CWE-384).
+  - **`composer.json`:** `secure-http` set to `false` or `disable-tls` to `true` (CWE-319); `allow-plugins` set to `true` instead of an explicit list (CWE-829).
+  - **Dockerfile:** a base image without a tag or digest, or tagged `latest` (CWE-829); a downloaded script piped into a shell or into PHP (CWE-494); a final stage whose last `USER` is root (CWE-250).
+  - **CI workflows:** the rules of §32.1.
 
 ## 24. Security Conformance Gate
 
-A component does not ship unless: its declared **ASVS level** requirements are documented and tested; a **threat-model** note exists (Insecure-Design control); the **supply-chain** checklist passes (`composer.lock` committed, SBOM generated, any deps pinned, release signed); the **fail-closed** suite passes (inject faults into security paths; assert deny/reject); and **secret-scanning** is clean.
+A component does not ship unless: its declared **ASVS level** requirements are documented and tested (§24.5); a **threat model** exists (§24.5); the **supply-chain** controls hold (§32.1, §32.2); the **fail-closed** suite passes (inject faults into security paths; assert deny/reject); and the **automated checks** of §24.2 end `passed` under §24.1–§24.4. Gate G6 (§29.3) is this gate. The reference implementation is KaririCode Devkit 1.5.0 (`kcode security:scan`, `kcode secret:scan`, `kcode assure`); another toolchain conforms when it meets the same rules.
+
+### 24.1 Verdict: passed, failed or incomplete  *(E-054)*
+
+A security check ends in exactly one of three results, and only one of them ships:
+
+| Result | Meaning | Exit status |
+| --- | --- | --- |
+| `passed` | every required check ran to completion and no finding blocks | 0 |
+| `failed` | every required check completed and at least one finding blocks | 1 |
+| `incomplete` | a required check is missing, was left out, did not finish, timed out, crashed or wrote malformed or partial output, or the input was invalid | 2 |
+
+**Incomplete never passes**, even when no finding was reported, and it stays `incomplete` when findings also block. A missing tool, a timeout or an unreadable report is an absence of evidence, not an absence of findings (fail closed, §20). A `passed` result says that the configured checks found nothing on that revision; it is not proof that the component is secure.
+
+### 24.2 Required checks
+
+| Check | Detects | Reference |
+| --- | --- | --- |
+| Dependency audit | published advisories for the packages of `composer.lock` **and** of the toolchain lock `devkit.lock` (§19.6) | `composer audit --locked`, also with `--working-dir=.kcode`; providers `composer-audit` and `composer-audit-toolchain` |
+| Taint analysis | untrusted data that reaches a SQL, HTML, shell, file, include or other sink | Psalm `--taint-analysis` (provider `psalm-taint`) |
+| Code rules | the constructs of §23.1, §23.3, §23.4 and §23.8 that a pattern can match | Semgrep with Devkit's eight PHP rules (provider `semgrep`) |
+| Configuration rules | the settings §23.9 and §32.1 forbid | Semgrep with Devkit's twelve configuration rules (provider `semgrep-config`) |
+| Secret scanning | credentials committed to the tree | `kcode secret:scan --self-test`, `kcode secret:scan` and Gitleaks (provider `gitleaks`) |
+| Fail-closed suite | security paths that fail open | the PHPUnit tests grouped as `fail-closed`: faults injected into a security path must end in deny or reject |
+
+Each tool has documented blind spots: taint sources it does not model, rules that read one file at a time, low-entropy secrets. The checks reduce specific risks; they replace neither the threat model (§24.5) nor review (G3).
+
+### 24.3 Policy and suppressions
+
+- **The owner decides, not the scanned code.** The policy and the check configuration come from the component owner, are versioned, and are bound to each run by SHA-256; no file inside the scanned tree can relax them.
+- **Threshold.** A finding blocks when its severity is at or above the policy's `minimum_blocking_severity`, which is `medium` or stricter. At `medium`, every finding of the reference rules for §23 blocks, because they grade those constructs `medium` or `high`, except `display_errors` in a `php.ini`: it is graded `low` and is reported without blocking, since a development `php.ini` may enable it.
+- **Unknown severity always blocks.** A tool that grades no severity (Psalm's taint analysis) blocks on every finding. Confidence never waives a finding.
+- **No in-source suppression.** `nosemgrep`, `@psalm-suppress` of a `Tainted…` issue, `.gitleaksignore`, ignore files and baselines do not hide a security finding. A false positive is resolved by code the tool can see is safe, or by a reviewed change to the owner's rules that records why.
+- **Pinned tools.** Every executable that decides the result is pinned by absolute path and SHA-256 and checked before it runs; a mismatch refuses the run (`incomplete`), and nothing is installed or substituted implicitly.
+
+### 24.4 Evidence
+
+A security run that gates a release leaves evidence another machine can check:
+
+- **Normalized findings.** Each finding records the tool, its version and SHA-256, the rule, the category, the subject (a relative path and line for source), the severity (`unknown`, `info`, `low`, `medium`, `high`, `critical`), the confidence, and the CWE or CVE when known. Its fingerprint is the SHA-256 of a canonical identity subset, so a finding keeps its id across runs.
+- **Bound context.** The record binds the revision, the SHA-256 of the source, whether the tree was dirty, the run id, and the digests of the configuration and of the policy; a record presented for another context is rejected.
+- **Recomputed decision.** Verification recomputes the decision from the recorded reports against a SHA-256 supplied apart from the record. A recorded verdict is never trusted, and a verified record can still hold a failed or incomplete run.
+- **Formats.** One JSON record, plus SARIF 2.1.0 for code-scanning tools; raw tool output and secret values stay out.
+- **Limits.** A digest is a consistency check, not a signature: whoever can replace both the record and its digest can replace the result, so the digest travels apart from the files (for example, as a CI job output).
+
+### 24.5 Security documentation (`SECURITY.md`)  *(E-058)*
+
+Every component keeps a root `SECURITY.md` with:
+
+1. **Supported versions:** which releases receive security fixes.
+2. **Reporting:** a private channel (the repository's private vulnerability reporting, or a confidential address), what to include, and a request not to put vulnerability details in public issues.
+3. **Threat model:** assets, actors and trust boundaries (STRIDE-informed), then one row per threat with the control in this component, the residual risk and the ASVS 5.0 requirement the control serves. Threats are hypotheses drawn from the boundaries, not confirmed exploits.
+4. **ASVS map:** each claimed requirement (§22) with the test that verifies it.
+5. **Supply chain:** the runtime dependencies and why each is needed, the committed locks, how both locks are audited, how the SBOM is produced and how releases are tagged (§32.2).
+
+The README links to it from its *Security* section (§17).
+
+### 24.6 Vulnerability handling  *(E-058)*
+
+Maintainers handle a report in this order, after ISO/IEC 30111 (handling) and ISO/IEC 29147 (disclosure):
+
+1. Receive it privately, give it a private tracking id, and restrict access to the people who need it.
+2. Acknowledge it; reproduce it only in an authorized, isolated environment.
+3. Assess impact and exploitability; record the CWE, the CVE and the CVSS version and vector when known, and never invent a score.
+4. Agree on remediation and disclosure with the reporter; exposed secrets are revoked through their owner.
+5. Fix it privately, with a regression test that holds no real credential and no exploit material.
+6. Validate the fixed revision through every gate (§29.1, §24).
+7. Release the fix with an advisory that names the affected and fixed versions; request a CVE where one applies, without promising it; credit the reporter only with permission.
+8. Review the residual risk and what the process should change.
+
+**Targets, not guarantees:** acknowledgement within 7 calendar days and triage within 14. Exploited vulnerabilities and exposed credentials come first.
 
 ---
 
 ---
 
-*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Part IV — Security. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part IV — Security. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

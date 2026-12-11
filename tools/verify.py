@@ -12,7 +12,8 @@ Checks:
      `**N.M ...` inline label). `§` is reserved for this specification;
      external documents are cited as "PER-CS 3.1, section 2.3".
   4. Every `E-NNN` reference resolves, the errata ids are contiguous from
-     E-001, and every advertised "E-001 … E-NNN" range matches the last id.
+     E-001, and every advertised "E-001 … E-NNN" range (README, index, errata
+     header, CHANGELOG introduction) matches the last id.
   5. Code fences are balanced in every Markdown file.
   6. Dogfooding: the spec's own PHP obeys its antipattern bans (§18) and
      PER-CS 3.1, including the ban on hooks in readonly classes (§11).
@@ -133,10 +134,13 @@ def check_errata(modules: dict, readme: str, errors: list) -> int:
         for ref in sorted({int(n) for n in ERRATUM_REF.findall(text)} - defined):
             errors.append(name + ": reference to undefined erratum E-%03d" % ref)
 
-    # Only the places that advertise the full range: the README, the index and
-    # the errata module's header (the body also cites historical sub-ranges).
+    # Only the places that advertise the full range: the README, the index, the
+    # errata module's header and the CHANGELOG introduction (the bodies also cite
+    # historical sub-ranges).
+    changelog_intro = read(os.path.join(ROOT, "CHANGELOG.md")).split("\n## [", 1)[0]
     advertised = [("README.md", readme), ("00-README.md", modules.get("00-README.md", "")),
-                  ("07 header", "\n".join(errata_text.splitlines()[:4]))]
+                  ("07 header", "\n".join(errata_text.splitlines()[:4])),
+                  ("CHANGELOG.md introduction", changelog_intro)]
     for name, text in advertised:
         for found in ERRATA_RANGE.findall(text):
             if int(found) != last:
