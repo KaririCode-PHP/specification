@@ -12,10 +12,13 @@ Checks:
      `**N.M ...` inline label). `§` is reserved for this specification;
      external documents are cited as "PER-CS 3.1, section 2.3".
   4. Every `E-NNN` reference resolves, the errata ids are contiguous from
-     E-001, and every advertised "E-001 … E-NNN" range matches the last id.
+     E-001, and every advertised "E-001 … E-NNN" range (README, index, errata
+     header, CHANGELOG introduction) matches the last id.
   5. Code fences are balanced in every Markdown file.
   6. Dogfooding: the spec's own PHP obeys its antipattern bans (§18) and
      PER-CS 3.1, including the ban on hooks in readonly classes (§11).
+  7. manifest.json is exactly what tools/manifest.py builds from the text, and
+     the Spec agrees with the ARFA document on its version, principles and levels.
 
 Exit status: 0 when every check passes, 1 otherwise.
 """
@@ -133,10 +136,13 @@ def check_errata(modules: dict, readme: str, errors: list) -> int:
         for ref in sorted({int(n) for n in ERRATUM_REF.findall(text)} - defined):
             errors.append(name + ": reference to undefined erratum E-%03d" % ref)
 
-    # Only the places that advertise the full range: the README, the index and
-    # the errata module's header (the body also cites historical sub-ranges).
+    # Only the places that advertise the full range: the README, the index, the
+    # errata module's header and the CHANGELOG introduction (the bodies also cite
+    # historical sub-ranges).
+    changelog_intro = read(os.path.join(ROOT, "CHANGELOG.md")).split("\n## [", 1)[0]
     advertised = [("README.md", readme), ("00-README.md", modules.get("00-README.md", "")),
-                  ("07 header", "\n".join(errata_text.splitlines()[:4]))]
+                  ("07 header", "\n".join(errata_text.splitlines()[:4])),
+                  ("CHANGELOG.md introduction", changelog_intro)]
     for name, text in advertised:
         for found in ERRATA_RANGE.findall(text):
             if int(found) != last:
@@ -154,6 +160,18 @@ def check_php(combined: str, errors: list) -> int:
         if HOOK.search(class_body(code, match.end() - 1)):
             errors.append("spec's own PHP declares a hook inside a readonly class (§11)")
     return len(blocks)
+
+
+def check_manifest(errors: list) -> None:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import manifest  # tools/manifest.py
+
+    built, problems = manifest.build()
+    errors.extend(problems)
+    path = os.path.join(ROOT, "manifest.json")
+    current = read(path) if os.path.exists(path) else ""
+    if not problems and current != manifest.render(built):
+        errors.append("manifest.json is stale: run python3 tools/manifest.py")
 
 
 def main() -> int:
@@ -177,6 +195,7 @@ def main() -> int:
     sections = check_sections(combined, errors)
     last_erratum = check_errata(modules, readme, errors)
     php_blocks = check_php(combined, errors)
+    check_manifest(errors)
 
     print("KaririCode Specification v" + version + ": " + str(len(paths)) + " modules")
     print("  sections §1..§" + str(sections[-1] if sections else 0)

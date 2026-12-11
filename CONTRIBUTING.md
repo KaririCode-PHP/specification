@@ -24,6 +24,7 @@ Open the matching **issue template** first. Discussion happens on the issue befo
    - edits the relevant `spec/` module(s);
    - adds the next `E-NNN` entry to `spec/07-Changelog-and-Errata.md`, written as **Problem → Resolution**;
    - bumps `VERSION`, the module headers and footers, `CITATION.cff`, `CHANGELOG.md` and the `"spec"` keys, per the rule below;
+   - rewrites `manifest.json` with `python3 tools/manifest.py`;
    - passes the three local checks.
 3. A maintainer reviews against the principles above and merges.
 
@@ -42,18 +43,20 @@ Use `PHP_BINARY=/path/to/php python3 tools/php_snippets.py` to test another PHP 
 ## Versioning rule (SemVer)
 
 - **Patch** (`4.3.x`): corrections and clarifications only; no new normative sections (for example V4.3.1, V4.3.2, V4.3.3).
-- **Minor** (`4.x.0`): additive normative content, backward compatible (a new section, a new control).
+- **Minor** (`4.x.0`): additive normative content, backward compatible (a new section, a new control; for example V4.4.0).
 - **Major** (`x.0.0`): an incompatible change to existing requirements.
 - **ARFA** versions independently and only on principle or architecture change; record it in §3.1.
 
 ## Releasing
 
-Releases are **signed** tags, as §32 requires:
+Releases are **signed** tags, as §32.2 requires:
 
 ```bash
-git tag -s v4.3.3 -m "KaririCode Specification v4.3.3 (ARFA 1.3)"
-git push origin v4.3.3
+git tag -s v4.4.0 -m "KaririCode Specification v4.4.0 (ARFA 1.3)"
+git push origin v4.4.0
 ```
+
+The `release` workflow then checks that GitHub verified the tag's signature and that it names `VERSION`, runs `tools/verify.py`, and publishes a GitHub Release with the package, `manifest.json` and `SHA256SUMS`, attested with build provenance.
 
 CI actions are pinned to full commit SHAs; Dependabot (`.github/dependabot.yml`) proposes SHA updates weekly, after a seven-day cooldown.
 

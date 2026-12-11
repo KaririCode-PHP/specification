@@ -1,0 +1,73 @@
+# Release of a signed tag (§32.2): the tag must be signed and verified by
+# GitHub and must name VERSION; the package, the manifest and their checksums
+# are attested with build provenance and published as a GitHub Release.
+# Consumers (the sites, KaririCode Devkit) pin a release by tag and SHA-256.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Signed tag to GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub Release and upload its assets
+      id-token: write # Sigstore signing identity for the attestation
+      attestations: write # store the build-provenance attestation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag is signed, verified by GitHub and names VERSION
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "v$(cat VERSION)" = "$TAG"
+          ref=$(gh api "repos/$REPOSITORY/git/ref/tags/$TAG")
+          test "$(jq -r .object.type <<<"$ref")" = tag
+          verified=$(gh api "repos/$REPOSITORY/git/tags/$(jq -r .object.sha <<<"$ref")" --jq .verification.verified)
+          test "$verified" = true
+
+      - name: Structure, references and the manifest
+        run: python3 tools/verify.py
+
+      - name: Package and checksums
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          mkdir dist
+          git archive --format=tar.gz --prefix="kariricode-specification-$version/" \
+            -o "dist/kariricode-specification-$version.tar.gz" HEAD
+          cp manifest.json dist/manifest.json
+          (cd dist && sha256sum -- "kariricode-specification-$version.tar.gz" manifest.json > SHA256SUMS)
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/manifest.json
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" dist/* --verify-tag \
+            --title "KaririCode Specification ${TAG#v}" \
+            --notes "Package, manifest.json and SHA256SUMS of $TAG. Verify with: gh attestation verify <file> --repo KaririCode-PHP/specification. Changes: CHANGELOG.md and spec/07-Changelog-and-Errata.md."

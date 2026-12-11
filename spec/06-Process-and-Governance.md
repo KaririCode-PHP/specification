@@ -1,6 +1,6 @@
-# KaririCode Specification V4.3.3 — Part VI — Process & Governance
+# KaririCode Specification V4.4.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.3.3 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate, PHP 8.4+, Ecosystem, Versioning, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening and Release Integrity, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -10,7 +10,7 @@
 
 **Modern Best Practices (11–15):** Immutability by Default; Composition over Inheritance (GoF); Fail Fast — *for invariants; fail **closed** for security (§8)*; Type Safety over Runtime Checks — *strengthened to "make illegal states unrepresentable" (§6)*; Explicit over Implicit.
 
-**ARFA-Specific (16–18):** Zero External Dependencies — *runtime business logic only; core crypto and dev tooling exempt (§20.4, §19.6)*; Protocol Agnosticism (Hexagonal); Continuous Observability — *four correlated signals (§3 P5)*.
+**ARFA-Specific (16–18):** Zero External Dependencies — *runtime business logic only; core crypto and dev tooling exempt (§20.4, §19.6)*; Protocol Independence (Hexagonal); Continuous Observability — *four correlated signals (§3 P5)*.
 
 ## 29. Quality Gate
 
@@ -18,16 +18,19 @@ Score is computed from automated checks, not self-assessment (E-006).
 
 ### 29.1 Automated verification
 
-| Check | Command | Pass criteria |
+Each check keeps its Composer script name, so CI and a local run call the same thing. The script runs the KaririCode Devkit (`kcode`) command shown (E-048), with the toolchain pinned per §19.6 and the configuration committed at the repository root; Devkit 1.5.0 is the reference toolchain, and another runner conforms when the criteria hold.
+
+| Check | Command (script → Devkit) | Pass criteria |
 | --- | --- | --- |
-| Static analysis | `composer phpstan` | level max, zero errors |
-| Code style | `composer cs-check` | PER Coding Style 3.1 clean |
-| Complexity | `composer complexity` | within budgets (§13) |
-| Unit tests | `composer test` | 100% green |
-| Mutation | `composer mutation` (Infection or equivalent) | MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace |
-| Conformance | `composer test-conformance` | all rules pass |
-| Type coverage | `composer psalm` | strict, zero errors |
-| Security | `composer security` | secrets clean, deps pinned, fail-closed suite green |
+| Static analysis | `composer phpstan` → `kcode run phpstan analyse` | `level: max` over `src` (`tests` and `phpstan-strict-rules` recommended); zero errors; no baseline |
+| Code style | `composer cs-check` → `kcode cs:fix --check` | PHP-CS-Fixer `@PER-CS3x0`, the newest numbered PER-CS set it ships (none exists for 3.1 yet; §25 settles any difference, and the deprecated name `@PER-CS3.0` is accepted while the tool keeps it); zero files to fix |
+| Complexity | `composer complexity` → `kcode complexity`, plus PHPStan's cognitive-complexity rule | within budgets, counted per §13.1; legacy baseline per §13.2 |
+| Unit tests | `composer test` → `kcode test` | every suite passes with no failure, error, warning, notice, deprecation or risky test (`failOnRisky`, `failOnWarning`, `failOnNotice` and `failOnDeprecation` set in `phpunit.xml.dist`) |
+| Coverage | `kcode test --coverage` (PCOV or Xdebug) | the floors of §19.5, read from the coverage report |
+| Mutation | `composer mutation` → `kcode run infection` | MSI ≥ 80% and covered-code MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace |
+| Conformance | `composer test-conformance` → `kcode test --testsuite=conformance` | all rules pass (§29.2) |
+| Type coverage | `composer psalm` → `kcode run psalm` | `errorLevel="1"`, zero errors, no baseline; an issue type is suppressed in `psalm.xml` only for a documented tool limitation |
+| Security | `composer security` → `kcode security:scan` and `kcode secret:scan` | the gate of §24 ends `passed` (§24.1) |
 
 ### 29.2 Conformance test rules
 
@@ -38,11 +41,23 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 | Gate | Criteria | Automated |
 | --- | --- | --- |
 | G1 | All §29.1 checks pass | Yes |
-| G2 | Docs meet 5/5 criteria (§17) | Partial |
+| G2 | Docs meet 5/5 criteria (§17); the required documents exist | Partial (structure, links and examples automated; content reviewed) |
 | G3 | No P0 in manual review | No |
 | G4 | `arfa.level` **and** `asvs.level` declared | Yes |
 | G5 | Zero known antipatterns (§18) | Yes |
-| G6 | Security gate (§24) passes | Yes |
+| G6 | Security gate (§24) ends `passed` (§24.1) | Yes |
+
+### 29.4 Quality record  *(E-053)*
+
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V440` for this version), written from measured runs:
+
+- **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
+- **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
+- **Gates:** one row per §29.1 check with the command, the budget, the measured value and the result; accepted baselines are listed with their reasons.
+- **Reproduction:** the CI run, or the evidence, that repeats the measurement.
+- **Not automated:** what still needs a reviewer (the content criteria of G2, and G3), named as open and never scored (E-006).
+
+Machine evidence is optional and complements the record: `kcode assure --evidence=<dir>`, given the revision, the source SHA-256 and the state, writes a summary that `kcode assure --verify` checks against a digest carried apart from it. A verified summary is not an approval, since it can record a failed or incomplete run, and its digest is a consistency check, not a signature (§24.4).
 
 ## 30. PHP 8.4+ Required Features
 
@@ -52,16 +67,54 @@ Property hooks (computed/validation only, non-readonly properties only); asymmet
 
 - **Zero circular dependencies.** All inter-component coupling resolves through `kariricode/contract` (interface-only, zero runtime deps). Across a component's public API, only Connascence of Name/Type is allowed (§15).
 - **`Contract` package** also provides the cross-cutting abstractions used by the rules above: the domain Result types (`Result\ValidationResult`, `SanitizationResult`, `TransformationResult`) and an *optional* functional `Result\Result` (§8.6); the `Exception\*` hierarchy (§8.4); `SerializableData`; the `Hydrator` contract (§9.2); `Clock`, `RandomBytes`, and `ContextStorage` (§12, §19.2).
-- **Project structure:** `src/{Contract,ValueObject,Core,Configuration,Exception,Event,Integration,Provider}`, `tests/{Unit,Integration,Conformance}`, plus `composer.json`, `phpunit.xml.dist`, `phpstan.neon`, `psalm.xml`, `infection.json.dist`.
+- **Project structure:** `src/{Contract,ValueObject,Core,Configuration,Exception,Event,Integration,Provider}`, `tests/{Unit,Integration,Conformance}`, plus `composer.json`, `composer.lock`, `devkit.php`, `devkit.lock`, `phpunit.xml.dist`, `phpstan.neon`, `psalm.xml`, `.php-cs-fixer.dist.php`, `infection.json5` (or `infection.json.dist`), `tools/complexity-baseline.json`, `README.md`, `SECURITY.md`, `LICENSE` and `docs/quality/`. The generated `.kcode/` (the provisioned toolchain) is not committed.
 - **Accepted abbreviations** (do not expand): `ct`, `conn`, `tx`, `cmd`, `ctx`, `db`, `i`/`j`, `_`, `sw`.
 
 ## 32. Versioning & Release Governance
 
 - **Semantic Versioning** for every component; this spec follows it (V4.1 → V4.2 = corrections absorbed into an additive minor).
 - **Conventional Commits** for an automatable history and changelog.
-- **Supply-chain integrity (A03:2025):** committed `composer.lock`, generated **SBOM** per release, signed tags/artifacts, pinned CI actions, dependency review on every change.
+- **Supply-chain integrity (A03:2025):** committed `composer.lock` and `devkit.lock`, a CycloneDX SBOM per release, signed tags, attested built artifacts, hardened CI (§32.1, §32.2), and dependency review on every change.
 
-## 33. Migration from V4.3.2
+### 32.1 CI hardening  *(E-057)*
+
+CI runs untrusted input (pull requests, dependencies, actions) next to the repository's credentials, so every workflow:
+
+1. **Pins** each action and reusable workflow of another owner to a full commit SHA, with its release in a comment; a tag can be moved by its owner (CWE-829).
+2. **Starts read-only:** `permissions: contents: read` at the workflow level, write scopes only on the job that needs them, never `write-all` (CWE-250).
+3. **Does not persist credentials:** every checkout sets `persist-credentials: false`.
+4. **Never runs pull-request code with the base repository's credentials:** no `pull_request_target` workflow checks out the pull request's code (CWE-829).
+5. **Never expands untrusted context in a shell:** a value an outside contributor controls (titles, bodies, branch names, `github.head_ref`) reaches a `run:` step only through an environment variable, never through `${{ }}` inside the script (CWE-78).
+6. **Bounds every job** with `timeout-minutes`, and cancels a superseded run of the same workflow and ref.
+7. **Installs without running dependency code:** `composer install --no-scripts --no-plugins`, unless a documented step needs them, and audits the project lock and the toolchain lock (`composer audit --locked`, also with `--working-dir=.kcode`).
+8. **Verifies what it downloads:** the `kcode` PHAR, or any tool fetched by URL, by its SHA-256 before it runs (CWE-494); tool versions are pinned in `devkit.php` and `devkit.lock`.
+
+Where the gates run, in CI or in a local pre-push hook, is the project's choice; a release is admitted only on a passing run of the exact revision it publishes (§32.2).
+
+### 32.2 Release integrity  *(E-057)*
+
+- **Tags.** A release is a signed tag (`git tag -s`) on the revision whose gates passed. A library is installed from its tag through Composer, so the signed tag is its release artifact.
+- **Built artifacts** (a PHAR, an archive, an image) are published with a `sha256sum` checksum written by the job that built them, and with a build-provenance attestation: on GitHub, an artifact attestation, a SLSA provenance statement signed through Sigstore. Before publication the attestation is verified for these bytes and for the expected repository, revision, ref and workflow. A mismatch rejects the release; an input that cannot be verified leaves it unadmitted (`incomplete`, §24.1).
+- **SBOM.** Every release has a CycloneDX 1.5 (or later) document generated from the locks (`kcode sbom`), with each component's scope (runtime, development, toolchain), the dependency graph and the licenses. A requirement that the locks do not resolve blocks the release.
+- **Limits.** A checksum shows that the bytes did not change after the build, not who built them; an attestation names the workflow run that built them from which revision, not that the source or the build is free of defects. This specification claims no SLSA level; GitHub documents that its artifact attestations alone provide SLSA v1.0 Build Level 2.
+
+The reference implementation is `kcode security:release` (Devkit 1.5.0), which admits a built artifact on five controls: its checksum, its attestation, the `security:scan` evidence of its revision, the SBOM and the license review.
+
+## 33. Migration from V4.3.3
+
+*V4.4.0 is a minor: it adds controls and makes the gate's criteria exact, grounded in KaririCode Devkit 1.5.0 and in what most components already do (proof checklist E13, F9). ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **Gate commands and criteria (E-048, E-049).** Point each Composer script of §29.1 at its Devkit command. Set Psalm `errorLevel="1"` and remove PHPStan and Psalm baselines; move PHP-CS-Fixer to `@PER-CS3x0`; set `failOnRisky`, `failOnWarning`, `failOnNotice` and `failOnDeprecation` in `phpunit.xml.dist`; load the cognitive-complexity rule; compare coverage with the floors of §19.5; check the covered-code MSI.
+2. **Toolchain lock (E-050).** Keep QA tools out of `require-dev`; run `kcode init --lock` and commit `devkit.lock`.
+3. **Complexity baseline (E-051).** Give every entry of `tools/complexity-baseline.json` its reason, and drop entries that no longer breach.
+4. **Documents (E-052, E-053, E-058).** Add the README *Conformance* section; write `docs/quality/QD-V440-COMPLIANCE.md` for the next release; complete `SECURITY.md` per §24.5.
+5. **Security gate (E-054).** Run the checks of §24.2 under an owner policy at `medium` or stricter; delete `nosemgrep` markers, `@psalm-suppress` of `Tainted…` issues and any `.gitleaksignore`; treat `incomplete` as a failure.
+6. **Code and configuration (E-055, E-056).** Remove every construct that §23.1, §23.3, §23.4, §23.8 and §23.9 forbid.
+7. **CI and releases (E-057).** Add `timeout-minutes` to every job; install with `--no-scripts --no-plugins`; set `persist-credentials: false` on every checkout; verify the `kcode` PHAR by SHA-256; sign release tags; publish built artifacts with a checksum, a verified attestation and an SBOM.
+8. **Command-line output (E-059).** Components with a CLI add `--json` and the exit statuses 0, 1 and 2.
+9. **ARFA levels (E-060).** Keep the declared number: level 1 still means Core and level 2 Reactive, so the 18 components at level 1 and `kariricode/async` at level 2 keep theirs. A component that needs worker mode, streaming or adaptation across requests declares 3.
+
+### Migration from V4.3.2 (carried forward)
 
 *V4.3.3 is a patch: it corrects rules that no conforming code could have satisfied, because the examples did not compile. ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
@@ -92,5 +145,5 @@ Property hooks (computed/validation only, non-readonly properties only); asymmet
 
 ---
 
-*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

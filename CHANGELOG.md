@@ -2,10 +2,34 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-039`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-061`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.4.0] — 2026-12-10
+
+### Specification (errata E-048 … E-061)
+
+- **E-054 (high):** the security gate fails closed. A check ends `passed`, `failed` or `incomplete`, and incomplete never passes; an ungraded finding blocks; nothing in the scanned code can suppress a finding; tools are pinned by SHA-256; evidence is bound to the revision and verified by recomputing the decision (§24.1–§24.4).
+- **E-057 (high):** CI hardening (§32.1) and release integrity (§32.2): SHA-pinned actions, read-only tokens, no persisted credentials, no `pull_request_target` checkout, no untrusted context in `run:`, job timeouts, installs without scripts or plugins, both locks audited, the downloaded toolchain verified; signed tags, checksums, a verified build-provenance attestation and a CycloneDX SBOM.
+- **E-048, E-049:** §29.1 names the KaririCode Devkit command behind each Composer script and exact criteria: PHPStan `level: max` and Psalm `errorLevel="1"` without baselines, `@PER-CS3x0`, tests that fail on warnings, notices, deprecations and risky tests, a coverage row, covered-code MSI.
+- **E-050:** the QA toolchain stays out of `require-dev`, pinned by `devkit.php` and the committed `devkit.lock`, and audited like the runtime lock.
+- **E-051:** how the complexity budgets are counted (a `match` counts once; the Parameter Object's own constructor is exempt) and a legacy baseline that only shrinks.
+- **E-052, E-053:** what the documentation gate checks, the README *Conformance* section, and the quality record `docs/quality/QD-V<spec>-COMPLIANCE.md` (§29.4).
+- **E-055, E-056:** prohibitions a tool can check, with CWE ids (SQL concatenation, dynamic `eval()`, fast password digests, ECB, predictable tokens, disabled TLS verification, unrestricted `unserialize()`); XML without entity substitution (§23.8); forbidden settings in `php.ini`, `composer.json` and Dockerfiles (§23.9).
+- **E-058:** what `SECURITY.md` holds (§24.5) and how a reported vulnerability is handled (§24.6, after ISO/IEC 30111 and 29147).
+- **E-059:** machine-readable output and the exit statuses 0, 1 and 2 (§26).
+- **E-060:** §4 follows ARFA 1.3's three conformance levels (Core, Reactive, Full); no component changes its declared level.
+- **E-061:** §3 uses ARFA 1.3's principle names (P3 Metric-Driven Adaptive Control, P4 Protocol Independence) and formulas; profiling and the budgeted adaptive loop are KaririCode requirements beyond ARFA.
+
+### Repository
+
+- Published at github.com/KaririCode-PHP/specification; `spec-ci` ran green on its first push, closing proof-checklist item F1.
+- `tools/verify.py` also checks the errata range the CHANGELOG introduction advertises: it said `E-001 … E-039` while the errata ran to E-047.
+- CI: every job has a timeout (§32.1).
+- `manifest.json`, written by `tools/manifest.py` from the text and checked by `tools/verify.py`, gives tools the versions, document hashes and rules; the `release` workflow turns a signed tag into an attested GitHub Release.
+- The ARFA 1.3 text is kept in `arfa/`, byte for byte as released; it versions on its own and is not part of this release.
 
 ## [4.3.3] — 2026-09-30
 
@@ -63,6 +87,7 @@ architecture) versions independently of the Spec; it is currently **1.3**.
 - First V4 release under **ARFA 1.3**: resolved twelve errata from ARFA 1.2,
   introduced conformance levels, type taxonomy, serialization policy (E-001 … E-012).
 
+[4.4.0]: spec/07-Changelog-and-Errata.md
 [4.3.3]: spec/07-Changelog-and-Errata.md
 [4.3.2]: spec/07-Changelog-and-Errata.md
 [4.3.1]: spec/07-Changelog-and-Errata.md

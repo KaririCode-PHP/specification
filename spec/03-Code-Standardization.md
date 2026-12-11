@@ -1,6 +1,6 @@
-# KaririCode Specification V4.3.3 — Part III — Code Standardization
+# KaririCode Specification V4.4.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.3.3 · ARFA 1.3** — §13–§19: Complexity Budgets, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — §13–§19: Complexity Budgets, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -17,7 +17,22 @@ Enforced by static analysis in the quality gate (§29). Ceilings, not targets; l
 | Public methods / class | ≤ 10 (soft; judge by responsibility) | Ousterhout |
 | Return points | Prefer few; guard clauses welcome | — |
 
-**Why both metrics?** Cyclomatic counts independent paths (test-effort proxy); cognitive weights nesting and flow breaks (readability proxy). A flat 12-arm `match` is high-cyclomatic but low-cognitive — acceptable. Deep nesting is high-cognitive — not.
+**Why both metrics?** Cyclomatic counts independent paths (test-effort proxy); cognitive weights nesting and flow breaks (readability proxy). A flat 12-arm `match` is a lookup, low-cognitive and acceptable: it counts once (§13.1). Deep nesting is high-cognitive — not.
+
+### 13.1 How the budgets are measured  *(E-051)*
+
+Budgets are measured on the syntax tree of `src/`, never estimated. The reference measurement is KaririCode Devkit's `kcode complexity` together with PHPStan's cognitive-complexity rule (`tomasvotruba/cognitive-complexity`, limit 15 per function); another tool conforms when it counts the same way.
+
+- **Cyclomatic:** 1, plus one for each `if`, `elseif`, `for`, `foreach`, `while`, `do`, `catch`, each `case` and `default` of a `switch`, each ternary, `??`, `&&`, `||`, `and`, `or` and `xor`, and **one for each `match` expression, whatever its number of arms**.
+- **Nesting:** one level for each `if`, loop, `switch`, `try` or `match` body, counted from the method body (depth 0); `elseif` and `else` add none.
+- **Parameters:** every parameter of every method, constructors included, except the constructor of a `readonly class` whose parameters are all promoted: that class *is* the Parameter Object the budget asks for.
+- **Public methods:** reported, never failed (soft budget).
+
+Counting a `match` once departs from McCabe on purpose: counted arm by arm, the flat 12-arm `match` above scores 12 and breaches the ≤ 10 budget that calls it acceptable. Each arm still needs a test (§19.4, §19.5).
+
+### 13.2 Legacy breaches
+
+New and modified code meets the budgets at once. A breach in existing code may be listed in a committed baseline (`tools/complexity-baseline.json`), per metric, each entry with its reason. The baseline only shrinks: an unlisted breach fails, and so does an entry that no longer breaches. Raising a budget, or listing new code, is not a fix (§19.7).
 
 ## 14. Method & Module Design — Martin × Ousterhout Synthesis  *(resolves E-018)*
 
@@ -93,6 +108,10 @@ Scored by **content**, not length. Conformant when it satisfies five binary crit
 
 **Language.** English prose. Domain terms without an English equivalent are quoted: `"régua"`, `"CNPJ"`, `"carimbo do tempo"`.
 
+**Machine checks (E-052).** Tools check what is mechanical: that `README.md`, `LICENSE` and `composer.json` exist, that local links and heading anchors resolve, that the PHP examples in the documentation tokenize, and how much of the public API carries a docblock (KaririCode Devkit: `kcode docs:quality`). They do not judge C1–C5; a reviewer does. Gate G2 (§29.3) is therefore *Partial*: its automated part fails on a missing document, a broken link or an example that does not parse.
+
+**Required documents.** A `README.md` with a *Conformance* section (the Spec version and the ARFA and ASVS levels declared per §4, with links to the ASVS map in `SECURITY.md` and to the quality record); `SECURITY.md` (§24.5); `LICENSE`; the quality record of the release (§29.4).
+
 ## 18. Prohibited Antipatterns
 
 Zero tolerance; validated by conformance tests (§29.2).
@@ -112,7 +131,7 @@ Zero tolerance; validated by conformance tests (§29.2).
 | Magic numbers / string flags | Connascence of Meaning (§15) | typed constants / enums |
 | Exceptions for **expected** outcomes (validation, authz, declined payment) | hides a normal branch the caller must handle | domain Result object (§8.2) — *not* for state-guard breaches/infra, which throw (§8.1) |
 | `catch` that fails open | A10:2025 vulnerability | fail closed (§8.3) |
-| Mutable `static`/global state | cross-request/coroutine leak under L2 (A01) | request/coroutine-scoped state via container (§12) |
+| Mutable `static`/global state | cross-request/coroutine leak at levels 2 and 3 (A01) | request/coroutine-scoped state via container (§12) |
 | Hardcoded secrets | A03/A04:2025 | Dotenv / secret store (§23.5) |
 | Arrays as domain return types | no type safety | value objects / DTOs |
 | God object judged by lines alone | wrong metric | judge by responsibilities & interface (Ousterhout) |
@@ -137,15 +156,15 @@ Where a value object claims an invariant ("a `Percentage` is always 0–100"), a
 
 ### 19.4 Mutation testing
 
-Coverage measures lines executed, not assertions that matter. A mutation-testing gate (e.g., Infection) guards against vacuous tests. **Target ≥ 80% MSI** (mutation score indicator) on core domain code.
+Coverage measures lines executed, not assertions that matter. A mutation-testing gate (Infection, run as `kcode run infection`) guards against vacuous tests. **MSI ≥ 80% and covered-code MSI ≥ 80%** (mutation score indicator; Infection's `minMsi` and `minCoveredMsi`) on core domain code. Never narrow the mutated source, drop mutators or lower a threshold to raise the score: an escaped mutant is killed by a new test, or recorded as equivalent with its reason.
 
 ### 19.5 Coverage
 
-Line/branch coverage is a **floor** (≥ 90% domain, ≥ 80% overall), never the goal; MSI and conformance carry the real weight.
+Line/branch coverage is a **floor** (≥ 90% domain, ≥ 80% overall), never the goal; MSI and conformance carry the real weight. The floor is checked by the coverage row of §29.1 and reported in the quality record (§29.4).
 
 ### 19.6 Dev/test dependencies are exempt from the zero-dependency rule
 
-The zero-dependency mandate (§20.4, §31) governs **runtime** code only. `require-dev` tooling — PHPUnit, PHPStan, Psalm, Infection, a property-testing library — is permitted and expected; it never ships in the runtime classmap.
+The zero-dependency mandate (§20.4, §31) governs **runtime** code only. The QA toolchain (PHPUnit, PHPStan, Psalm, PHP-CS-Fixer, Infection, a property-testing library) is permitted and expected, and never ships in the runtime classmap. It is provisioned **outside** the component (E-050): KaririCode Devkit installs it into `.kcode/` from `devkit.php`, which pins each tool's exact version, and from the committed `devkit.lock` (`kcode init --lock`), which pins the resolved graph of their dependencies. The component's own graph stays small, and the toolchain lock is audited like the runtime lock (§24.2). `require-dev` holds only libraries the suites themselves use, such as a PSR-7 implementation or a reference implementation for differential tests.
 
 ### 19.7 Adoption phasing
 
@@ -155,5 +174,5 @@ New and modified code must meet §19.3–19.5 immediately. Legacy components get
 
 ---
 
-*KaririCode Specification **V4.3.3** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.3.3; index: `00-README.md`.*
+*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
