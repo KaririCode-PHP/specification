@@ -70,7 +70,7 @@ Declare conformance in the component's `composer.json` (§4):
 
 ## Versioning
 
-The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.4.0**. Releases are **signed** git tags (`git tag -s v4.4.0`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
+The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.5.0**. Releases are **signed** git tags (`git tag -s v4.5.0`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
 
 ## Verified on every push
 
