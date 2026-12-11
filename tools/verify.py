@@ -6,7 +6,9 @@ Compile-checking the PHP examples is a separate tool: tools/php_snippets.py.
 
 Checks:
   1. Version consistency: VERSION, CITATION.cff, the top CHANGELOG entry, the
-     README badge, the `"spec"` keys, and the header and footer of every module.
+     README badge and versioning paragraph (the version it names and its
+     `git tag -s` example), the `"spec"` keys, and the header and footer of
+     every module.
   2. Global sections (`## N.`) are contiguous from 1.
   3. Every `§N` and `§N.M` reference resolves (a `### N.M` heading or a
      `**N.M ...` inline label). `§` is reserved for this specification;
@@ -85,6 +87,11 @@ def check_versions(version: str, modules: dict, errors: list) -> None:
     readme = read(os.path.join(ROOT, "README.md"))
     if "`Version " + version + "`" not in readme:
         errors.append("README.md badge does not show `Version " + version + "`")
+    if "the Spec is **" + version + "**" not in readme:
+        errors.append("README.md versioning does not say the Spec is **" + version + "**")
+    for tag in re.findall(r"git tag -s v(\d+\.\d+\.\d+)", readme):
+        if tag != version:
+            errors.append("README.md shows the release tag v" + tag + ", expected v" + version)
 
     for name, text in [("README.md", readme)] + sorted(modules.items()):
         for found in re.findall(r'"spec":\s*"([\d.]+)"', text):
