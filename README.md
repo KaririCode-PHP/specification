@@ -5,7 +5,7 @@
 
 **The code-quality standard for the KaririCode Framework ecosystem.**
 
-`Version 4.5.0` · `ARFA 1.3` · `PHP 8.4+` · `MIT`
+`Version 4.6.0` · `ARFA 1.3` · `PHP 8.4+` · `MIT`
 
 [Read the spec →](spec/00-README.md) · [Read online](https://spec.kariricode.org) · [Changelog & Errata](spec/07-Changelog-and-Errata.md) · [Proof Checklist](spec/08-Proof-Checklist.md) · [Contributing](CONTRIBUTING.md)
 
@@ -17,7 +17,7 @@
 
 This repository is the **single normative reference** for how code is written across the KaririCode ecosystem (40+ PHP 8.4+ components). It holds the architecture (**ARFA 1.3**, Adaptive Reactive Flow Architecture, in [`arfa/`](arfa/)) and the standard that applies it: the type system, the error model, security, code standardization, aesthetics, and the quality gate every component must pass.
 
-It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.5.0`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
+It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.6.0`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
 
 ## Read it
 
@@ -26,11 +26,11 @@ It is **modular but single-versioned**: the standard is split into focused files
 | [`spec/00-README.md`](spec/00-README.md) | Index · § → file map · how to cite | — |
 | [`spec/01-Foundations.md`](spec/01-Foundations.md) | Philosophy, literature map, the five ARFA principles, conformance levels | §1–§4 |
 | [`spec/02-Type-System-and-Domain-Modeling.md`](spec/02-Type-System-and-Domain-Modeling.md) | Type taxonomy, illegal states, aggregates, **error model**, **reconstitution**, enums, hooks, concurrency | §5–§12 |
-| [`spec/03-Code-Standardization.md`](spec/03-Code-Standardization.md) | Complexity budgets, method design, connascence, naming, the documentation standard, antipatterns, testing | §13–§19 |
+| [`spec/03-Code-Standardization.md`](spec/03-Code-Standardization.md) | Complexity budgets, algorithmic cost and measured performance, method design, connascence, naming, the documentation standard, antipatterns, testing | §13–§19 |
 | [`spec/04-Security.md`](spec/04-Security.md) | OWASP Top 10:2025 & ASVS 5.0 maps, controls, fail-closed security gate, `SECURITY.md`, vulnerability handling | §20–§24 |
 | [`spec/05-Aesthetics.md`](spec/05-Aesthetics.md) | Code & output aesthetics, UI design tokens (WCAG 2.2 AA) | §25–§27 |
 | [`spec/06-Process-and-Governance.md`](spec/06-Process-and-Governance.md) | The 18 principles, quality gate and record, PHP 8.4+, ecosystem, versioning, CI hardening, release integrity, the compatibility promise, migration | §28–§33 |
-| [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md) | Every correction with method + resolution | E-001 … E-066 |
+| [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md) | Every correction with method + resolution | E-001 … E-069 |
 | [`spec/08-Proof-Checklist.md`](spec/08-Proof-Checklist.md) | Verification: what is proven, with which tool | — |
 
 ## Specifications in this repository
@@ -44,11 +44,11 @@ The two version independently (§3.1). The specifications of single packages (th
 
 ## In one paragraph
 
-KaririCode code follows **ARFA 1.3** (P1 immutable state · P2 reactive flow · P3 metric-driven adaptive control · P4 protocol independence · P5 continuous observability) at conformance level **1 Core**, **2 Reactive** or **3 Full**. Domain types are **DPO / Value Object / Entity**, with illegal states made unrepresentable; value objects are `final readonly class`es whose derived values are query methods, because PHP forbids hooks on readonly properties. The **error model is a hybrid**: domain *Result objects* for expected outcomes, the `Contract\Exception\*` hierarchy for breaches / `NotFound` / infrastructure (fail-fast, paired with `canX()`), and security paths **fail closed**. Reconstitution uses the ORM **Data Mapper / Hydrator** (`newInstanceWithoutConstructor()` + `setRawValue()`, no re-validation). Coupling is governed by **connascence**, complexity by **budgets**, security by **OWASP ASVS 5.0 + Top 10:2025 + NIST SP 800-63-4**, formatting by **PER Coding Style 3.1**, UI by **design tokens + WCAG 2.2 AA**. Quality is **verified, not asserted**: the gate runs through **KaririCode Devkit** with a pinned toolchain, the security gate **fails closed** (a check that did not complete never passes), and CI and releases are hardened.
+KaririCode code follows **ARFA 1.3** (P1 immutable state · P2 reactive flow · P3 metric-driven adaptive control · P4 protocol independence · P5 continuous observability) at conformance level **1 Core**, **2 Reactive** or **3 Full**. Domain types are **DPO / Value Object / Entity**, with illegal states made unrepresentable; value objects are `final readonly class`es whose derived values are query methods, because PHP forbids hooks on readonly properties. The **error model is a hybrid**: domain *Result objects* for expected outcomes, the `Contract\Exception\*` hierarchy for breaches / `NotFound` / infrastructure (fail-fast, paired with `canX()`), and security paths **fail closed**. Reconstitution uses the ORM **Data Mapper / Hydrator** (`newInstanceWithoutConstructor()` + `setRawValue()`, no re-validation). Coupling is governed by **connascence**, complexity by **budgets**, algorithmic cost by **rules a measurement proves**, performance by **instruction counts against a reviewed baseline** and speed by **times compared within one run**, security by **OWASP ASVS 5.0 + Top 10:2025 + NIST SP 800-63-4**, formatting by **PER Coding Style 3.1**, UI by **design tokens + WCAG 2.2 AA**. Quality is **verified, not asserted**: the gate runs through **KaririCode Devkit** with a pinned toolchain, the security gate **fails closed** (a check that did not complete never passes), and CI and releases are hardened.
 
 ## How to cite
 
-Cite by version + global section: **"KaririCode Spec v4.5.0 §8.2"** (error model), **"v4.5.0 §9.2"** (reconstitution), errata as **"E-054"**. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
+Cite by version + global section: **"KaririCode Spec v4.6.0 §8.2"** (error model), **"v4.6.0 §9.2"** (reconstitution), errata as **"E-054"**. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Using it in a component
 
@@ -60,7 +60,7 @@ Declare conformance in the component's `composer.json` (§4):
     "kariricode": {
       "arfa": { "version": "1.3", "level": 1 },
       "asvs": { "version": "5.0", "level": 2 },
-      "spec": "4.5.0"
+      "spec": "4.6.0"
     }
   }
 }
@@ -70,7 +70,7 @@ Declare conformance in the component's `composer.json` (§4):
 
 ## Versioning
 
-The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.5.0**. Releases are **signed** git tags (`git tag -s v4.5.0`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
+The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.6.0**. Releases are **signed** git tags (`git tag -s v4.6.0`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
 
 ## Verified on every push
 

@@ -2,10 +2,22 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-066`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-069`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.6.0] — 2026-12-11
+
+### Specification (errata E-067 … E-069)
+
+- **E-067:** §13.3, algorithmic cost. Three loops whose instructions grow with the square of their data are rules, each with its remedy: `KC-PERF-001`, `in_array()` or `array_search()` on an array the loop appends to; `KC-PERF-002`, an array rebuilt by `array_merge()` on each iteration; `KC-PERF-003`, a queue drained by `array_shift()`. A form becomes a rule only with a proof: counted at n, 2n and 4n without OPcache, with OPcache and with the JIT, each doubling multiplies the flagged form's instructions by at least 2^1.8 and the remedy's by at most 2^1.2. Legacy findings go to a baseline that only shrinks. §29.1 adds `kcode perf:audit`.
+- **E-068:** §13.4, measured performance. A performance number is the time or the instructions some work costs, in a named mode, from a run that proves it was not instrumented, measured as `kariricode/parser` measures its parse. The instructions of a steady pass under Valgrind's Cachegrind are gated against a reviewed baseline with a tolerance of 1%, and a lane that cannot be decided does not pass; a claim of speed rests on times compared within one run, never on instruction counts. A component that states a performance number runs the gate, `kcode perf:cachegrind` (§29.1); §17.4 points performance claims at §13.4.
+- **E-069:** KaririCode Devkit 1.7.0 is the reference toolchain; `kcode docs:examples:run` was released in 1.6.0 (proof checklist F11 closed), and `v4.4.0` and `v4.5.0` are signed tags.
+
+### Repository
+
+- `manifest.json` gains `rules.performance`: the rules of §13.3 with their proof thresholds and baseline, and the instruction gate of §13.4 with its modes and tolerance, read from the text by `tools/manifest.py`.
 
 ## [4.5.0] — 2026-12-11
 
