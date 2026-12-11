@@ -138,6 +138,7 @@ def documentation(x: Extractor, standards: str) -> dict:
         "examples": {
             "sources": re.findall(r"in `(README\.md|docs/\*\*/\*\.md)`", examples),
             "docblockFences": x.present("§17.3 docblock fences", "in a fenced `php` block of a docblock", examples),
+            "exempt": re.findall(r"The examples of `([^`]+)` are exempt", examples),
             "prelude": prelude,
             "ini": {name: value for name, value in settings},
             "fragmentMarker": marker,

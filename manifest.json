@@ -74,7 +74,7 @@
         },
         {
           "path": "spec/03-Code-Standardization.md",
-          "sha256": "2b021055bd87cdb5fa521645112d0f7a16095667e336583704de3db670636d43"
+          "sha256": "c916c232b866bdb04ff49fdb9ece40ceb87396d92690a5aa3259e2c3e1331231"
         },
         {
           "path": "spec/04-Security.md",
@@ -90,7 +90,7 @@
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "e46450259539b52e26962c65dc38d2ea69e0b93f777d33a4ea44f1181485b9f3"
+          "sha256": "3e7f68c8ee7d0867f0b43818a3da1a11edd6131618b0490d748291f64e4a851d"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
@@ -267,6 +267,9 @@
           "docs/**/*.md"
         ],
         "docblockFences": true,
+        "exempt": [
+          "docs/adr/"
+        ],
         "prelude": "tests/Documentation/prelude.php",
         "ini": {
           "zend.assertions": "1",
