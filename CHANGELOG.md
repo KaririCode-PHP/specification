@@ -2,14 +2,14 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-060`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-061`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
 
 ## [4.4.0] — 2026-12-10
 
-### Specification (errata E-048 … E-060)
+### Specification (errata E-048 … E-061)
 
 - **E-054 (high):** the security gate fails closed. A check ends `passed`, `failed` or `incomplete`, and incomplete never passes; an ungraded finding blocks; nothing in the scanned code can suppress a finding; tools are pinned by SHA-256; evidence is bound to the revision and verified by recomputing the decision (§24.1–§24.4).
 - **E-057 (high):** CI hardening (§32.1) and release integrity (§32.2): SHA-pinned actions, read-only tokens, no persisted credentials, no `pull_request_target` checkout, no untrusted context in `run:`, job timeouts, installs without scripts or plugins, both locks audited, the downloaded toolchain verified; signed tags, checksums, a verified build-provenance attestation and a CycloneDX SBOM.
@@ -20,7 +20,8 @@ architecture) versions independently of the Spec; it is currently **1.3**.
 - **E-055, E-056:** prohibitions a tool can check, with CWE ids (SQL concatenation, dynamic `eval()`, fast password digests, ECB, predictable tokens, disabled TLS verification, unrestricted `unserialize()`); XML without entity substitution (§23.8); forbidden settings in `php.ini`, `composer.json` and Dockerfiles (§23.9).
 - **E-058:** what `SECURITY.md` holds (§24.5) and how a reported vulnerability is handled (§24.6, after ISO/IEC 30111 and 29147).
 - **E-059:** machine-readable output and the exit statuses 0, 1 and 2 (§26).
-- **E-060:** §4 and ARFA 1.3 define conformance levels differently; recorded as an open decision for the author.
+- **E-060:** §4 follows ARFA 1.3's three conformance levels (Core, Reactive, Full); no component changes its declared level.
+- **E-061:** §3 uses ARFA 1.3's principle names (P3 Metric-Driven Adaptive Control, P4 Protocol Independence) and formulas; profiling and the budgeted adaptive loop are KaririCode requirements beyond ARFA.
 
 ### Repository
 

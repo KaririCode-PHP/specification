@@ -10,7 +10,7 @@
 
 **Modern Best Practices (11–15):** Immutability by Default; Composition over Inheritance (GoF); Fail Fast — *for invariants; fail **closed** for security (§8)*; Type Safety over Runtime Checks — *strengthened to "make illegal states unrepresentable" (§6)*; Explicit over Implicit.
 
-**ARFA-Specific (16–18):** Zero External Dependencies — *runtime business logic only; core crypto and dev tooling exempt (§20.4, §19.6)*; Protocol Agnosticism (Hexagonal); Continuous Observability — *four correlated signals (§3 P5)*.
+**ARFA-Specific (16–18):** Zero External Dependencies — *runtime business logic only; core crypto and dev tooling exempt (§20.4, §19.6)*; Protocol Independence (Hexagonal); Continuous Observability — *four correlated signals (§3 P5)*.
 
 ## 29. Quality Gate
 
@@ -112,7 +112,7 @@ The reference implementation is `kcode security:release` (Devkit 1.5.0), which a
 6. **Code and configuration (E-055, E-056).** Remove every construct that §23.1, §23.3, §23.4, §23.8 and §23.9 forbid.
 7. **CI and releases (E-057).** Add `timeout-minutes` to every job; install with `--no-scripts --no-plugins`; set `persist-credentials: false` on every checkout; verify the `kcode` PHAR by SHA-256; sign release tags; publish built artifacts with a checksum, a verified attestation and an SBOM.
 8. **Command-line output (E-059).** Components with a CLI add `--json` and the exit statuses 0, 1 and 2.
-9. **ARFA levels (E-060).** No action until the author decides (F7).
+9. **ARFA levels (E-060).** Keep the declared number: level 1 still means Core and level 2 Reactive, so the 18 components at level 1 and `kariricode/async` at level 2 keep theirs. A component that needs worker mode, streaming or adaptation across requests declares 3.
 
 ### Migration from V4.3.2 (carried forward)
 

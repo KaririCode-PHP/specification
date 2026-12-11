@@ -1,10 +1,10 @@
 # KaririCode Specification V4.4.0 — Changelog & Errata
 
-> **KaririCode Specification V4.4.0 · ARFA 1.3** — E-001 … E-060: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.4.0 · ARFA 1.3** — E-001 … E-061: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
-Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 adds E-048 … E-060, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories, and records one open decision (E-060).
+Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 adds E-048 … E-061, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories; E-060 and E-061 align the Specification with the ARFA 1.3 text, now kept next to it.
 
 > **Carried-forward summary.** E-001 jsonSerialize≡toArray (use `SerializableData` + native encode) · E-002 hooks+readonly compile error (taxonomy) · E-003 backed-enum ban too strict (external-boundary rule) · E-004 named-constructor ban too broad (allowed on VOs) · E-005 doc line-count metric (content criteria) · E-006 score inflation (automated gate) · E-007 hook misuse (computed/validation only) · E-008 DPO/VO/Entity confusion (matrix) · E-009 P2/P3 vs PHP-FPM (conformance levels) · E-010 version drift (single canonical) · E-011 history paradox (HistoryPolicy) · E-012 adaptive CPU (BudgetedAdaptiveContext) · E-013 "DPO" jargon · E-014 fail-fast unsafe for security · E-015 expected vs exceptional failures · E-016 vague coupling · E-017 no complexity budgets · E-018 Clean Code vs APoSD · E-019 zero-dep vs crypto · E-020 missing aggregates · E-021 stale observability pillars · E-022 no aesthetics standard.
 
@@ -230,11 +230,17 @@ A command that exits 0 when it could not run is indistinguishable, to CI, from a
 
 **Resolution.** §26 adds `--json` output (one document on standard output, diagnostics on standard error) and the exit statuses 0 (passed), 1 (findings) and 2 (could not complete), as Devkit's commands use them; a check that did not run never exits 0.
 
-### E-060 [MEDIUM] — §4 and ARFA 1.3 define conformance levels differently (open)
+### E-060 [MEDIUM] — §4 defined conformance levels differently from ARFA 1.3
 
-§4 defines two levels by principle set and ties P2 and P3 to L2 (§3.2). ARFA 1.3 defines three levels by capability: its level 1 (*Core*) already runs a synchronous pipeline and evaluates adaptive rules after each request, and WebSocket and streaming belong to its level 3 (*Full*), which §4 does not have. Components declare `"level": 1` under either reading.
+§4 defined two levels by principle set (L1 *Structural*: P1, P4, P5; L2 *Reactive*: all five) and tied P2 and P3 to a persistent runtime (§3.2). ARFA 1.3, the architecture's own text, defines three levels by capability: level 1 (*Core*) already runs a synchronous pipeline and evaluates adaptive rules after each request; level 2 (*Reactive*) adds Future-based composition over a non-blocking event loop; level 3 (*Full*) adds worker mode, WebSocket and SSE streaming and adaptation across requests, which §4 had placed at L2. Once both texts sat in one repository, the conflict was explicit, and the architecture's text governs.
 
-**Resolution.** Recorded, not decided: reconciling the two texts belongs to the author, with the ARFA 1.3 text kept next to this specification (proof checklist F7). §4 states the divergence; requirements are unchanged, and gate G4 still requires only a declared `arfa.level`.
+**Resolution.** §3.1, §3.2, §4 and §12 follow ARFA 1.3's three levels, and P1, P4 and P5 stay required at every level. The numbers keep their meaning for the components measured: 18 of the 20 declare level 1, and `kariricode/async` (Promises, coroutines, schedulers) declares level 2, which matches ARFA's *Reactive*; none has to change. Gate G4 accepts levels 1 to 3.
+
+### E-061 [MEDIUM] — §3 described ARFA 1.3 from the 1.2 line, not from the 1.3 text
+
+With the ARFA 1.3 text in this repository, §3 and §3.1 disagree with it. ARFA 1.3 names P3 *Metric-Driven Adaptive Control* and P4 *Protocol Independence*, where §3 kept the 1.2 names; its P5 formula has three signals (trace, metrics, log), where §3 had four and E-038 called the fourth a binding ARFA erratum; and its own list of 1.3 changes (conformance levels, copy-on-write, a retention policy, heuristic control, runtime requirements, performance bounds) is not the list §3.1 gave, which credited ARFA with `BudgetedAdaptiveContext` and profiling.
+
+**Resolution.** §3 uses ARFA 1.3's names and formulas, and §3.1 restates ARFA's own list of 1.3 changes. What ARFA does not contain stays, as KaririCode requirements: profiling as the fourth P5 signal, the budgeted adaptive loop, and composition over the success track (§8). Nothing changes for components. Moving profiling into ARFA itself would be an ARFA change, for its author to decide (proof checklist F10).
 
 ---
 

@@ -42,8 +42,8 @@ Every normative concept traces to a primary source; treat the right column as ca
 | Information hiding / module decomposition criteria | David Parnas (1972) |
 | Cyclomatic complexity | Thomas McCabe (1976) |
 | Cognitive complexity | G. Ann Campbell / SonarSource (2018) |
-| Hexagonal Architecture (Ports & Adapters) → Protocol Agnosticism | Alistair Cockburn (2005) |
-| Autonomic feedback loop (MAPE-K) → Adaptive Context | IBM, *Architectural Blueprint for Autonomic Computing* (2003) |
+| Hexagonal Architecture (Ports & Adapters) → Protocol Independence (P4) | Alistair Cockburn (2005) |
+| Autonomic feedback loop (MAPE-K) → Metric-Driven Adaptive Control (P3) | IBM, *Architectural Blueprint for Autonomic Computing* (2003) |
 | Observability signals | OpenTelemetry; modern SRE practice |
 | Coding style, autoloading, interop | PER Coding Style 3.1 (successor to PSR-12); PSR-1, PSR-4, PSR-3/6/7/11/14/16 |
 | Security verification & risk | OWASP ASVS 5.0; OWASP Top 10:2025; NIST SP 800-63-4 (2025) |
@@ -56,35 +56,39 @@ Every normative concept traces to a primary source; treat the right column as ca
 
 ## 3. ARFA 1.3 Principles (re-grounded)
 
-Principle **names and intent are stable since 1.2**; ARFA 1.3 *refined* two of them (see the ARFA changelog under the table). Each principle is attached to its theoretical anchor.
+Names and formal definitions are those of the ARFA 1.3 text (`arfa/`); ARFA 1.3 renamed P3 and P4 and kept their intent (E-061). KaririCode additions are marked as such. Each principle is attached to its theoretical anchor.
 
 | ID | Principle | Formal definition | Anchor & meaning |
 | --- | --- | --- | --- |
 | **P1** | Immutable State Transformation | `∀ s ∈ States, ∀ t ∈ Transforms: t(s) → s′, s ≠ s′, s.immutable` | Value Objects (Evans/Fowler) + functional update. **Caveat:** Entities legitimately mutate within their lifecycle (§5.3, §7); P1 governs *values*, not identities. |
-| **P2** | Reactive Flow Composition | `Flow = f₁ ∘ f₂ ∘ … ∘ fₙ`, each `fᵢ : State → State` on the success track | Railway-oriented composition (Wlaschin), realized via the **ProcessorPipeline** + domain Result objects (§8.2); the failure track short-circuits. An optional functional `Result` (§8.6) may carry it; under L2 the carrier is `Promise`-wrapped. True async requires L2 (§4). |
-| **P3** | Adaptive Context Awareness | `Context(t) = {metrics, conditions, history}(t) → Adaptation(t+1)` | A MAPE-K loop (Monitor–Analyze–Plan–Execute over shared Knowledge) with computational budgeting (`BudgetedAdaptiveContext`, E-012). Requires L2. |
-| **P4** | Protocol Agnosticism | `∀ p ∈ Protocols: ARFA(data, p) → Result independent of p` | Hexagonal Architecture (Cockburn) + Dependency Rule (Martin). Domain never imports transport types; adapters live at the edge. Serves HTTP, gRPC, GraphQL, WebSocket, SSE, CLI. |
-| **P5** | Continuous Observability | `∀ op: ∃ trace(op) ∧ ∃ metrics(op) ∧ ∃ structured_log(op) ∧ ∃ profile(op)` | OpenTelemetry-native. **Four signals:** logs, metrics, traces, profiles — correlated by trace/span IDs, with PII redaction (A09:2025). |
+| **P2** | Reactive Flow Composition | `Flow = f₁ ∘ f₂ ∘ … ∘ fₙ`, each `fᵢ : State → State` on the success track | Railway-oriented composition (Wlaschin), realized via the **ProcessorPipeline** + domain Result objects (§8.2); the failure track short-circuits. An optional functional `Result` (§8.6) may carry it; at level 2 the carrier is a `Future`/`Promise`; true async requires level 2 (§4). |
+| **P3** | Metric-Driven Adaptive Control | `Control(t) = {metrics(t), thresholds, rules} → Reconfiguration(t+1)` | A MAPE-K loop (Monitor–Analyze–Plan–Execute over shared Knowledge) of explicit threshold rules: heuristic and auditable, not a learning system. KaririCode budgets its cost (`BudgetedAdaptiveContext`, E-012). Per request at level 1; across requests only at level 3 (§4). |
+| **P4** | Protocol Independence | `∀ p ∈ Protocols: ARFA(data, p) → Result independent of p` | Hexagonal Architecture (Cockburn) + Dependency Rule (Martin). Domain never imports transport types; adapters live at the edge. Serves HTTP, gRPC, GraphQL, WebSocket, SSE, CLI. |
+| **P5** | Continuous Observability | `∀ op: ∃ trace(op) ∧ ∃ metrics(op) ∧ ∃ log(op)` | OpenTelemetry-native. ARFA requires three signals; KaririCode adds continuous profiling as a fourth (`∧ ∃ profile(op)`, E-038), all correlated by trace/span IDs, with PII redaction (A09:2025). |
 
 ### 3.1 ARFA changelog (architecture-level)  *(distinct from the Spec errata)*
 
 ARFA versions track the *architecture*, not the code-quality standard. Since the principles were first stated:
 
-- **1.2 → 1.3** introduced the **conformance levels** L1/L2 (§4), added **computational budgeting** to P3 (`BudgetedAdaptiveContext`) and a **history policy** to P1's audit trail, expanded **P5 from three observability pillars to four signals** (added continuous *profiling*), and recast **P2** so composition is expressed over the success track and *realized* via the ProcessorPipeline with domain Result objects (the functional monad being optional, §8.6). These are the only ARFA-level changes; P1–P5 keep their names and intent.
+- **1.2 → 1.3**, in ARFA's own list of changes: three conformance levels, Core, Reactive and Full (§4); copy-on-write in place of claimed structural sharing; history completeness tied to a configurable retention policy (`RetentionPolicy`: Full, Bounded, Sampled, Disabled); *metric-driven heuristic control* in place of "ML-based optimization", which renamed P3 to Metric-Driven Adaptive Control; non-blocking runtimes required at the Reactive and Full levels; methodology-relative performance bounds in place of absolute figures. The 1.3 text also names P4 *Protocol Independence*.
+- **KaririCode requirements beyond ARFA 1.3** (Specification-level, not architecture): continuous *profiling* as a fourth P5 signal (E-021, E-038); a budgeted adaptive loop (`BudgetedAdaptiveContext`, E-012); composition over the success track, realized through the ProcessorPipeline with domain Result objects (the functional monad being optional, §8.6). Moving any of them into ARFA itself would be an ARFA change, decided by its author (E-061).
 - **No bump beyond 1.3 is warranted** by the V4.x Specification work: the error model, reconstitution, security, connascence, and aesthetics additions are *Specification*-level (how ARFA is applied), not architecture-level. ARFA remains **1.3**.
 
 ### 3.2 The Five Principles as a Layered System
 
-P4 and P5 are *structural* (achievable everywhere); P1 is *foundational* (always required); P2 and P3 are *reactive* (need a persistent runtime). This layering is exactly the conformance-level split.
+P1 is *foundational* and P4 and P5 are *structural*: every level requires them. P2 and P3 exist at every level and deepen with the runtime: at level 1 a pipeline runs synchronously and adaptive rules see one request; level 2 makes composition asynchronous; level 3 keeps metrics and adapts across requests in a worker process. This layering is the conformance-level split (§4).
 
 ## 4. Conformance Levels (architectural)
 
 > **Disambiguation.** ARFA levels (architectural capability) are **orthogonal** to OWASP ASVS levels (security assurance, §22). A component declares both.
 
-| ARFA Level | Requires | Runtime | Typical use |
+| ARFA level | Adds | Runtime | Typical use |
 | --- | --- | --- | --- |
-| **L1 — Structural** | P1, P4, P5 | PHP-FPM, CLI, any | REST APIs, web apps, queue jobs |
-| **L2 — Reactive** | P1, P2, P3, P4, P5 | Swoole, FrankenPHP, ReactPHP, workers | Microservices, WebSocket, long-running daemons |
+| **1 — Core** | Immutable state (P1); synchronous pipeline composition (P2); protocol independence (P4); per-request observability (P5); adaptive rules evaluated per request (P3, recommended); no external runtime dependency | Any PHP 8.4 runtime: PHP-FPM, mod_php, CLI | REST APIs, web apps, queue jobs |
+| **2 — Reactive** | Future/Promise composition (asynchronous P2) over a non-blocking event loop, a declared dependency; concurrent pipeline execution; non-blocking I/O drivers only | Revolt with Fibers (Amp v3), Swoole or OpenSwoole coroutines | Concurrent I/O within one request |
+| **3 — Full** | Worker mode; WebSocket, SSE and streaming; metrics kept and adaptation applied across requests (P3 across requests) | Swoole, RoadRunner, FrankenPHP in worker mode, Amp HTTP Server | Long-lived processes, streaming, microservices |
+
+Each level contains the one before (ARFA 1.3, section 6; E-060). KaririCode requires P5 at every level, where ARFA only recommends it at Core. A component declares the level of the runtime its own code needs, not that of the application around it: a library that runs under PHP-FPM declares 1 even when an application runs it in a worker, and §12 keeps it correct there.
 
 ```json
 {
@@ -99,8 +103,6 @@ P4 and P5 are *structural* (achievable everywhere); P1 is *foundational* (always
 ```
 
 `spec` is **RECOMMENDED**: it records the Specification version the component was verified against (E-044). Gate G4 (§29.3) still requires only `arfa.level` and `asvs.level`.
-
-> **Open decision (E-060).** ARFA 1.3 defines its levels by capability, not by principle set: its level 1 (*Core*) already runs a synchronous pipeline and evaluates adaptive rules after each request on any PHP 8.4 runtime; level 2 (*Reactive*) adds a Future-based pipeline over a non-blocking event loop; level 3 (*Full*) adds worker mode, WebSocket and SSE streaming, and adaptation across requests. This section ties P2 and P3 to L2 (§3.2) and places WebSocket at L2. The numbers 1 and 2 are shared, and level 3 exists only in ARFA 1.3. Reconciling the two texts is the author's decision (proof checklist F7); until then nothing changes for components, and gate G4 (§29.3) still requires only a declared `arfa.level`.
 
 ---
 

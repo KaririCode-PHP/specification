@@ -99,13 +99,14 @@ Sections A to E record what V4.3.3 verified; they carry forward because V4.4.0 c
 | F4 | Copyright holder: personal name or the brand owner | author decision | ⚠️ |
 | F5 | PHPStan at level max over the examples | the examples reference domain types they do not define, by design; compile and load is the gate | ⚖️ |
 | F6 | Devkit's generated defaults are below §29.1, and Devkit has no command that checks a coverage floor | PHPStan 9, Psalm 3, `@PSR12`, PHPUnit not failing on risky tests or warnings; no component is affected, since all 20 commit root configs (E-049); a Devkit follow-up | ⚠️ |
-| F7 | §4 and ARFA 1.3 define conformance levels differently | author decision; the ARFA 1.3 text is now in `arfa/`, next to this specification (E-060) | ⚠️ |
+| F7 | §4 and ARFA 1.3 defined conformance levels differently | closed by E-060: §4 follows ARFA 1.3, whose text is now in `arfa/` | ✅ |
+| F10 | Whether ARFA itself adds profiling to P5, or the budgeted adaptive loop to P3 | an ARFA change, decided by its author; KaririCode requires both meanwhile (E-061) | ⚠️ |
 | F8 | V4.4.0 is a release candidate | the author's review comes before the signed tag | ⚠️ |
-| F9 | The components adopt the new controls (§33) | from E13: `devkit.lock` in 19, job timeouts in 19, installs without scripts and plugins in 20, failing on notices and deprecations in 4, a PER-CS 3.0 set in 6, the cognitive-complexity rule in 2, `SECURITY.md` in 2, Psalm level 1 without PHPStan or Psalm baselines in 1, checkout credentials in 1 | ⚠️ |
+| F9 | The components adopt the new controls (§33) | from E13: `devkit.lock` in 19, job timeouts in 19, installs without scripts and plugins in 20, failing on notices and deprecations in 4, a PER-CS 3.0 set in 6, the cognitive-complexity rule in 2, `SECURITY.md` in 2, Psalm level 1 without PHPStan or Psalm baselines in 1, checkout credentials in 1, ARFA and ASVS declarations in 1 (`kariricode/exception`) | ⚠️ |
 
 ## Final verdict (V4.4.0)
 
-V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustworthy. The criteria of §29.1 are exact and match what the components already run; the security gate cannot pass on a check that did not run; the controls name the constructs a tool detects; CI, releases, the security document and the handling of reports have rules. Each new rule is grounded in KaririCode Devkit 1.5.0, which implements it, or in what most of the twenty components already do; where components lag, the gap is listed (F9), not hidden. Still open: the author's review of this release candidate and the signed tags, two earlier author decisions, the Devkit defaults (F6) and the level vocabulary shared with ARFA 1.3 (F7).
+V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustworthy. The criteria of §29.1 are exact and match what the components already run; the security gate cannot pass on a check that did not run; the controls name the constructs a tool detects; CI, releases, the security document and the handling of reports have rules. Each new rule is grounded in KaririCode Devkit 1.5.0, which implements it, or in what most of the twenty components already do; where components lag, the gap is listed (F9), not hidden. Still open: the author's review of this release candidate and the signed tags, two earlier author decisions and the Devkit defaults (F6). The level vocabulary is now ARFA 1.3's own (F7, closed).
 
 ---
 

@@ -131,7 +131,7 @@ Zero tolerance; validated by conformance tests (§29.2).
 | Magic numbers / string flags | Connascence of Meaning (§15) | typed constants / enums |
 | Exceptions for **expected** outcomes (validation, authz, declined payment) | hides a normal branch the caller must handle | domain Result object (§8.2) — *not* for state-guard breaches/infra, which throw (§8.1) |
 | `catch` that fails open | A10:2025 vulnerability | fail closed (§8.3) |
-| Mutable `static`/global state | cross-request/coroutine leak under L2 (A01) | request/coroutine-scoped state via container (§12) |
+| Mutable `static`/global state | cross-request/coroutine leak at levels 2 and 3 (A01) | request/coroutine-scoped state via container (§12) |
 | Hardcoded secrets | A03/A04:2025 | Dotenv / secret store (§23.5) |
 | Arrays as domain return types | no type safety | value objects / DTOs |
 | God object judged by lines alone | wrong metric | judge by responsibilities & interface (Ousterhout) |

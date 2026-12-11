@@ -17,7 +17,7 @@ This is the **index** for the KaririCode Specification. The standard is split in
 | **Formatting floor** | PER Coding Style 3.1 (successor to PSR-12) |
 | **License** | MIT |
 
-> **ARFA is 1.3 and stays 1.3.** ARFA versions the *architecture* (the five principles P1–P5 + the L1/L2 conformance levels). The Specification version (4.x) versions *how* ARFA is applied. None of the V4.x work added, removed, or redefined a principle, so ARFA does not bump. See `01-Foundations.md` §3.1 for the ARFA changelog. The level vocabulary of §4 still differs from ARFA 1.3's own (E-060, an open decision).
+> **ARFA is 1.3 and stays 1.3.** ARFA versions the *architecture* (the five principles P1–P5 and the three conformance levels). The Specification version (4.x) versions *how* ARFA is applied. None of the V4.x work added, removed, or redefined a principle, so ARFA does not bump. See `01-Foundations.md` §3.1 for the ARFA changelog. Since V4.4.0, §4 uses ARFA 1.3's own three levels (E-060).
 
 ---
 
@@ -26,13 +26,13 @@ This is the **index** for the KaririCode Specification. The standard is split in
 | Module | Covers | Sections / IDs |
 | --- | --- | --- |
 | **`00-README.md`** *(this file)* | Index, version, how to cite, the § → file map | — |
-| **`01-Foundations.md`** | Philosophy, Literature Map, the five ARFA principles, conformance levels (L1/L2) | **§1–§4** |
+| **`01-Foundations.md`** | Philosophy, Literature Map, the five ARFA principles, conformance levels (Core, Reactive, Full) | **§1–§4** |
 | **`02-Type-System-and-Domain-Modeling.md`** | Type taxonomy (DPO/VO/Entity), make-illegal-states-unrepresentable, aggregates, **error model**, serialization & **reconstitution**, enums, property hooks, concurrency & state safety | **§5–§12** |
 | **`03-Code-Standardization.md`** | Complexity budgets, method design (Martin × Ousterhout), connascence, naming, documentation, antipatterns, testing standard | **§13–§19** |
 | **`04-Security.md`** | Security philosophy, OWASP Top 10:2025 map, OWASP ASVS 5.0 map, concrete controls, fail-closed security gate, `SECURITY.md`, vulnerability handling | **§20–§24** |
 | **`05-Aesthetics.md`** | Code aesthetics, output (CLI/error) aesthetics, UI design tokens (WCAG 2.2 AA) | **§25–§27** |
 | **`06-Process-and-Governance.md`** | The 18 principles, quality gate and quality record, PHP 8.4+ features, ecosystem integration, versioning, CI hardening, release integrity, migration | **§28–§33** |
-| **`07-Changelog-and-Errata.md`** | Every correction with method + resolution | **E-001 … E-060** |
+| **`07-Changelog-and-Errata.md`** | Every correction with method + resolution | **E-001 … E-061** |
 | **`08-Proof-Checklist.md`** | Verification of this version (what is proven vs. asserted) | — |
 
 ---
@@ -45,7 +45,7 @@ This is the **index** for the KaririCode Specification. The standard is split in
 - **§20–§24** → `04-Security.md`
 - **§25–§27** → `05-Aesthetics.md`
 - **§28–§33** → `06-Process-and-Governance.md`
-- **E-001…E-060** → `07-Changelog-and-Errata.md`
+- **E-001…E-061** → `07-Changelog-and-Errata.md`
 
 ## How to cite
 
@@ -53,7 +53,7 @@ Cite by version + global section, e.g. **"KaririCode Spec V4.4.0 §8.2"** (error
 
 ## The one-paragraph summary
 
-KaririCode code follows **ARFA 1.3** (P1 immutable state · P2 reactive flow · P3 adaptive context · P4 protocol agnosticism · P5 continuous observability), at conformance **L1** (structural) or **L2** (reactive). Domain types are **DPO / Value Object / Entity**; illegal states are made unrepresentable. The **error model is a hybrid**: domain *Result objects* for expected outcomes, the `Contract\Exception\*` hierarchy for breaches/`NotFound`/infra (fail-fast, paired with `canX()`), security paths **fail closed**; the generic `Result<T,E>` monad is optional. Reconstitution uses the ORM **Data Mapper / Hydrator** (`newInstanceWithoutConstructor`, no re-validation). Coupling is governed by **connascence**; complexity by **budgets**; security by **OWASP ASVS 5.0 + Top 10:2025**; formatting by **PER Coding Style**; UI by **design tokens + WCAG 2.2 AA**. Quality is **verified, not asserted**: the gate runs through **KaririCode Devkit** with a pinned toolchain; the security gate **fails closed**, so a check that did not complete never passes; CI and releases are hardened (SHA-pinned actions, read-only tokens, checksums, verified provenance, a CycloneDX SBOM).
+KaririCode code follows **ARFA 1.3** (P1 immutable state · P2 reactive flow · P3 metric-driven adaptive control · P4 protocol independence · P5 continuous observability), at conformance level **1 Core**, **2 Reactive** or **3 Full**. Domain types are **DPO / Value Object / Entity**; illegal states are made unrepresentable. The **error model is a hybrid**: domain *Result objects* for expected outcomes, the `Contract\Exception\*` hierarchy for breaches/`NotFound`/infra (fail-fast, paired with `canX()`), security paths **fail closed**; the generic `Result<T,E>` monad is optional. Reconstitution uses the ORM **Data Mapper / Hydrator** (`newInstanceWithoutConstructor`, no re-validation). Coupling is governed by **connascence**; complexity by **budgets**; security by **OWASP ASVS 5.0 + Top 10:2025**; formatting by **PER Coding Style**; UI by **design tokens + WCAG 2.2 AA**. Quality is **verified, not asserted**: the gate runs through **KaririCode Devkit** with a pinned toolchain; the security gate **fails closed**, so a check that did not complete never passes; CI and releases are hardened (SHA-pinned actions, read-only tokens, checksums, verified provenance, a CycloneDX SBOM).
 
 ---
 

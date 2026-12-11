@@ -446,13 +446,13 @@ Pure enums are the default (identity = name). Backed enums are permitted only wh
 
 ## 12. Concurrency & State Safety  *(NEW, resolves E-029)*
 
-Immutability (P1) removes most data races, but **L2** runtimes reuse the PHP process across requests and coroutines, turning any mutable shared state into a cross-request leak — simultaneously an access-control failure (A01) and an integrity failure (A09). These rules make one codebase safe on both L1 and L2.
+Immutability (P1) removes most data races, but long-lived runtimes (coroutines at level 2, worker processes at level 3, §4) reuse the PHP process across requests and coroutines, turning any mutable shared state into a cross-request leak — simultaneously an access-control failure (A01) and an integrity failure (A09). These rules make one codebase safe at every level.
 
 - **No mutable `static`/global state.** `static` properties and globals must be immutable (constants) or absent. Mutable state lives in request/coroutine-scoped objects resolved from the container. *(Conformance test forbids writable `static` properties outside explicitly coroutine-safe caches.)*
 - **No shared mutable service state.** Singletons must be stateless or hold only immutable configuration. Per-request data is passed as arguments or carried in a request-scoped context — never stored on a shared singleton.
-- **Coroutine-local context.** Under coroutine schedulers, request context (tenant, trace ID, auth principal) lives in coroutine-local storage, behind a `ContextStorage` abstraction in `Contract` (so the domain stays runtime-agnostic). Tenancy and Observability use it under L2.
+- **Coroutine-local context.** Under coroutine schedulers, request context (tenant, trace ID, auth principal) lives in coroutine-local storage, behind a `ContextStorage` abstraction in `Contract` (so the domain stays runtime-agnostic). Tenancy and Observability use it at levels 2 and 3.
 - **Connection-pool confinement.** DB/Redis connections are borrowed per coroutine and returned promptly; a connection is **never** shared across concurrent coroutines, and a transaction is confined to a single borrowed connection.
-- **L1 equivalence.** On PHP-FPM the process dies per request, so these hazards are latent; code obeying the rules runs unchanged on both runtimes — the point of writing them once.
+- **Level 1 equivalence.** On PHP-FPM the process dies per request, so these hazards are latent; code obeying the rules runs unchanged on both runtimes — the point of writing them once.
 
 ---
 
