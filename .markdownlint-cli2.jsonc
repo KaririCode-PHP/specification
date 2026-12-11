@@ -1,0 +1,4 @@
+{
+  // ARFA 1.3 is kept byte for byte as released (arfa/README.md); it is not reformatted.
+  "ignores": ["arfa/ARFA-1.3-SPECIFICATION.md"]
+}

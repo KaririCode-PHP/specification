@@ -15,7 +15,7 @@
 
 ## What this is
 
-This repository is the **single normative reference** for how code is written across the KaririCode ecosystem (40+ PHP 8.4+ components). It defines the architecture (**ARFA 1.3**, Adaptive Reactive Flow Architecture), the type system, the error model, security, code standardization, aesthetics, and the quality gate every component must pass.
+This repository is the **single normative reference** for how code is written across the KaririCode ecosystem (40+ PHP 8.4+ components). It holds the architecture (**ARFA 1.3**, Adaptive Reactive Flow Architecture, in [`arfa/`](arfa/)) and the standard that applies it: the type system, the error model, security, code standardization, aesthetics, and the quality gate every component must pass.
 
 It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.3.3`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
 
@@ -32,6 +32,15 @@ It is **modular but single-versioned**: the standard is split into focused files
 | [`spec/06-Process-and-Governance.md`](spec/06-Process-and-Governance.md) | The 18 principles, quality gate, PHP 8.4+, ecosystem, versioning, migration | §28–§33 |
 | [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md) | Every correction with method + resolution | E-001 … E-047 |
 | [`spec/08-Proof-Checklist.md`](spec/08-Proof-Checklist.md) | Verification: what is proven, with which tool | — |
+
+## Specifications in this repository
+
+| Specification | Defines | Version | Path | License |
+| --- | --- | --- | --- | --- |
+| **ARFA**, Adaptive Reactive Flow Architecture | The architecture: principles P1–P5, formal model, DPO, protocol abstraction, adaptive control, conformance levels | 1.3 (February 2026) | [`arfa/`](arfa/) | CC BY 4.0 |
+| **KaririCode Specification** | How KaririCode code applies ARFA: types, errors, security, code standards, quality gate | see the badge above | [`spec/`](spec/) | MIT |
+
+The two version independently (§3.1). The specifications of single packages (the `SPEC-*.md` of each component and of KaririCode Devkit) stay in their own repositories.
 
 ## In one paragraph
 
@@ -85,4 +94,4 @@ Corrections and clarifications are welcome through the [erratum](.github/ISSUE_T
 
 ## License
 
-[MIT](LICENSE) © 2025–2026 Walmir Silva.
+[MIT](LICENSE) © 2025–2026 Walmir Silva, except the ARFA 1.3 text in [`arfa/`](arfa/), which its own document licenses under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
