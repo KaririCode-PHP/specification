@@ -76,17 +76,24 @@ The specification follows **Semantic Versioning**. ARFA (the architecture) and t
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs three jobs, with every action pinned to a full commit SHA:
 
-1. **`verify`** runs [`tools/verify.py`](tools/verify.py): version consistency across all files, contiguous sections, every `§` and `E-NNN` reference, balanced fences, and dogfooding (the spec's PHP obeys its own antipattern bans).
+1. **`verify`** runs [`tools/verify.py`](tools/verify.py): version consistency across all files, contiguous sections, every `§` and `E-NNN` reference, balanced fences, dogfooding (the spec's PHP obeys its own antipattern bans), and that `manifest.json` matches the text.
 2. **`php-examples`** runs [`tools/php_snippets.py`](tools/php_snippets.py) on PHP 8.4 and 8.5: every PHP example in the spec must compile, link and load without a single warning.
 3. **`markdown`** lints every Markdown file with markdownlint.
 
-Run them locally (Python ≥ 3.9; PHP ≥ 8.4 for the second):
+Run them locally (Python ≥ 3.9; PHP ≥ 8.4 for `php_snippets.py`):
 
 ```bash
+python3 tools/manifest.py   # after editing the text: rewrites manifest.json
 python3 tools/verify.py
 python3 tools/php_snippets.py
 npx markdownlint-cli2@0.23.2 "**/*.md"
 ```
+
+## For tools: the manifest and releases
+
+[`manifest.json`](manifest.json) carries what tools need: the version and status of ARFA and of the Spec, every document with its SHA-256, and the rules read from the text (ARFA principles and levels, the §13 budgets, the §29.1 criteria, the §24 policy, the `extra.kariricode` declarations). `tools/manifest.py` writes it from the text and `tools/verify.py` fails when it is stale, so it cannot drift from the prose.
+
+A signed tag `vX.Y.Z` runs [`release.yml`](.github/workflows/release.yml): it checks that GitHub verified the signature, builds the package, attests it with build provenance and publishes a GitHub Release with the package, `manifest.json` and `SHA256SUMS`. The sites (KaririCode-PHP/documentation) and KaririCode Devkit read the specifications from this repository, pinned by revision and hash, instead of keeping copies.
 
 ## Contributing
 

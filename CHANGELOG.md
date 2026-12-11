@@ -28,6 +28,7 @@ architecture) versions independently of the Spec; it is currently **1.3**.
 - Published at github.com/KaririCode-PHP/specification; `spec-ci` ran green on its first push, closing proof-checklist item F1.
 - `tools/verify.py` also checks the errata range the CHANGELOG introduction advertises: it said `E-001 … E-039` while the errata ran to E-047.
 - CI: every job has a timeout (§32.1).
+- `manifest.json`, written by `tools/manifest.py` from the text and checked by `tools/verify.py`, gives tools the versions, document hashes and rules; the `release` workflow turns a signed tag into an attested GitHub Release.
 - The ARFA 1.3 text is kept in `arfa/`, byte for byte as released; it versions on its own and is not part of this release.
 
 ## [4.3.3] — 2026-09-30

@@ -24,6 +24,7 @@ Open the matching **issue template** first. Discussion happens on the issue befo
    - edits the relevant `spec/` module(s);
    - adds the next `E-NNN` entry to `spec/07-Changelog-and-Errata.md`, written as **Problem → Resolution**;
    - bumps `VERSION`, the module headers and footers, `CITATION.cff`, `CHANGELOG.md` and the `"spec"` keys, per the rule below;
+   - rewrites `manifest.json` with `python3 tools/manifest.py`;
    - passes the three local checks.
 3. A maintainer reviews against the principles above and merges.
 
@@ -54,6 +55,8 @@ Releases are **signed** tags, as §32.2 requires:
 git tag -s v4.4.0 -m "KaririCode Specification v4.4.0 (ARFA 1.3)"
 git push origin v4.4.0
 ```
+
+The `release` workflow then checks that GitHub verified the tag's signature and that it names `VERSION`, runs `tools/verify.py`, and publishes a GitHub Release with the package, `manifest.json` and `SHA256SUMS`, attested with build provenance.
 
 CI actions are pinned to full commit SHAs; Dependabot (`.github/dependabot.yml`) proposes SHA updates weekly, after a seven-day cooldown.
 

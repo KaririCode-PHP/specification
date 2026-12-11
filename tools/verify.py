@@ -17,6 +17,8 @@ Checks:
   5. Code fences are balanced in every Markdown file.
   6. Dogfooding: the spec's own PHP obeys its antipattern bans (§18) and
      PER-CS 3.1, including the ban on hooks in readonly classes (§11).
+  7. manifest.json is exactly what tools/manifest.py builds from the text, and
+     the Spec agrees with the ARFA document on its version, principles and levels.
 
 Exit status: 0 when every check passes, 1 otherwise.
 """
@@ -160,6 +162,18 @@ def check_php(combined: str, errors: list) -> int:
     return len(blocks)
 
 
+def check_manifest(errors: list) -> None:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import manifest  # tools/manifest.py
+
+    built, problems = manifest.build()
+    errors.extend(problems)
+    path = os.path.join(ROOT, "manifest.json")
+    current = read(path) if os.path.exists(path) else ""
+    if not problems and current != manifest.render(built):
+        errors.append("manifest.json is stale: run python3 tools/manifest.py")
+
+
 def main() -> int:
     errors: list = []
     version = read(os.path.join(ROOT, "VERSION")).strip()
@@ -181,6 +195,7 @@ def main() -> int:
     sections = check_sections(combined, errors)
     last_erratum = check_errata(modules, readme, errors)
     php_blocks = check_php(combined, errors)
+    check_manifest(errors)
 
     print("KaririCode Specification v" + version + ": " + str(len(paths)) + " modules")
     print("  sections §1..§" + str(sections[-1] if sections else 0)

@@ -51,6 +51,8 @@ Sections A to E record what V4.3.3 verified; they carry forward because V4.4.0 c
 | C8 | `tools/php_snippets.py` catches real compile and link errors | mutations: hook in a readonly class; implementation that no longer matches its interface; both caught | ✅ |
 | C9 | *(V4.4.0)* `tools/verify.py` checks the errata range that the CHANGELOG introduction advertises | controlled mutation: V4.3.3's stale `E-001 … E-039` is caught | ✅ |
 | C10 | *(V4.4.0)* The workflow, now with a timeout on every job (§32.1), is well-formed and passes the Actions audit | actionlint 1.7.12 and zizmor 1.33.1: no findings | ✅ |
+| C12 | *(V4.4.0)* `manifest.json` is built from the text, and `tools/verify.py` fails when it is stale or when the Spec and the ARFA document disagree | controlled mutations: a §13 budget changed in the text; a P4 name changed in §3; both caught | ✅ |
+| C13 | *(V4.4.0)* The `release` workflow is well-formed and passes the Actions audit | actionlint 1.7.12; zizmor 1.33.1, pedantic persona, after a comment on each write permission | ✅ |
 | C11 | *(V4.4.0)* CI runs on GitHub: on the first push, all four jobs of `spec-ci` passed, PHP 8.4 and 8.5 included | run 48697575668 at `0d04c08` (2026-12-11) | ✅ |
 
 ## D. External sources

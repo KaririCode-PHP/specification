@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Build manifest.json: the specifications of this repository in a form tools can read.
+
+Requires Python >= 3.9. No third-party dependencies.
+
+Nothing in the manifest is typed by hand. Versions, status and dates come from
+VERSION, spec/00-README.md, CITATION.cff and the ARFA document; the rules come
+from the normative text itself (§4, §13, §19, §22, §24, §29); every document is
+listed with its SHA-256. tools/verify.py rebuilds it and fails when the
+committed manifest.json differs, so the manifest cannot drift from the text.
+
+Usage:
+  python3 tools/manifest.py           # write manifest.json
+  python3 tools/manifest.py --check   # exit 1 when manifest.json is stale
+"""
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARFA_DOCUMENT = "arfa/ARFA-1.3-SPECIFICATION.md"
+OUTPUT = os.path.join(ROOT, "manifest.json")
+
+
+def read(relative: str) -> str:
+    with open(os.path.join(ROOT, relative), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def sha256(relative: str) -> str:
+    with open(os.path.join(ROOT, relative), "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
+class Extractor:
+    """Reads one value per pattern and records what it could not find."""
+
+    def __init__(self) -> None:
+        self.problems: list = []
+
+    def one(self, label: str, pattern: str, text: str, cast=str):
+        match = re.search(pattern, text, re.M)
+        if not match:
+            self.problems.append("manifest: cannot read " + label)
+            return None
+        return cast(match.group(1))
+
+    def present(self, label: str, needle: str, text: str) -> bool:
+        if needle not in text:
+            self.problems.append("manifest: cannot read " + label)
+            return False
+        return True
+
+
+def row(text: str, first_cell: str) -> str:
+    """The table row whose first cell is `first_cell`, or an empty string."""
+    match = re.search(r"^\| " + re.escape(first_cell) + r" \|.*$", text, re.M)
+    return match.group(0) if match else ""
+
+
+def arfa(x: Extractor) -> dict:
+    text = read(ARFA_DOCUMENT)
+    status = x.one("ARFA status", r"^\| Status \| (.+?) \|", text)
+    date = x.one("ARFA date", r"^\| Date \| (.+?) \|", text)
+    months = {"January": "01", "February": "02", "March": "03", "April": "04", "May": "05", "June": "06",
+              "July": "07", "August": "08", "September": "09", "October": "10", "November": "11", "December": "12"}
+    month_year = re.match(r"(\w+) (\d{4})$", date or "")
+    license_name = x.one("ARFA license", r"^\| License \| (.+?) \|", text)
+    principles = [{"id": "P" + n, "name": name} for n, name in re.findall(r"^\*\*Principle (\d): (.+?)\*\*$", text, re.M)]
+    if [p["id"] for p in principles] != ["P1", "P2", "P3", "P4", "P5"]:
+        x.problems.append("manifest: ARFA principles P1-P5 not found in " + ARFA_DOCUMENT)
+    levels = [{"level": int(n), "name": name} for n, name in re.findall(r"^\| (\d) \| \*\*(\w+)\*\* \|", text, re.M)]
+    if [level["level"] for level in levels] != [1, 2, 3]:
+        x.problems.append("manifest: ARFA levels 1-3 not found in " + ARFA_DOCUMENT)
+    return {
+        "title": "ARFA: Adaptive Reactive Flow Architecture",
+        "version": x.one("ARFA version", r"^\| Version \| ([\d.]+) \|", text),
+        "status": "final" if status == "Final Release" else (status or "").lower(),
+        "date": month_year.group(2) + "-" + months[month_year.group(1)] if month_year else None,
+        "license": "CC-BY-4.0" if license_name == "Creative Commons Attribution 4.0 International" else license_name,
+        "documents": [{"path": ARFA_DOCUMENT, "sha256": sha256(ARFA_DOCUMENT)}],
+        "principles": principles,
+        "levels": levels,
+    }
+
+
+def specification(x: Extractor) -> dict:
+    index = read("spec/00-README.md")
+    status = x.one("Spec status", r"^\| \*\*Status\*\* \| (.+?) \|", index) or ""
+    paths = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "spec", "*.md")))
+    return {
+        "title": "KaririCode Specification",
+        "version": read("VERSION").strip(),
+        "status": "final" if status.startswith("Final") else "release-candidate" if status.startswith("Release candidate") else status,
+        "date": x.one("CITATION date-released", r'^date-released:\s*"?([\d-]+)"?', read("CITATION.cff")),
+        "arfa": x.one("ARFA version of the Spec", r"^\| \*\*Version \(all modules\)\*\* \| \*\*[\d.]+ \(ARFA ([\d.]+)\)\*\* \|", index),
+        "license": "MIT",
+        "documents": [{"path": p, "sha256": sha256(p)} for p in paths],
+    }
+
+
+def rules(x: Extractor) -> dict:
+    foundations = read("spec/01-Foundations.md")
+    standards = read("spec/03-Code-Standardization.md")
+    security = read("spec/04-Security.md")
+    process = read("spec/06-Process-and-Governance.md")
+    budget = r"\| ≤ (\d+)"
+    gate = {name: row(process, name) for name in ("Static analysis", "Code style", "Unit tests", "Mutation", "Type coverage")}
+    flags = ("failOnRisky", "failOnWarning", "failOnNotice", "failOnDeprecation")
+    levels = [{"level": int(n), "name": name} for n, name in re.findall(r"^\| \*\*(\d) — (\w+)\*\* \|", foundations, re.M)]
+    principles = [{"id": pid, "name": name} for pid, name in re.findall(r"^\| \*\*(P\d)\*\* \| (.+?) \|", foundations, re.M)]
+    return {
+        "arfaPrinciples": principles,
+        "arfaLevels": levels,
+        "complexity": {
+            "cyclomatic": x.one("§13 cyclomatic", r"^\| Cyclomatic complexity / method " + budget, standards, int),
+            "cognitive": x.one("§13 cognitive", r"^\| Cognitive complexity / method " + budget, standards, int),
+            "nesting": x.one("§13 nesting", r"^\| Nesting depth " + budget, standards, int),
+            "parameters": x.one("§13 parameters", r"^\| Parameters / method " + budget, standards, int),
+            "publicMethods": x.one("§13 public methods", r"^\| Public methods / class " + budget, standards, int),
+            "publicMethodsBlocking": False if x.present("§13 soft public methods", "**Public methods:** reported, never failed", standards) else None,
+            "matchCountsOnce": x.present("§13.1 match", "one for each `match` expression, whatever its number of arms", standards),
+            "promotedReadonlyConstructorExempt": x.present("§13.1 constructor", "the constructor of a `readonly class` whose parameters are all promoted", standards),
+            "legacyBaseline": "tools/complexity-baseline.json" if x.present("§13.2 baseline", "`tools/complexity-baseline.json`", standards) else None,
+        },
+        "qualityGate": {
+            "phpstan": {"level": x.one("§29.1 PHPStan level", r"`level: (\w+)`", gate["Static analysis"]),
+                        "baseline": False if "no baseline" in gate["Static analysis"] else None},
+            "psalm": {"errorLevel": x.one("§29.1 Psalm level", r'`errorLevel="(\d)"`', gate["Type coverage"], int),
+                      "baseline": False if "no baseline" in gate["Type coverage"] else None},
+            "phpCsFixer": {"ruleSet": x.one("§29.1 PHP-CS-Fixer set", r"PHP-CS-Fixer `(@[^`]+)`", gate["Code style"])},
+            "phpunit": {flag: x.present("§29.1 " + flag, "`" + flag + "`", gate["Unit tests"]) for flag in flags},
+            "mutation": {"minMsi": x.one("§29.1 MSI", r"MSI ≥ (\d+)% and covered-code", gate["Mutation"], int),
+                         "minCoveredMsi": x.one("§29.1 covered MSI", r"covered-code MSI ≥ (\d+)%", gate["Mutation"], int)},
+            "coverage": {"domain": x.one("§19.5 domain floor", r"floor\*\* \(≥ (\d+)% domain", standards, int),
+                         "overall": x.one("§19.5 overall floor", r"≥ (\d+)% overall\)", standards, int)},
+        },
+        "security": {
+            "minimumBlockingSeverity": x.one("§24.3 threshold", r"`minimum_blocking_severity`, which is `(\w+)` or stricter", security),
+            "unknownSeverityBlocks": x.present("§24.3 unknown severity", "**Unknown severity always blocks.**", security),
+            "exitStatus": {result: x.one("§24.1 " + result, r"^\| `" + result + r"` \|.*\| (\d) \|$", security, int)
+                           for result in ("passed", "failed", "incomplete")},
+            "asvsLevels": [int(n) for n in re.findall(r"^\| \*\*L(\d)\*\* \|", security, re.M)],
+        },
+        "declarations": {
+            "composerKey": "extra.kariricode",
+            "required": ["arfa.level", "asvs.level"] if x.present("§29.3 G4", "| G4 | `arfa.level` **and** `asvs.level` declared |", process) else None,
+            "recommended": ["spec"] if x.present("§4 spec key", "`spec` is **RECOMMENDED**", foundations) else None,
+        },
+    }
+
+
+def build() -> tuple:
+    x = Extractor()
+    manifest = {
+        "schemaVersion": "1.0",
+        "repository": "https://github.com/KaririCode-PHP/specification",
+        "generatedBy": "tools/manifest.py",
+        "specifications": {"arfa": arfa(x), "kariricode": specification(x)},
+        "rules": rules(x),
+    }
+    spec_rules = manifest["rules"]
+    arfa_data = manifest["specifications"]["arfa"]
+    if spec_rules["arfaPrinciples"] != arfa_data["principles"]:
+        x.problems.append("manifest: §3 principle names differ from the ARFA document")
+    if spec_rules["arfaLevels"] != arfa_data["levels"]:
+        x.problems.append("manifest: §4 levels differ from the ARFA document")
+    if manifest["specifications"]["kariricode"]["arfa"] != arfa_data["version"]:
+        x.problems.append("manifest: the Spec names ARFA " + str(manifest["specifications"]["kariricode"]["arfa"])
+                          + " but the ARFA document is " + str(arfa_data["version"]))
+    return manifest, x.problems
+
+
+def render(manifest: dict) -> str:
+    return json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+
+
+def main() -> int:
+    manifest, problems = build()
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if problems:
+        return 1
+    text = render(manifest)
+    if "--check" in sys.argv[1:]:
+        current = open(OUTPUT, encoding="utf-8").read() if os.path.exists(OUTPUT) else ""
+        if current != text:
+            print("manifest.json is stale: run python3 tools/manifest.py", file=sys.stderr)
+            return 1
+        return 0
+    with open(OUTPUT, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    print("manifest.json written")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
