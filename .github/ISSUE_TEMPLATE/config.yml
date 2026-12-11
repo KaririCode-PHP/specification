@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security concern in the security guidance
-    url: https://github.com/kariricode/specification/blob/main/SECURITY.md
+    url: https://github.com/KaririCode-PHP/specification/blob/main/SECURITY.md
     about: Report privately per SECURITY.md — do not open a public issue.
   - name: Bug in a specific KaririCode component
-    url: https://github.com/kariricode
+    url: https://github.com/KaririCode-PHP
     about: Report it on that component's own repository, not here.

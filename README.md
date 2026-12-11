@@ -7,7 +7,7 @@
 
 `Version 4.3.3` · `ARFA 1.3` · `PHP 8.4+` · `MIT`
 
-[Read the spec →](spec/00-README.md) · [Changelog & Errata](spec/07-Changelog-and-Errata.md) · [Proof Checklist](spec/08-Proof-Checklist.md) · [Contributing](CONTRIBUTING.md)
+[Read the spec →](spec/00-README.md) · [Read online](https://spec.kariricode.org) · [Changelog & Errata](spec/07-Changelog-and-Errata.md) · [Proof Checklist](spec/08-Proof-Checklist.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -86,5 +86,3 @@ Corrections and clarifications are welcome through the [erratum](.github/ISSUE_T
 ## License
 
 [MIT](LICENSE) © 2025–2026 Walmir Silva.
-
-> **Note:** repository URLs in this scaffold (for example `github.com/kariricode/specification`) are placeholders. Adjust them to the actual organization and repository after creating it.

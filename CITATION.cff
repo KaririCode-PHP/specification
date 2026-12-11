@@ -14,8 +14,8 @@ authors:
   - family-names: Silva
     given-names: Walmir
     email: walmir.silva@kariricode.org
-repository-code: "https://github.com/kariricode/specification"
-url: "https://github.com/kariricode/specification"
+repository-code: "https://github.com/KaririCode-PHP/specification"
+url: "https://spec.kariricode.org"
 keywords:
   - software-architecture
   - php
