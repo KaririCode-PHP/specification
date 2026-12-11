@@ -1,6 +1,6 @@
-# KaririCode Specification V4.5.0 — Part VI — Process & Governance
+# KaririCode Specification V4.6.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.5.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -18,13 +18,15 @@ Score is computed from automated checks, not self-assessment (E-006).
 
 ### 29.1 Automated verification
 
-Each check keeps its Composer script name, so CI and a local run call the same thing. The script runs the KaririCode Devkit (`kcode`) command shown (E-048), with the toolchain pinned per §19.6 and the configuration committed at the repository root; Devkit 1.5.0 is the reference toolchain, and another runner conforms when the criteria hold.
+Each check keeps its Composer script name, so CI and a local run call the same thing. The script runs the KaririCode Devkit (`kcode`) command shown (E-048), with the toolchain pinned per §19.6 and the configuration committed at the repository root; Devkit 1.7.0 is the reference toolchain, and another runner conforms when the criteria hold.
 
 | Check | Command (script → Devkit) | Pass criteria |
 | --- | --- | --- |
 | Static analysis | `composer phpstan` → `kcode run phpstan analyse` | `level: max` over `src` (`tests` and `phpstan-strict-rules` recommended); zero errors; no baseline |
 | Code style | `composer cs-check` → `kcode cs:fix --check` | PHP-CS-Fixer `@PER-CS3x0`, the newest numbered PER-CS set it ships (none exists for 3.1 yet; §25 settles any difference, and the deprecated name `@PER-CS3.0` is accepted while the tool keeps it); zero files to fix |
 | Complexity | `composer complexity` → `kcode complexity`, plus PHPStan's cognitive-complexity rule | within budgets, counted per §13.1; legacy baseline per §13.2 |
+| Algorithmic cost | `composer perf-audit` → `kcode perf:audit` | no finding of §13.3 outside the audit baseline, and no stale entry |
+| Instruction counts | `composer perf-cachegrind` → `kcode perf:cachegrind` | every lane within the tolerance of its baseline (§13.4); required when the component states a performance number (§17.4) |
 | Unit tests | `composer test` → `kcode test` | every suite passes with no failure, error, warning, notice, deprecation or risky test (`failOnRisky`, `failOnWarning`, `failOnNotice` and `failOnDeprecation` set in `phpunit.xml.dist`) |
 | Coverage | `kcode test --coverage` (PCOV or Xdebug) | the floors of §19.5, read from the coverage report |
 | Mutation | `composer mutation` → `kcode run infection` | MSI ≥ 80% and covered-code MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace |
@@ -49,11 +51,11 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V450` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V460` for this version), written from measured runs:
 
 - **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
-- **Gates:** one row per §29.1 check with the command, the budget, the measured value and the result; accepted baselines are listed with their reasons.
+- **Gates:** one row per §29.1 check with the command, the budget, the measured value and the result; accepted baselines are listed with their reasons. The instruction counts give each lane its count, its mode and the PHP version (§13.4).
 - **Reproduction:** the CI run, or the evidence, that repeats the measurement.
 - **Not automated:** what still needs a reviewer (the content criteria of G2, and G3), named as open and never scored (E-006).
 
@@ -67,7 +69,7 @@ Property hooks (computed/validation only, non-readonly properties only); asymmet
 
 - **Zero circular dependencies.** All inter-component coupling resolves through `kariricode/contract` (interface-only, zero runtime deps). Across a component's public API, only Connascence of Name/Type is allowed (§15).
 - **`Contract` package** also provides the cross-cutting abstractions used by the rules above: the domain Result types (`Result\ValidationResult`, `SanitizationResult`, `TransformationResult`) and an *optional* functional `Result\Result` (§8.6); the `Exception\*` hierarchy (§8.4); `SerializableData`; the `Hydrator` contract (§9.2); `Clock`, `RandomBytes`, and `ContextStorage` (§12, §19.2).
-- **Project structure:** `src/{Contract,ValueObject,Core,Configuration,Exception,Event,Integration,Provider}`, `tests/{Unit,Integration,Conformance}`, plus `composer.json`, `composer.lock`, `devkit.php`, `devkit.lock`, `phpunit.xml.dist`, `phpstan.neon`, `psalm.xml`, `.php-cs-fixer.dist.php`, `infection.json5` (or `infection.json.dist`), `tools/complexity-baseline.json`, `README.md`, `SECURITY.md`, `LICENSE` and `docs/quality/`. The generated `.kcode/` (the provisioned toolchain) is not committed.
+- **Project structure:** `src/{Contract,ValueObject,Core,Configuration,Exception,Event,Integration,Provider}`, `tests/{Unit,Integration,Conformance}`, plus `composer.json`, `composer.lock`, `devkit.php`, `devkit.lock`, `phpunit.xml.dist`, `phpstan.neon`, `psalm.xml`, `.php-cs-fixer.dist.php`, `infection.json5` (or `infection.json.dist`), `tools/complexity-baseline.json`, the baselines of §13.3 and §13.4 when there are any, `README.md`, `SECURITY.md`, `LICENSE` and `docs/quality/`. The generated `.kcode/` (the provisioned toolchain) is not committed.
 - **Accepted abbreviations** (do not expand): `ct`, `conn`, `tx`, `cmd`, `ctx`, `db`, `i`/`j`, `_`, `sw`.
 
 ## 32. Versioning & Release Governance
@@ -98,7 +100,7 @@ Where the gates run, in CI or in a local pre-push hook, is the project's choice;
 - **SBOM.** Every release has a CycloneDX 1.5 (or later) document generated from the locks (`kcode sbom`), with each component's scope (runtime, development, toolchain), the dependency graph and the licenses. A requirement that the locks do not resolve blocks the release.
 - **Limits.** A checksum shows that the bytes did not change after the build, not who built them; an attestation names the workflow run that built them from which revision, not that the source or the build is free of defects. This specification claims no SLSA level; GitHub documents that its artifact attestations alone provide SLSA v1.0 Build Level 2.
 
-The reference implementation is `kcode security:release` (Devkit 1.5.0), which admits a built artifact on five controls: its checksum, its attestation, the `security:scan` evidence of its revision, the SBOM and the license review.
+The reference implementation is `kcode security:release` of the reference toolchain (§29.1), which admits a built artifact on five controls: its checksum, its attestation, the `security:scan` evidence of its revision, the SBOM and the license review.
 
 ### 32.3 Compatibility promise  *(E-064)*
 
@@ -117,7 +119,16 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.4.0
+## 33. Migration from V4.5.0
+
+*V4.6.0 is a minor: it adds the algorithmic cost of §13.3 and the measured performance of §13.4, each implemented by KaririCode Devkit 1.7.0 and proved by measurement (proof checklist B9 to B11, E18 to E20). ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **Algorithmic cost (E-067).** Run `kcode perf:audit`, as the Composer script `perf-audit`. Replace each finding with the remedy of its rule, or list it in the audit baseline with its reason; new code has none. On 2026-12-11 four components had findings: `kariricode/query` 6 and `kariricode/orm` 1 (`KC-PERF-002`), `kariricode/async` 1 and `kariricode/eventloop` 1 (`KC-PERF-003`) (proof checklist E20).
+2. **Measured performance (E-068).** A component that states a performance number declares the benchmarks behind it under `performance.benchmarks` in `devkit.php`, commits the baseline that `kcode perf:cachegrind --update-baseline` writes after review, and runs `kcode perf:cachegrind`, as the Composer script `perf-cachegrind`, where Valgrind is installed. A time it states gives its mode, its samples and its statistic, and a claim of speed compares the times of one run (§13.4). On 2026-12-11 four components stated times in their README, and only `kariricode/parser` gated its instructions (proof checklist E21).
+3. **Toolchain (E-069).** Move to Devkit 1.7.0, which runs both checks; `kcode docs:examples:run` (§17.3) exists since 1.6.0.
+4. **Quality record.** Write `docs/quality/QD-V460-COMPLIANCE.md` for the next release, with the rows of the two new checks.
+
+### Migration from V4.4.0 (carried forward)
 
 *V4.5.0 is a minor: it turns §17 into the documentation standard and states what a version number promises (§32.3), grounded in what the components already write (proof checklist E14 to E17). No code rule changes. ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
@@ -172,5 +183,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.5.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.5.0; index: `00-README.md`.*
+*KaririCode Specification **V4.6.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.6.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

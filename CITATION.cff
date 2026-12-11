@@ -8,7 +8,7 @@ abstract: >-
   system, error model, security baseline (OWASP ASVS 5.0 / Top 10:2025),
   code-standardization, aesthetics, quality gate, and supply-chain and CI
   hardening for PHP 8.4+ components.
-version: "4.5.0"
+version: "4.6.0"
 date-released: "2026-12-11"
 license: MIT
 authors:

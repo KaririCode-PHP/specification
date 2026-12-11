@@ -1,6 +1,6 @@
-# KaririCode Specification V4.5.0 — Proof Checklist
+# KaririCode Specification V4.6.0 — Proof Checklist
 
-> **KaririCode Specification V4.5.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.6.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
@@ -8,19 +8,21 @@
 
 ## Tools used for this version
 
+**V4.6.0.** `tools/verify.py` and `tools/manifest.py` (Python 3.12), with controlled mutations for the new manifest rules; `tools/php_snippets.py` on PHP 8.4.21; markdownlint-cli2 0.23.2. Rows B9 to B11 ran `tests/performance-proof.php` of KaririCode Devkit 1.7.0 with Valgrind 3.22.0 on PHP 8.4.21 (Linux), and Devkit's CI repeats that proof on every push (its job `Performance Rule Proof`); B12 ran the same PHP with PCOV loaded. The survey behind E20 ran Devkit 1.7.0's scanner over the `src/` of 51 repositories at their default branches on 2026-12-11. No PHP example changed (A0).
+
 **V4.5.0.** `tools/verify.py` and `tools/manifest.py` (Python 3.13), with controlled mutations for the new manifest rules; markdownlint-cli2 0.23.2. The survey behind section E's *(V4.5.0)* rows counted declarations, docblock labels and tiers with PHP 8.3.6's tokenizer (`PhpToken::tokenize`), and Markdown fences, headings and documents with a Python script, over the twenty component repositories at their default branches on 2026-12-11. No PHP example changed (A0).
 
 **V4.4.0.** `tools/verify.py` (Python 3), with controlled mutations for its new check; markdownlint-cli2 0.23.2; actionlint 1.7.12 and zizmor 1.33.1 (offline audits, pedantic persona) on the changed workflow; cffconvert 2.0.0 on `CITATION.cff`. No PHP example changed (A0), so the compile runs of V4.3.3 stand, and GitHub's runners repeated them on PHP 8.4 and 8.5 at the first push (C11). The rows marked *(V4.4.0)* in section E were checked against KaririCode Devkit 1.5.0 (commit `a1ed513`) and the twenty component repositories as cloned on 2026-12-10.
 
 **V4.3.3, carried forward.** PHP **8.4.23** and **8.5.8** (`php -l` plus execution, through `tools/php_snippets.py`); PHP-CS-Fixer 3.95.27 (`@PER-CS`); markdownlint-cli2 0.23.2, the version bundled by the pinned CI action; actionlint 1.7.12; zizmor 1.30.1; cffconvert 2.0.0; the EditorConfig cores for Python and JavaScript (3.0.2); Python 3.9 to 3.13 (through uv) for `tools/verify.py`.
 
-Sections A to E record what V4.3.3 verified; they carry forward because neither V4.4.0 nor V4.5.0 changed a PHP example or a rule that sections B and E test. Rows marked *(V4.4.0)* or *(V4.5.0)* were added by that version.
+Sections A to E record what V4.3.3 verified; they carry forward because no later version changed a PHP example or a rule that sections B and E test. Rows marked *(V4.4.0)*, *(V4.5.0)* or *(V4.6.0)* were added by that version.
 
 ## A. PHP examples: compiled, not just read
 
 | # | Claim | Evidence | Verdict |
 | --- | --- | --- | --- |
-| A0 | *(V4.4.0, V4.5.0)* The 14 PHP examples are byte-identical to V4.3.3 | the `php` blocks of the three versions, compared | ✅ |
+| A0 | *(V4.4.0, V4.5.0, V4.6.0)* The 14 PHP examples are byte-identical to V4.3.3 | the `php` blocks of the four versions, compared | ✅ |
 | A1 | All 14 PHP examples compile, link and load without a warning on PHP 8.4.23 and 8.5.8 | `tools/php_snippets.py`, also run by CI | ✅ |
 | A2 | Two V4.3.2 examples (§5.2, §8.2) did not compile: *"Hooked properties cannot be readonly"* | `php -l` on both versions; fixed by E-040 | ✅ |
 | A3 | The §8.2 implementation links against the interface the spec itself defines | autoloading between examples in `tools/php_snippets.py` | ✅ |
@@ -38,6 +40,10 @@ Sections A to E record what V4.3.3 verified; they carry forward because neither 
 | B6 | A `readonly` property cannot be re-initialized through Reflection, so refresh builds a new instance | `Error` | ✅ |
 | B7 | `setRawValue()` on a virtual property throws, so hydrators skip `isVirtual()` | `Error` | ✅ |
 | B8 | `private(set)` blocks external writes; the report satisfies the interface properties (§8.2) | `Error`; class links | ✅ |
+| B9 | *(V4.6.0)* `KC-PERF-001` (§13.3): an `in_array()` or `array_search()` of an array the loop appends to grows quadratically; the remedy, keys tested with `isset()`, linearly | Devkit 1.7.0 `tests/performance-proof.php` on PHP 8.4.21 with Valgrind 3.22.0: 3 variants in `plain`, `opcache` and `jit`, n = 1,000 flagged and 8,000 remedy; exponents 1.959 to 1.995 flagged, 0.945 to 1.000 remedy | ✅ |
+| B10 | *(V4.6.0)* `KC-PERF-002` (§13.3): an array rebuilt by `array_merge()` on each iteration grows quadratically; merging the parts once, linearly | same run: 3 variants; exponents 1.932 to 1.984 flagged, 0.972 to 1.011 remedy | ✅ |
+| B11 | *(V4.6.0)* `KC-PERF-003` (§13.3): a queue drained by `array_shift()` grows quadratically; an index that moves forward, linearly | same run: 4 variants; exponents 1.939 to 1.994 flagged, 0.995 to 1.000 remedy | ✅ |
+| B12 | *(V4.6.0)* An enabled PCOV turns the JIT off with no more than a startup warning (§13.4) | PHP 8.4.21 with PCOV loaded, OPcache and `opcache.jit=tracing`: with `pcov.enabled=1`, the warning "JIT is incompatible with third party extensions that override zend_execute_ex(). JIT disabled." and `opcache_get_status()['jit']['on']` false; with `pcov.enabled=0`, true | ✅ |
 
 ## C. Repository and CI: audited with specialized tools
 
@@ -57,6 +63,7 @@ Sections A to E record what V4.3.3 verified; they carry forward because neither 
 | C13 | *(V4.4.0)* The `release` workflow is well-formed and passes the Actions audit | actionlint 1.7.12; zizmor 1.33.1, pedantic persona, after a comment on each write permission | ✅ |
 | C11 | *(V4.4.0)* CI runs on GitHub: on the first push, all four jobs of `spec-ci` passed, PHP 8.4 and 8.5 included | run 48697575668 at `0d04c08` (2026-12-11) | ✅ |
 | C14 | *(V4.5.0)* `manifest.json` carries the documentation rules of §17 and the tiers of §32.3, read from the text, and `tools/verify.py` fails when they drift | controlled mutations: the `// illustrative` marker changed in §17.3; a tier renamed in §32.3; both caught | ✅ |
+| C15 | *(V4.6.0)* `manifest.json` carries the rules, the proof thresholds and the gate of §13.3 and §13.4 and the two checks of §29.1, read from the text, and `tools/verify.py` fails when they drift | controlled mutations: the flagged exponent of §13.3 lowered to 1.7; a rule renamed; the tolerance of §13.4 raised to 2%; its default modes changed; its benchmarks setting renamed; the §29.1 row of the instruction counts renamed. Each makes `tools/verify.py` reject the committed manifest; regenerated, the manifest carries the changed value, and the renamed row stops the extraction | ✅ |
 
 ## D. External sources
 
@@ -80,6 +87,8 @@ Sections A to E record what V4.3.3 verified; they carry forward because neither 
 | D16 | *(V4.5.0)* Symfony's backward-compatibility promise excludes code tagged `@internal`, and features tagged `@experimental` may break it from one minor version to the next, with the changelog explaining how to upgrade | symfony.com, *Our Backward Compatibility Promise* and *Experimental Features* | 🔎 |
 | D17 | *(V4.5.0)* Psalm reports `InternalClass` and `InternalMethod` when `@internal` code is used from an unrelated namespace; `phpstan/phpstan-deprecation-rules` reports uses of `@deprecated` classes, methods, properties, constants and traits | psalm.dev, issue pages; github.com/phpstan/phpstan-deprecation-rules | 🔎 |
 | D18 | *(V4.5.0)* llms.txt v2 asks for a Markdown version of each page at the same URL (`page.html.md`, `index.html.md`), linked with `rel="alternate" type="text/markdown"` | llmstxt.org (Jeremy Howard) | 🔎 |
+| D19 | *(V4.6.0)* Cachegrind counts the instructions a program executes (`I refs`), and `--cache-sim=no` counts them without simulating the caches | valgrind.org, *Cachegrind: a high-precision tracing profiler* | 🔎 |
+| D20 | *(V4.6.0)* PHP's cycle collector runs when its root buffer, 10,000 possible roots by default, fills | php.net manual, *Collecting Cycles* | 🔎 |
 
 ## E. Ecosystem grounding
 
@@ -102,25 +111,35 @@ Sections A to E record what V4.3.3 verified; they carry forward because neither 
 | E15 | *(V4.5.0)* The READMEs and `docs/` hold 248 PHP examples, of which 6 open with `<?php` and 6 assert a result; `kariricode/processor-pipeline` runs the 98 fenced `php` blocks of its docblocks after `tests/Documentation/prelude.php`, with assertions on, and only lints the ones that open with `// illustrative`, which it requires to parse (`tests/Documentation/DocblockExamplesTest.php`) | survey of the repositories, 2026-12-11 | 🧩 |
 | E16 | *(V4.5.0)* `kariricode/parser` gives each of its 320 types one tier: 146 `@api`, 113 `@experimental`, 61 `@internal`, checked by `tests/Conformance/ApiSurfaceTest.php` (ADR-019); 7 other components tag 13 types `@internal`; no other component tags `@api` | survey of the repositories, 2026-12-11; parser ADR-019 | 🧩 |
 | E17 | *(V4.5.0)* The 20 components keep 218 decision records, 27 specifications and 55 other documents (in 15), and no tutorial or how-to guide; 1 README (the parser's) has a section on its limits; no README uses a promotional adjective; 59 of the 394 code fences in the READMEs and `docs/` name no language | survey of the repositories, 2026-12-11 | 🧩 |
+| E18 | *(V4.6.0)* Devkit 1.7.0 implements §13.3 and §13.4: `kcode perf:audit` (the three rules by access path, an audit baseline that only shrinks, SARIF and evidence) and `kcode perf:cachegrind` (steady pass, modes, a probe that refuses an instrumented run or one in the wrong mode, a tolerance of 1%, ratios to a reference); its CI runs the proofs of B9 to B11 | Devkit SPEC-015, ADR-027, `tests/performance-proof.php` | 🧩 |
+| E19 | *(V4.6.0)* `kariricode/parser` gates its parse by the instructions of a steady pass (a warm-up and two passes less a warm-up and one), PCOV and Xdebug off, as ratios to nikic/php-parser measured in the same job, against a reviewed baseline with a tolerance of 1%; no other component counts instructions. Instructions do not measure time: the parser ran 8 to 10% fewer instructions than nikic/php-parser and took 7 to 19% more time, and its competition times the engines in interleaved rounds of one run | parser ADR-021, its SPEC-004, section 5.11, `tools/quality/performance-gate.py`, `.github/workflows/performance.yml`; search of the repositories, 2026-12-11 | 🧩 |
+| E20 | *(V4.6.0)* The `src/` of the 51 KaririCode-PHP repositories that keep a `devkit.php`, Devkit excluded: 2,933 files, all parsed, and 9 findings in 4 repositories: `kariricode/query` 6 and `kariricode/orm` 1 (`KC-PERF-002`), `kariricode/async` 1 and `kariricode/eventloop` 1 (`KC-PERF-003`); no `KC-PERF-001` | Devkit 1.7.0's scanner at the default branches, 2026-12-11 | 🧩 |
+| E21 | *(V4.6.0)* Four components state the time of their work in their README, each naming its measurement: `kariricode/class-discovery`, `kariricode/dependency-injection`, `kariricode/observability` and `kariricode/parser`; only the parser gates its instructions (E19). A time moves from run to run: by ±20% between the parser's rounds, and by up to a quarter between observability's runs, as its README states | the READMEs at the default branches, 2026-12-11; parser ADR-021 | 🧩 |
 
 ## F. Still open
 
 | # | Item | Why it is open | Verdict |
 | --- | --- | --- | --- |
 | F1 | CI had not yet run on GitHub | closed: the first push ran `spec-ci` green (C11) | ✅ |
-| F2 | The `v4.3.3`, `v4.4.0` and `v4.5.0` tags must be signed | only the author's key can sign (`git tag -s`); `v4.3.2` was not signed | ⚠️ |
+| F2 | The `v4.3.3`, `v4.4.0` and `v4.5.0` tags must be signed | `v4.4.0` and `v4.5.0` are signed tags, which GitHub verified before the `release` workflow published them (2026-12-11, E-069); V4.3.3 (`3533941`) and V4.3.2 (`3501d73`) have no tag; only the author's key can sign one | ⚠️ |
 | F3 | Naming convention for `kariricode/contract` | author decision (E-043) | ⚠️ |
 | F4 | Copyright holder: personal name or the brand owner | author decision | ⚠️ |
 | F5 | PHPStan at level max over the examples | the examples reference domain types they do not define, by design; compile and load is the gate | ⚖️ |
-| F6 | Devkit's generated defaults are below §29.1, and Devkit has no command that checks a coverage floor | PHPStan 9, Psalm 3, `@PSR12`, PHPUnit not failing on risky tests or warnings; no component is affected, since all 20 commit root configs (E-049); a Devkit follow-up | ⚠️ |
+| F6 | Devkit's generated defaults are below §29.1, and Devkit has no command that checks a coverage floor | still so in Devkit 1.7.0: PHPStan 9, Psalm 3, `@PSR12`, PHPUnit not failing on risky tests or warnings; no component is affected, since all 20 commit root configs (E-049), as Devkit itself does since 1.7.0 (its ADR-026); a Devkit follow-up | ⚠️ |
 | F7 | §4 and ARFA 1.3 defined conformance levels differently | closed by E-060: §4 follows ARFA 1.3, whose text is now in `arfa/` | ✅ |
 | F10 | Whether ARFA itself adds profiling to P5, or the budgeted adaptive loop to P3 | an ARFA change, decided by its author; KaririCode requires both meanwhile (E-061) | ⚠️ |
-| F8 | V4.5.0 is a release candidate | the author's review comes before the signed tag; V4.4.0 can still be tagged at its own commit | ⚠️ |
+| F8 | V4.6.0 is a release candidate | the author's review and the signed `v4.6.0` tag come before it is final | ⚠️ |
 | F9 | The components adopt the new controls (§33) | from E13: `devkit.lock` in 19, job timeouts in 19, installs without scripts and plugins in 20, failing on notices and deprecations in 4, a PER-CS 3.0 set in 6, the cognitive-complexity rule in 2, `SECURITY.md` in 2, Psalm level 1 without PHPStan or Psalm baselines in 1, checkout credentials in 1, ARFA and ASVS declarations in 1 (`kariricode/exception`) | ⚠️ |
-| F11 | `kcode docs:examples:run`, the check of §17.3, is not yet in a Devkit release | until it is, components run their examples as `kariricode/processor-pipeline` does, through a test (E15) | ⚠️ |
+| F11 | `kcode docs:examples:run`, the check of §17.3, is not yet in a Devkit release | closed: Devkit 1.6.0 released it on 2026-12-11 (E-069) | ✅ |
 | F12 | The components adopt the documentation standard and the tiers (§33) | from E14 to E17: examples that run in 1 component, tiers on every type in 1, a *Limits* section in 1, a *Compatibility* section in none, fences with a language in 335 of 394 | ⚠️ |
+| F13 | The components adopt §13.3 and §13.4 (§33) | from E19 to E21: 9 findings in 4 components to fix or list in a baseline; of the 4 components that state times, only the parser gates its instructions, through its own scripts | ⚠️ |
+| F14 | Devkit reads the rules of §13.3 and §13.4 from `manifest.json` | Devkit 1.7.0 bundles the V4.5.0 manifest and keeps the three rules and the gate's defaults in its own code; checking them against `rules.performance` is a Devkit follow-up, as F6 is | ⚠️ |
 
-## Final verdict (V4.5.0)
+## Final verdict (V4.6.0)
+
+V4.5.0 held documentation to the rule that its examples run; V4.6.0 holds performance to the rule that a measurement proves it. A rule for algorithmic cost exists only with a proof: in every mode, each doubling of the data multiplies the instructions of the form it flags by at least 2^1.8 and those of its remedy by at most 2^1.2, and three forms pass (B9 to B11). A performance number comes from a run that proves it was not instrumented (B12); its instructions are kept by a gate against a reviewed baseline, and a claim of speed rests on times compared within one run, never on instruction counts: the method `kariricode/parser` already uses (E19). Devkit 1.7.0, the new reference toolchain, implements both (E18). No PHP example changed. Still open: the author's review and the signed tag (F8), the components' adoption, listed (F13), and Devkit reading these rules from the manifest (F14).
+
+### Final verdict (V4.5.0, carried forward)
 
 V4.3.3 made the examples meet a compiler and V4.4.0 made the gate trustworthy; V4.5.0 holds documentation to the same rule. A docblock has a form a tool can read, the form 18 of the 20 components already write (E14); an example runs, as one component already proves (E15); a number names its measurement; a README states its limits and what its version number promises, in tiers the parser already applies to every type (E16). No code rule changed and no PHP example changed. Still open: the author's review and the signed tags, the release of `kcode docs:examples:run` (F11), and the components' adoption, listed (F12), not hidden.
 
@@ -130,5 +149,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.5.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.5.0; index: `00-README.md`.*
+*KaririCode Specification **V4.6.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.6.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

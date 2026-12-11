@@ -1,6 +1,6 @@
-# KaririCode Specification V4.5.0 — Part III — Code Standardization
+# KaririCode Specification V4.6.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.5.0 · ARFA 1.3** — §13–§19: Complexity Budgets, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -33,6 +33,34 @@ Counting a `match` once departs from McCabe on purpose: counted arm by arm, the 
 ### 13.2 Legacy breaches
 
 New and modified code meets the budgets at once. A breach in existing code may be listed in a committed baseline (`tools/complexity-baseline.json`), per metric, each entry with its reason. The baseline only shrinks: an unlisted breach fails, and so does an entry that no longer breaches. Raising a budget, or listing new code, is not a fix (§19.7).
+
+### 13.3 Algorithmic cost  *(E-067)*
+
+A loop can pass every budget above and still cost the square of its data. Three such forms are rules, because a measurement proves each (proof checklist B9 to B11):
+
+| Rule | A loop that | Instead |
+| --- | --- | --- |
+| `KC-PERF-001` | calls `in_array()` or `array_search()` on an array it appends to, with `$a[] =` or `array_push()` | keep the seen values as keys and test them with `isset()` |
+| `KC-PERF-002` | rebuilds an array with `$a = array_merge(..., $a, ...)`, in any argument position | collect the parts and merge them once: `array_merge(...$parts)` |
+| `KC-PERF-003` | drains a queue with `array_shift($a)` in a `while` or `do` whose condition reads `$a` | read the queue through an index that moves forward, or use `SplQueue` |
+
+- **Scope.** A loop is its body and, for `while` and `do`, its condition; a closure, an arrow function, a function or a class declared in it is not. A rule follows an array by its access path only, a variable or a property of `$this`, so a finding never rests on a guess about aliasing. `KC-PERF-001` skips an array that a statement of the body sets to a value that does not read it, such as `$seen = [];`: the array starts again on each iteration.
+- **A rule needs a proof.** A form becomes a rule only with two workloads, the form it flags and the remedy, whose instructions are counted as §13.4 counts them at n, 2n and 4n, in the modes `plain`, `opcache` and `jit`, with PHP run without its configuration files (`php -n`) and the cycle collector off. At both doublings `log2(count(2n) / count(n))` is **≥ 1.8** for the flagged form and **≤ 1.2** for the remedy. CI repeats the proof. A cost that grows by a constant factor, however large, is not a rule.
+- **Legacy findings.** New and modified code has no finding. A finding in existing code may be listed in a committed audit baseline, keyed `<rule>:<file>:<line>:<occurrence>`, each entry with its reason; `devkit.php` names it under `performance.audit_baseline`. The baseline only shrinks: an unlisted finding fails, and so does an entry that no finding of a scanned file matches (§13.2).
+
+The reference implementation is KaririCode Devkit's `kcode perf:audit`, which runs the proofs in its CI (its SPEC-015 and ADR-027); another tool conforms when it reports the same forms.
+
+### 13.4 Measured performance  *(E-068)*
+
+A performance number is the time or the instructions some work costs. It is measured as `kariricode/parser` measures its parse (its ADR-021): the instructions, which a gate keeps from growing, and the time, which alone backs a claim of speed.
+
+- **Steady pass.** Valgrind's Cachegrind (`--tool=cachegrind --cache-sim=no`) counts the instructions of a run of `warmup + 2` passes less those of a run of `warmup + 1` passes; a benchmark is a script that takes its number of passes first, and `warmup` is 1 unless the benchmark says otherwise. Counts are deterministic for one PHP build, so a run needs no repeats.
+- **Mode.** A count or a time names its mode: `plain` (without OPcache), `opcache` (OPcache without the JIT) or `jit` (OPcache with the tracing JIT). The gate measures `opcache` and `jit` unless the component names others.
+- **An uninstrumented run.** PCOV and Xdebug are off, `XDEBUG_MODE=off` included. Each counted run records the PHP version, whether OPcache and the JIT were on, the runs of the cycle collector and whether an extension instrumented it, and a run whose record contradicts its mode is refused: an enabled PCOV turns the JIT off with no more than a startup warning, and the collector runs when its root buffer fills, at sizes unrelated to the algorithm.
+- **The gate.** A component that states a performance number (§17.4) declares the benchmarks behind it in `devkit.php` under `performance.benchmarks` and commits the instruction baseline of every lane, one benchmark in one mode, written by one run on one PHP build and changed only by a reviewed commit. A lane more than the tolerance above its baseline fails; the tolerance is **1%** unless the component sets another, at most 50%. A lane the baseline lacks, or an absolute count measured on another PHP version than the baseline's, cannot be decided, and the gate does not pass, as an `incomplete` check does not (§24.1). A benchmark may name a reference measured in the same run; it is then compared by ratio, so that a new PHP build moves both sides of it.
+- **Time.** Instructions do not measure time: the parser ran 8 to 10% fewer instructions than nikic/php-parser and took 7 to 19% more time. A claim of speed rests on times, from an uninstrumented run in a named mode, with the number of samples and the statistic kept, such as the fastest or the median. A time on one machine moves from run to run, by ±20% between the parser's rounds and by up to a quarter between `kariricode/observability`'s runs, so times are compared only within one run, as ratios, and no gate holds a time against a committed number.
+
+The reference implementation of the gate is `kcode perf:cachegrind`, whose evidence is the record §17.4 and §29.4 ask for. Devkit takes no times; the parser's competition (`tools/quality/parser-competition.py`) times its engines in this way.
 
 ## 14. Method & Module Design — Martin × Ousterhout Synthesis  *(resolves E-018)*
 
@@ -142,7 +170,7 @@ An example is a claim about the code, so it is executed. Every PHP example in `R
 
 ### 17.4 Evidence and limits  *(E-066)*
 
-- **A number names its measurement.** A speed, a ratio, a size or a count in documentation names how it was measured (the benchmark or command, the PHP version, the machine, the revision) or links to the record that does: an ADR, the quality record (§29.4). A number without one is removed (E-037).
+- **A number names its measurement.** A speed, a ratio, a size or a count in documentation names how it was measured (the benchmark or command, the PHP version, the machine, the revision) or links to the record that does: an ADR, the quality record (§29.4). A number without one is removed (E-037). A performance number also names its mode and is measured as §13.4 says: a claim of speed rests on times, and the instructions behind the number are gated.
 - **A claim can be checked, or is not made.** "Faster than", "secure", "zero-cost" and "production-ready" follow the same rule.
 - **Limits are declared.** The README's *Limits* section says what the component does not do, what it does not support and its known weaknesses, each with the issue or ADR that tracks it, so a reader learns them before production does.
 
@@ -169,7 +197,7 @@ Tools check what is mechanical; a reviewer judges C1–C5, the README sections a
 | heading anchors resolve | `kcode docs:references` |
 | how much of the public API carries a docblock | `kcode docs:coverage` |
 | PHP examples parse | `kcode docs:examples:verify` |
-| PHP examples run (§17.3) | `kcode docs:examples:run` (unreleased; proof checklist F11) |
+| PHP examples run (§17.3) | `kcode docs:examples:run` (since Devkit 1.6.0) |
 
 `kcode docs:quality` aggregates the first five. Gate G2 (§29.3) stays *Partial*: its automated part fails on a missing document, a broken link or anchor, or an example that does not parse or does not run.
 
@@ -235,5 +263,5 @@ New and modified code must meet §19.3–19.5 immediately. Legacy components get
 
 ---
 
-*KaririCode Specification **V4.5.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.5.0; index: `00-README.md`.*
+*KaririCode Specification **V4.6.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.6.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

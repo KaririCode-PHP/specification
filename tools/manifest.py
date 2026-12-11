@@ -161,6 +161,67 @@ def compatibility(x: Extractor, process: str) -> dict:
     }
 
 
+def performance(x: Extractor, standards: str, process: str) -> dict:
+    """§13.3 and §13.4: the rules of algorithmic cost, their proof, and the instruction gate."""
+    cost = section(standards, "### 13.3 ", "### 13.4 ")
+    measured = section(standards, "### 13.4 ", "## 14. ")
+    rules = [{"id": rule, "flags": flags.strip(), "remedy": remedy.strip()}
+             for rule, flags, remedy in re.findall(r"^\| `(KC-PERF-\d{3})` \| ([^|]+) \| ([^|]+) \|", cost, re.M)]
+    if not rules:
+        x.problems.append("manifest: §13.3 rules not found")
+    sizes = re.search(r"counts them at (\w+), (\w+) and (\w+),", cost)
+    proof_modes = re.search(r"in the modes ((?:`\w+`(?:, | and )?)+)", cost)
+    mode_line = re.search(r"^- \*\*Mode\.\*\*(.*)$", measured, re.M)
+    default_modes = re.search(r"The gate measures `(\w+)` and `(\w+)` unless", measured)
+    audit = row(process, "Algorithmic cost")
+    gate = row(process, "Instruction counts")
+    for label, found in (("§13.3 sizes", sizes), ("§13.3 modes", proof_modes), ("§13.4 modes", mode_line),
+                         ("§13.4 default modes", default_modes), ("§29.1 algorithmic cost", audit),
+                         ("§29.1 instruction counts", gate)):
+        if not found:
+            x.problems.append("manifest: cannot read " + label)
+    tolerance = x.one("§13.4 tolerance", r"the tolerance is \*\*(\d+)%\*\*", measured, int)
+    ceiling = x.one("§13.4 tolerance ceiling", r"unless the component sets another, at most (\d+)%", measured, int)
+    return {
+        "algorithmicCost": {
+            "rules": rules,
+            "proof": {
+                "sizes": list(sizes.groups()) if sizes else None,
+                "modes": re.findall(r"`(\w+)`", proof_modes.group(1)) if proof_modes else None,
+                "php": x.one("§13.3 PHP", r"run without its configuration files \(`([^`]+)`\)", cost),
+                "cycleCollector": "off" if x.present("§13.3 collector", "and the cycle collector off", cost) else None,
+                "quadraticAtLeast": x.one("§13.3 flagged exponent", r"\*\*≥ ([\d.]+)\*\* for the flagged form", cost, float),
+                "linearAtMost": x.one("§13.3 remedy exponent", r"\*\*≤ ([\d.]+)\*\* for the remedy", cost, float),
+            },
+            "baseline": {
+                "key": x.one("§13.3 baseline key", r"keyed `([^`]+)`", cost),
+                "setting": x.one("§13.3 baseline setting", r"`devkit\.php` names it under `([^`]+)`", cost),
+                "onlyShrinks": x.present("§13.3 shrinking baseline", "The baseline only shrinks", cost),
+            },
+            "script": x.one("§29.1 performance script", r"`composer ([\w-]+)`", audit),
+            "command": x.one("§29.1 performance command", r"`kcode ([\w:]+)`", audit),
+        },
+        "instructionGate": {
+            "counter": x.one("§13.4 counter", r"Valgrind's Cachegrind \(`([^`]+)`\)", measured),
+            "steadyPass": {
+                "run": x.one("§13.4 longer run", r"a run of `([^`]+)` passes less", measured),
+                "less": x.one("§13.4 shorter run", r"less those of a run of `([^`]+)` passes", measured),
+                "warmup": x.one("§13.4 warm-up", r"`warmup` is (\d+) unless", measured, int),
+            },
+            "modes": re.findall(r"`(\w+)` \(", mode_line.group(1)) if mode_line else None,
+            "defaultModes": list(default_modes.groups()) if default_modes else None,
+            "uninstrumented": x.present("§13.4 instrumentation", "PCOV and Xdebug are off, `XDEBUG_MODE=off` included", measured),
+            "benchmarks": x.one("§13.4 benchmarks setting", r"benchmarks behind it in `devkit\.php` under `([^`]+)`", measured),
+            "tolerance": {"default": tolerance / 100 if tolerance is not None else None,
+                          "max": ceiling / 100 if ceiling is not None else None},
+            "undecidedPasses": False if x.present("§13.4 undecided", "cannot be decided, and the gate does not pass", measured) else None,
+            "script": x.one("§29.1 benchmark script", r"`composer ([\w-]+)`", gate),
+            "command": x.one("§29.1 benchmark command", r"`kcode ([\w:]+)`", gate),
+            "requiredWhen": x.one("§29.1 benchmark condition", r"required when ([^|]+?) \|", gate),
+        },
+    }
+
+
 def rules(x: Extractor) -> dict:
     foundations = read("spec/01-Foundations.md")
     standards = read("spec/03-Code-Standardization.md")
@@ -185,6 +246,7 @@ def rules(x: Extractor) -> dict:
             "promotedReadonlyConstructorExempt": x.present("§13.1 constructor", "the constructor of a `readonly class` whose parameters are all promoted", standards),
             "legacyBaseline": "tools/complexity-baseline.json" if x.present("§13.2 baseline", "`tools/complexity-baseline.json`", standards) else None,
         },
+        "performance": performance(x, standards, process),
         "qualityGate": {
             "phpstan": {"level": x.one("§29.1 PHPStan level", r"`level: (\w+)`", gate["Static analysis"]),
                         "baseline": False if "no baseline" in gate["Static analysis"] else None},
