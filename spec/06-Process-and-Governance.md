@@ -1,6 +1,6 @@
-# KaririCode Specification V4.4.0 — Part VI — Process & Governance
+# KaririCode Specification V4.5.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.4.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening and Release Integrity, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.5.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -34,14 +34,14 @@ Each check keeps its Composer script name, so CI and a local run call the same t
 
 ### 29.2 Conformance test rules
 
-No serialization methods on domain objects; no `fromArray()`/setters on domain objects (reconstitution via Hydrator only, §9.2); no `Interface` suffix on capability interfaces (sanctioned base/root contracts per §16.3 are exempt; vendor `Psr\*` interfaces are ignored; suffixed `KaririCode\Contract\*` interfaces are reported, not failed, pending E-043); no hooks on readonly properties or in readonly classes (§11); every backed property of a non-readonly VO is `readonly` (§5.2); no zero-argument `getX()` accessors or `setX()` mutators over stored state (§18); no `Manager`/`Helper`/`Util`; no magic methods; no exceptions for expected validation/authz outcomes (use domain Result objects); no fail-open `catch` on security paths; no mutable `static`/global state; no primitive obsession on public APIs; inheritance depth ≤ 2; complexity within budgets; connascence across package APIs limited to Name/Type; all ADR/SPEC references intact.
+No serialization methods on domain objects; no `fromArray()`/setters on domain objects (reconstitution via Hydrator only, §9.2); no `Interface` suffix on capability interfaces (sanctioned base/root contracts per §16.3 are exempt; vendor `Psr\*` interfaces are ignored; suffixed `KaririCode\Contract\*` interfaces are reported, not failed, pending E-043); no hooks on readonly properties or in readonly classes (§11); every backed property of a non-readonly VO is `readonly` (§5.2); no zero-argument `getX()` accessors or `setX()` mutators over stored state (§18); no `Manager`/`Helper`/`Util`; no magic methods; no exceptions for expected validation/authz outcomes (use domain Result objects); no fail-open `catch` on security paths; no mutable `static`/global state; no primitive obsession on public APIs; inheritance depth ≤ 2; complexity within budgets; connascence across package APIs limited to Name/Type; every public type carries one tier and `@api` signatures expose only `@api` types (§32.3); all ADR/SPEC references intact.
 
 ### 29.3 Production-readiness gates
 
 | Gate | Criteria | Automated |
 | --- | --- | --- |
 | G1 | All §29.1 checks pass | Yes |
-| G2 | Docs meet 5/5 criteria (§17); the required documents exist | Partial (structure, links and examples automated; content reviewed) |
+| G2 | Docblocks meet C1–C5 (§17.1); the required documents and README sections exist (§17.2); examples run (§17.3) | Partial (documents, links, anchors and examples automated; content reviewed) |
 | G3 | No P0 in manual review | No |
 | G4 | `arfa.level` **and** `asvs.level` declared | Yes |
 | G5 | Zero known antipatterns (§18) | Yes |
@@ -49,7 +49,7 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V440` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V450` for this version), written from measured runs:
 
 - **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
@@ -72,7 +72,7 @@ Property hooks (computed/validation only, non-readonly properties only); asymmet
 
 ## 32. Versioning & Release Governance
 
-- **Semantic Versioning** for every component; this spec follows it (V4.1 → V4.2 = corrections absorbed into an additive minor).
+- **Semantic Versioning** for every component, over the API its docblocks declare (§32.3); this spec follows it (V4.1 → V4.2 = corrections absorbed into an additive minor).
 - **Conventional Commits** for an automatable history and changelog.
 - **Supply-chain integrity (A03:2025):** committed `composer.lock` and `devkit.lock`, a CycloneDX SBOM per release, signed tags, attested built artifacts, hardened CI (§32.1, §32.2), and dependency review on every change.
 
@@ -100,14 +100,41 @@ Where the gates run, in CI or in a local pre-push hook, is the project's choice;
 
 The reference implementation is `kcode security:release` (Devkit 1.5.0), which admits a built artifact on five controls: its checksum, its attestation, the `security:scan` evidence of its revision, the SBOM and the license review.
 
-## 33. Migration from V4.3.3
+### 32.3 Compatibility promise  *(E-064)*
+
+Semantic Versioning promises nothing until a component says what its public API is. A `public` keyword does not say it: a public class can be plumbing that another of the package's namespaces calls. The docblock of each public type says it, with one tier:
+
+| Tier | Promise |
+| --- | --- |
+| `@api` | Covered: within a major version, a release does not remove or rename the type, a public method, a public property, a constant or an enum case; does not rename, reorder, retype or make required a parameter, nor narrow what it accepts; does not widen a return type or add an exception a method does not document; does not add a method to an interface. |
+| `@experimental` | Public and documented, outside the promise: it may change in a minor release, and the CHANGELOG says how to upgrade. |
+| `@internal` | Implementation, no promise: other packages do not use it, and Psalm reports a use from another namespace. |
+
+- **Untagged.** A public type without a tier is a *candidate*: published, never promised. The portal labels it so.
+- **Signatures.** A signature of an `@api` type (parameters, returns, public properties, parents) exposes only `@api` types and PHP's own; each exception is listed in the component's decision record, with its reason.
+- **Deprecation.** An `@api` element is deprecated in a minor release with `@deprecated <version> <replacement>` in its docblock, a *Deprecated* entry in the CHANGELOG and an upgrade note. It keeps working until the next major release removes it, and at least one minor release separates the two. Deprecations raise no runtime notice; static analysis reports their uses (PHPStan with `phpstan/phpstan-deprecation-rules`, Psalm).
+- **Statement.** The README's *Compatibility* section states the promise in a paragraph and links to the decision record that set it, with what the promise does not cover (message texts, performance, cache formats).
+
+`kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
+
+## 33. Migration from V4.4.0
+
+*V4.5.0 is a minor: it turns §17 into the documentation standard and states what a version number promises (§32.3), grounded in what the components already write (proof checklist E14 to E17). No code rule changes. ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **Examples (E-063).** Run `kcode docs:examples:run`. Make each failing example run, with the fixtures several examples share in `tests/Documentation/prelude.php`, or open it with `// illustrative` when it is a fragment. Give the example of each `@api` type a fenced `php` block.
+2. **Tiers (E-064).** Tag every public type `@api`, `@experimental` or `@internal`, starting with the entry points; check that `@api` signatures expose only `@api` types; add the README's *Compatibility* section.
+3. **README (E-062, E-066).** Keep *Usage* runnable; add *Limits*; give every number its measurement or remove it.
+4. **Docblocks and fences (E-065).** Write C2–C5 as labelled paragraphs; give every code fence a language.
+5. **Quality record.** Write `docs/quality/QD-V450-COMPLIANCE.md` for the next release, with the result of `kcode docs:examples:run`.
+
+### Migration from V4.3.3 (carried forward)
 
 *V4.4.0 is a minor: it adds controls and makes the gate's criteria exact, grounded in KaririCode Devkit 1.5.0 and in what most components already do (proof checklist E13, F9). ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
 1. **Gate commands and criteria (E-048, E-049).** Point each Composer script of §29.1 at its Devkit command. Set Psalm `errorLevel="1"` and remove PHPStan and Psalm baselines; move PHP-CS-Fixer to `@PER-CS3x0`; set `failOnRisky`, `failOnWarning`, `failOnNotice` and `failOnDeprecation` in `phpunit.xml.dist`; load the cognitive-complexity rule; compare coverage with the floors of §19.5; check the covered-code MSI.
 2. **Toolchain lock (E-050).** Keep QA tools out of `require-dev`; run `kcode init --lock` and commit `devkit.lock`.
 3. **Complexity baseline (E-051).** Give every entry of `tools/complexity-baseline.json` its reason, and drop entries that no longer breach.
-4. **Documents (E-052, E-053, E-058).** Add the README *Conformance* section; write `docs/quality/QD-V440-COMPLIANCE.md` for the next release; complete `SECURITY.md` per §24.5.
+4. **Documents (E-052, E-053, E-058).** Add the README *Conformance* section; write the quality record of the next release; complete `SECURITY.md` per §24.5.
 5. **Security gate (E-054).** Run the checks of §24.2 under an owner policy at `medium` or stricter; delete `nosemgrep` markers, `@psalm-suppress` of `Tainted…` issues and any `.gitleaksignore`; treat `incomplete` as a failure.
 6. **Code and configuration (E-055, E-056).** Remove every construct that §23.1, §23.3, §23.4, §23.8 and §23.9 forbid.
 7. **CI and releases (E-057).** Add `timeout-minutes` to every job; install with `--no-scripts --no-plugins`; set `persist-credentials: false` on every checkout; verify the `kcode` PHAR by SHA-256; sign release tags; publish built artifacts with a checksum, a verified attestation and an SBOM.
@@ -145,5 +172,5 @@ The reference implementation is `kcode security:release` (Devkit 1.5.0), which a
 
 ---
 
-*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
+*KaririCode Specification **V4.5.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.5.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

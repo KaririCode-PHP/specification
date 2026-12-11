@@ -2,10 +2,24 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-061`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-066`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.5.0] — 2026-12-11
+
+### Specification (errata E-062 … E-066)
+
+- **E-062:** §17 becomes the documentation standard: the four kinds of document (tutorial, how-to guide, reference, explanation, after Diátaxis), where each lives and which are required; the README gains *Limits* and *Compatibility* sections.
+- **E-063:** examples run. Every PHP example of the README, of `docs/` and of a fenced docblock block runs after the autoloader and an optional `tests/Documentation/prelude.php`, with assertions on; a fragment opens with `// illustrative` and is not run; decision records are exempt (§17.3). The check is `kcode docs:examples:run`, in Devkit's next release.
+- **E-064:** §32.3 states what a version number promises: one tier per public type (`@api`, `@experimental`, `@internal`), `@api` signatures exposing only `@api` types, deprecation with a minor release of notice; §29.2 checks the tiers.
+- **E-065:** C2–C5 are written as the labelled paragraphs 18 of the 20 components already use, and documentation is written for people and tools alike: a lead paragraph, fences with a language, references by identifier, diagrams as text (§17.1, §17.5).
+- **E-066:** a number names its measurement; a claim can be checked or is not made; the README declares the component's limits (§17.4).
+
+### Repository
+
+- `manifest.json` gains `rules.documentation` (the labels of §17.1, the four kinds, the example rules of §17.3, the README sections) and `rules.compatibility` (the tiers of §32.3), read from the text by `tools/manifest.py`.
 
 ## [4.4.0] — 2026-12-10
 

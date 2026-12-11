@@ -1,10 +1,10 @@
-# KaririCode Specification V4.4.0 — Changelog & Errata
+# KaririCode Specification V4.5.0 — Changelog & Errata
 
-> **KaririCode Specification V4.4.0 · ARFA 1.3** — E-001 … E-061: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.5.0 · ARFA 1.3** — E-001 … E-066: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
-Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 adds E-048 … E-061, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories; E-060 and E-061 align the Specification with the ARFA 1.3 text, now kept next to it.
+Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 added E-048 … E-061, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories; E-060 and E-061 align the Specification with the ARFA 1.3 text, now kept next to it. V4.5.0 adds E-062 … E-066, which turn §17 into the documentation standard and state what a version number promises (§32.3), grounded in a survey of how the twenty components document their code.
 
 > **Carried-forward summary.** E-001 jsonSerialize≡toArray (use `SerializableData` + native encode) · E-002 hooks+readonly compile error (taxonomy) · E-003 backed-enum ban too strict (external-boundary rule) · E-004 named-constructor ban too broad (allowed on VOs) · E-005 doc line-count metric (content criteria) · E-006 score inflation (automated gate) · E-007 hook misuse (computed/validation only) · E-008 DPO/VO/Entity confusion (matrix) · E-009 P2/P3 vs PHP-FPM (conformance levels) · E-010 version drift (single canonical) · E-011 history paradox (HistoryPolicy) · E-012 adaptive CPU (BudgetedAdaptiveContext) · E-013 "DPO" jargon · E-014 fail-fast unsafe for security · E-015 expected vs exceptional failures · E-016 vague coupling · E-017 no complexity budgets · E-018 Clean Code vs APoSD · E-019 zero-dep vs crypto · E-020 missing aggregates · E-021 stale observability pillars · E-022 no aesthetics standard.
 
@@ -242,7 +242,37 @@ With the ARFA 1.3 text in this repository, §3 and §3.1 disagree with it. ARFA 
 
 **Resolution.** §3 uses ARFA 1.3's names and formulas, and §3.1 restates ARFA's own list of 1.3 changes. What ARFA does not contain stays, as KaririCode requirements: profiling as the fourth P5 signal, the budgeted adaptive loop, and composition over the success track (§8). Nothing changes for components. Moving profiling into ARFA itself would be an ARFA change, for its author to decide (proof checklist F10).
 
+### E-062 [MEDIUM] — §17 covered the reference, not the reader who comes to learn or to do
+
+§17 judged the docblock of a public class and listed the required documents; it said nothing about documentation that teaches a first use or answers a task, nor how a reader finds the document for a need. Measured on 2026-12-11 across the 20 components: 218 decision records, 27 specifications and 55 other documents (in 15 components), none of which says which need it serves; every README has a *Usage* section, and no component has a tutorial or how-to guide.
+
+**Resolution.** §17.2 adopts the four kinds of Procida's *Diátaxis* (tutorial, how-to guide, reference, explanation), with where each lives and which is required: the README's *Usage* is the required tutorial, the docblocks are the reference, decision records the explanation; how-to guides are required when the tasks of the `@api` surface do not fit in the README. The README gains *Limits* and *Compatibility* sections next to *Conformance* and *Security*.
+
+### E-063 [MEDIUM] — Examples were parsed, never run
+
+E-052 made "the PHP examples in the documentation tokenize" the machine check. A parsed example can still call a method that does not exist, pass the wrong arguments or produce another result than its text says. Measured on 2026-12-11: the READMEs and `docs/` of the 20 components hold 248 PHP examples; 6 are complete programs (`<?php`), so `docs:examples:verify --require-complete` treats the other 242 as fragments, and 6 assert a result. One component runs its examples: `kariricode/processor-pipeline` executes the 98 fenced `php` blocks of its docblocks, each in a fresh process after a shared prelude with assertions on (`tests/Documentation/DocblockExamplesTest.php`), and marks a fragment `// illustrative`.
+
+**Resolution.** §17.3 makes that practice the rule: every PHP example of the README, of `docs/` and of a fenced docblock block runs after the autoloader and an optional `tests/Documentation/prelude.php`, with assertions on; a fragment opens with `// illustrative` and is not run; C4's short form stays a sketch, and decision records, which are not edited once accepted, are exempt. The check is `kcode docs:examples:run` (§17.6), not yet released (proof checklist F11).
+
+### E-064 [MEDIUM] — Semantic Versioning without saying what it covers
+
+§32 applies Semantic Versioning to every component, but no section said which code the version number protects. Measured on 2026-12-11: `kariricode/parser` declares it (ADR-019: each of its 320 types is `@api` (146), `@experimental` (113) or `@internal` (61), and a conformance test checks it); 7 other components tag 13 types `@internal`, and none tags `@api`. The portal therefore lists every public type of 19 components as a candidate, "not a support guarantee", and a consumer cannot tell a stable entry point from plumbing.
+
+**Resolution.** §32.3: one tier per public type (`@api` covered, `@experimental` outside the promise with upgrade notes, `@internal` no promise), what the promise covers, `@api` signatures that expose only `@api` types, deprecation with a minor release of notice, and a README *Compatibility* section. ADR-019 is the model; Symfony's backward-compatibility promise, which excludes `@internal` and `@experimental` code, the precedent. §29.2 checks the tiers.
+
+### E-065 [LOW] — Docblocks and documents had no form a tool could rely on
+
+C2–C5 were content criteria without a written form. The components converged on one anyway: measured on 2026-12-11, of the 1,238 types declared in the `src/` of the 20 components, 1,218 have a docblock and 1,092 write C2–C5 as the five labelled paragraphs `Preconditions:`, `Thread-safety:`, `Side effects:`, `Example:` and `References:`, in 18 components. Because §17 did not name the labels, no tool could rely on them, and the portal showed each docblock as raw text. Of the 394 code fences in the READMEs and `docs/`, 59 name no language, so they are neither highlighted nor parsed.
+
+**Resolution.** §17.1 names the labels and makes C1 the summary sentence. §17.5 asks for what lets people and tools read one source: a lead paragraph, fences with a language, cross-references by identifier (`§N`, `E-NNN`, `ADR-NNN`, `SPEC-NNN`, fully qualified names, `Type::method()`, `{@see}`), diagrams as text, English. The portal renders the labelled paragraphs as each declaration's contract, example and references, and publishes the Markdown of every page with an `llms.txt` index.
+
+### E-066 [LOW] — Claims and limits had no rule
+
+E-037 removed unbenchmarked numbers from the specification's own text; nothing required a component's documentation to say how a number was measured, or what the component does not do. Measured on 2026-12-11: no README uses a promotional adjective ("blazing", "lightning", "high-performance", "zero-cost", "production-ready", "enterprise-grade", "powerful", "seamless", "robust": 0 matches), and `kariricode/parser` ADR-021 shows the form a measured claim takes (corpora, PHP versions, ratios against named parsers); one README of 20, the parser's, has a section on its limits.
+
+**Resolution.** §17.4: a number names its measurement or links to the record that does; a claim can be checked or is not made; the README's *Limits* section states what the component does not do, does not support and its known weaknesses, each with the issue or decision record that tracks it.
+
 ---
 
-*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
+*KaririCode Specification **V4.5.0** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.5.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
