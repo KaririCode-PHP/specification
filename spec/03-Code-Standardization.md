@@ -1,6 +1,6 @@
-# KaririCode Specification V4.4.0 — Part III — Code Standardization
+# KaririCode Specification V4.5.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.4.0 · ARFA 1.3** — §13–§19: Complexity Budgets, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.5.0 · ARFA 1.3** — §13–§19: Complexity Budgets, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -99,18 +99,78 @@ A method either **does** (command, returns `void`/`Result`) or **answers** (quer
 >
 > **Open decision (E-043).** The ecosystem does not apply this rule uniformly: `kariricode/contract ^4.1` (Configurator ADR-007) introduced `EnvironmentResolverInterface`, `ValueProcessorInterface` and `ConfigProviderInterface` and deprecated their unsuffixed aliases, while component-local interfaces (`Loader`, `MergeStrategy`) stay unsuffixed. Until the author decides which convention governs `kariricode/contract`, the naming check *reports* suffixed `KaririCode\Contract\*` interfaces without failing; component-local interfaces are enforced.
 
-## 17. Documentation Philosophy  *(resolves E-005, E-018)*
+## 17. Documentation Standard  *(resolves E-005, E-018, E-062)*
 
-Scored by **content**, not length. Conformant when it satisfies five binary criteria:
-**C1 Domain role** (business purpose, not "Represents a X") · **C2 Non-obvious preconditions** (thread-safety, ordering, nullability, units, ranges) · **C3 Side effects** (writes, events, outbound calls) · **C4 Usage example** (one per public class) · **C5 References** (ADR/SPEC/RFC/paper where relevant).
+Documentation is held to the rule of the whole specification: **verified, not asserted**. It is scored by **content**, not length (E-005). Its examples run, its numbers say how they were measured, it states what a component does not do and what its version number promises, and it is written for two readers at once: a person, and a tool (a search engine, an IDE, a coding agent).
 
-**What to comment (Ousterhout corrective).** Comments add what code cannot express: the *why*, the invariant, the rejected alternative, cross-cutting context. They must not restate code. Self-evident members are not documented; members with domain semantics are.
+### 17.1 Docblocks: the reference  *(E-065)*
 
-**Language.** English prose. Domain terms without an English equivalent are quoted: `"régua"`, `"CNPJ"`, `"carimbo do tempo"`.
+The docblock of a public type, and of a public member with domain semantics, is its reference. It is conformant when it satisfies five binary criteria. The first is its summary; the other four are labelled paragraphs, which a tool finds by their label (the portal shows them as the declaration's contract, example and references):
 
-**Machine checks (E-052).** Tools check what is mechanical: that `README.md`, `LICENSE` and `composer.json` exist, that local links and heading anchors resolve, that the PHP examples in the documentation tokenize, and how much of the public API carries a docblock (KaririCode Devkit: `kcode docs:quality`). They do not judge C1–C5; a reviewer does. Gate G2 (§29.3) is therefore *Partial*: its automated part fails on a missing document, a broken link or an example that does not parse.
+| Criterion | Written as | Content |
+| --- | --- | --- |
+| **C1 Domain role** | the summary, its first sentence | the business purpose, not "Represents a X" |
+| **C2 Non-obvious preconditions** | `Preconditions:` and `Thread-safety:` | ordering, nullability, units, ranges; what concurrent use allows |
+| **C3 Side effects** | `Side effects:` | writes, events, outbound calls, process state; `none.` for a pure type |
+| **C4 Usage example** | `Example:` | one per public class (§17.3) |
+| **C5 References** | `References:` | ADR, SPEC, RFC or paper where relevant, by identifier (§17.5) |
 
-**Required documents.** A `README.md` with a *Conformance* section (the Spec version and the ARFA and ASVS levels declared per §4, with links to the ASVS map in `SECURITY.md` and to the quality record); `SECURITY.md` (§24.5); `LICENSE`; the quality record of the release (§29.4).
+**What to comment (Ousterhout corrective).** Comments add what code cannot express: the *why*, the invariant, the rejected alternative, cross-cutting context. They must not restate code. Self-evident members are not documented; members with domain semantics are. Tags carry what a signature cannot: generic and array-shape types (`@template`, `@param`, `@return`), the meaning of a value, and when an exception is thrown (`@throws`).
+
+**Tier.** A public type carries exactly one of `@api`, `@experimental` or `@internal`, which says what its version number promises (§32.3).
+
+### 17.2 Four kinds of document  *(E-062)*
+
+A reader comes to learn, to get a task done, to look a fact up, or to understand a decision. Each need has its own kind of document (Procida's *Diátaxis*), and a document serves one of them:
+
+| Kind | Serves | Where | Required |
+| --- | --- | --- | --- |
+| **Tutorial** | learning: a first working result, step by step | the README's *Usage*; longer ones in `docs/tutorials/` | *Usage*, with an example that runs |
+| **How-to guide** | a task, for a reader who knows the basics | `docs/how-to/` | when the tasks of the `@api` surface do not fit in the README |
+| **Reference** | facts: every public type and member | the docblocks (§17.1), published by the portal | always |
+| **Explanation** | understanding: why it is built this way | ADRs (`docs/adr/`), specifications (`docs/spec/`), `docs/explanation/` | an ADR for each consequential decision |
+
+**Required documents.** A `README.md` in the layout of KaririCode Devkit's README standard, with these sections: *Usage* (the first example a reader can paste and run), *Limits* (§17.4), *Conformance* (the Spec version and the ARFA and ASVS levels declared per §4, with links to the ASVS map in `SECURITY.md` and to the quality record), *Compatibility* (§32.3) and *Security* (§24.5); `SECURITY.md` (§24.5); `LICENSE`; the quality record of the release (§29.4).
+
+### 17.3 Examples run  *(E-063)*
+
+An example is a claim about the code, so it is executed. Every PHP example in `README.md`, in `docs/**/*.md` and in a fenced `php` block of a docblock runs in a fresh PHP process, after the package's Composer autoloader and, when the package has one, `tests/Documentation/prelude.php` (the fixtures its examples share), with `zend.assertions=1` and `assert.exception=1`. It passes when it exits 0. An `assert()` in an example is therefore a test, and an output the text promises is asserted, not left in a comment.
+
+- **Fragments.** An example that cannot run alone (a `catch` clause, one array item, a class body) opens with the line `// illustrative` and is only linted. The marker stays visible, so the reader knows the example is a sketch, as rustdoc's `ignore` does with its reason in plain sight.
+- **Short form.** C4's short form, `Example:` followed by one expression on the same line or by an indented block, is a sketch and is not executed. An example meant to run is a fenced `php` block; the example of an `@api` type is one.
+
+### 17.4 Evidence and limits  *(E-066)*
+
+- **A number names its measurement.** A speed, a ratio, a size or a count in documentation names how it was measured (the benchmark or command, the PHP version, the machine, the revision) or links to the record that does: an ADR, the quality record (§29.4). A number without one is removed (E-037).
+- **A claim can be checked, or is not made.** "Faster than", "secure", "zero-cost" and "production-ready" follow the same rule.
+- **Limits are declared.** The README's *Limits* section says what the component does not do, what it does not support and its known weaknesses, each with the issue or ADR that tracks it, so a reader learns them before production does.
+
+### 17.5 For people and for tools  *(E-065)*
+
+Documentation is read by people and by tools: search and answer engines, IDEs, coding agents. One Markdown source serves both:
+
+1. A document opens with its level-1 heading and a paragraph that says what it is. Headings name their content ("Retry a failed call", not "Notes").
+2. Every code fence names its language: `php`, `bash`, `json`, and `text` for diagrams and trees.
+3. A cross-reference uses an identifier a tool can resolve: `§N` and `E-NNN` for this specification, `ADR-NNN` and `SPEC-NNN` for a component's records, a fully qualified type name, `Type::method()` for a member, `{@see …}` inside a docblock.
+4. Nothing is said only in an image: a diagram is text (Mermaid or ASCII), or its text stands next to it.
+5. **Language.** English prose. Domain terms without an English equivalent are quoted: `"régua"`, `"CNPJ"`, `"carimbo do tempo"`.
+
+The portal, kariricode.org, renders docblocks as §17.1 describes and publishes every page with its Markdown and an `llms.txt` index (llmstxt.org); a component does not repeat that work.
+
+### 17.6 Machine checks  *(E-052, E-063)*
+
+Tools check what is mechanical; a reviewer judges C1–C5, the README sections and whether each document serves its kind:
+
+| Check | KaririCode Devkit |
+| --- | --- |
+| `README.md`, `LICENSE` and `composer.json` exist | `kcode docs:verify` |
+| fences close, local links resolve | `kcode docs:lint` |
+| heading anchors resolve | `kcode docs:references` |
+| how much of the public API carries a docblock | `kcode docs:coverage` |
+| PHP examples parse | `kcode docs:examples:verify` |
+| PHP examples run (§17.3) | `kcode docs:examples:run` (unreleased; proof checklist F11) |
+
+`kcode docs:quality` aggregates the first five. Gate G2 (§29.3) stays *Partial*: its automated part fails on a missing document, a broken link or anchor, or an example that does not parse or does not run.
 
 ## 18. Prohibited Antipatterns
 
@@ -174,5 +234,5 @@ New and modified code must meet §19.3–19.5 immediately. Legacy components get
 
 ---
 
-*KaririCode Specification **V4.4.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.4.0; index: `00-README.md`.*
+*KaririCode Specification **V4.5.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.5.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

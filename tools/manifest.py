@@ -5,7 +5,7 @@ Requires Python >= 3.9. No third-party dependencies.
 
 Nothing in the manifest is typed by hand. Versions, status and dates come from
 VERSION, spec/00-README.md, CITATION.cff and the ARFA document; the rules come
-from the normative text itself (§4, §13, §19, §22, §24, §29); every document is
+from the normative text itself (§4, §13, §17, §19, §22, §24, §29, §32); every document is
 listed with its SHA-256. tools/verify.py rebuilds it and fails when the
 committed manifest.json differs, so the manifest cannot drift from the text.
 
@@ -104,6 +104,62 @@ def specification(x: Extractor) -> dict:
     }
 
 
+def section(text: str, start: str, end: str) -> str:
+    """The text between two headings, or an empty string when either is missing."""
+    begin = text.find(start)
+    stop = text.find(end, begin + 1) if begin >= 0 else -1
+    return text[begin:stop] if begin >= 0 and stop > begin else ""
+
+
+def documentation(x: Extractor, standards: str) -> dict:
+    """§17: the docblock labels, the four kinds of document, the README sections and how examples run."""
+    docblocks = section(standards, "### 17.1 ", "### 17.2 ")
+    kinds_text = section(standards, "### 17.2 ", "### 17.3 ")
+    examples = section(standards, "### 17.3 ", "### 17.4 ")
+    criteria = re.findall(r"^\| \*\*(C\d) [^|]+\*\* \| ([^|]+) \|", docblocks, re.M)
+    labels = [{"criterion": c, "form": "summary" if "summary" in form else "labelled paragraph",
+               "labels": re.findall(r"`([A-Z][\w -]+):`", form)} for c, form in criteria]
+    if [c for c, _ in criteria] != ["C1", "C2", "C3", "C4", "C5"] or not all(item["labels"] for item in labels[1:]):
+        x.problems.append("manifest: §17.1 criteria C1-C5 and their labels not found")
+    kinds = [{"kind": name.lower(), "where": re.findall(r"`(docs/[\w/-]+)`", where)}
+             for name, where in re.findall(r"^\| \*\*([A-Z][\w -]+)\*\* \| [^|]+ \| ([^|]+) \|", kinds_text, re.M)]
+    if [k["kind"] for k in kinds] != ["tutorial", "how-to guide", "reference", "explanation"]:
+        x.problems.append("manifest: §17.2 kinds not found")
+    readme = x.one("§17.2 README sections", r"with these sections: (.+?); `SECURITY\.md`", kinds_text) or ""
+    marker = x.one("§17.3 fragment marker", r"opens with the line `([^`]+)`", examples)
+    prelude = x.one("§17.3 prelude", r"when the package has one, `([^`]+)`", examples)
+    settings = re.findall(r"`([\w.]+)=(\d)`", examples)
+    if [name for name, _ in settings] != ["zend.assertions", "assert.exception"]:
+        x.problems.append("manifest: §17.3 PHP settings not found")
+    return {
+        "docblockLabels": labels,
+        "kinds": kinds,
+        "readmeSections": re.findall(r"\*([A-Z]\w+)\*", readme),
+        "examples": {
+            "sources": re.findall(r"in `(README\.md|docs/\*\*/\*\.md)`", examples),
+            "docblockFences": x.present("§17.3 docblock fences", "in a fenced `php` block of a docblock", examples),
+            "prelude": prelude,
+            "ini": {name: value for name, value in settings},
+            "fragmentMarker": marker,
+            "command": x.one("§17.6 examples command", r"^\| PHP examples run \(§17\.3\) \| `kcode ([\w:]+)`", standards),
+        },
+    }
+
+
+def compatibility(x: Extractor, process: str) -> dict:
+    """§32.3: the tiers a public type carries, and what an untagged one is."""
+    text = section(process, "### 32.3 ", "## 33. ")
+    tiers = [{"tag": tag, "covered": promise.startswith("Covered")}
+             for tag, promise in re.findall(r"^\| `(@\w+)` \| ([^|]+) \|", text, re.M)]
+    if [t["tag"] for t in tiers] != ["@api", "@experimental", "@internal"]:
+        x.problems.append("manifest: §32.3 tiers not found")
+    return {
+        "tiers": tiers,
+        "untagged": x.one("§32.3 untagged", r"without a tier is a \*(\w+)\*", text),
+        "deprecation": x.one("§32.3 deprecation", r"with `(@deprecated [^`]+)` in its docblock", text),
+    }
+
+
 def rules(x: Extractor) -> dict:
     foundations = read("spec/01-Foundations.md")
     standards = read("spec/03-Code-Standardization.md")
@@ -148,6 +204,8 @@ def rules(x: Extractor) -> dict:
                            for result in ("passed", "failed", "incomplete")},
             "asvsLevels": [int(n) for n in re.findall(r"^\| \*\*L(\d)\*\* \|", security, re.M)],
         },
+        "documentation": documentation(x, standards),
+        "compatibility": compatibility(x, process),
         "declarations": {
             "composerKey": "extra.kariricode",
             "required": ["arfa.level", "asvs.level"] if x.present("§29.3 G4", "| G4 | `arfa.level` **and** `asvs.level` declared |", process) else None,
