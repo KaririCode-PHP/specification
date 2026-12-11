@@ -136,7 +136,7 @@ A reader comes to learn, to get a task done, to look a fact up, or to understand
 
 An example is a claim about the code, so it is executed. Every PHP example in `README.md`, in `docs/**/*.md` and in a fenced `php` block of a docblock runs in a fresh PHP process, after the package's Composer autoloader and, when the package has one, `tests/Documentation/prelude.php` (the fixtures its examples share), with `zend.assertions=1` and `assert.exception=1`. It passes when it exits 0. An `assert()` in an example is therefore a test, and an output the text promises is asserted, not left in a comment.
 
-- **Fragments.** An example that cannot run alone (a `catch` clause, one array item, a class body) opens with the line `// illustrative` and is only linted. The marker stays visible, so the reader knows the example is a sketch, as rustdoc's `ignore` does with its reason in plain sight.
+- **Fragments.** An example that cannot run alone (a `catch` clause, one array item, a class body) opens with the line `// illustrative`, a reason may follow, and it is not run. The marker stays visible, so the reader knows the example is a sketch, as rustdoc's `ignore` does with its reason in plain sight.
 - **Short form.** C4's short form, `Example:` followed by one expression on the same line or by an indented block, is a sketch and is not executed. An example meant to run is a fenced `php` block; the example of an `@api` type is one.
 - **Decision records.** The examples of `docs/adr/` are exempt: a decision record keeps the code as it was when the decision was taken, rejected alternatives included, and an accepted record is not edited.
 
