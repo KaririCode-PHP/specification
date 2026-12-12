@@ -2,10 +2,16 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-069`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-070`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.6.1] — 2026-12-12
+
+### Specification (erratum E-070)
+
+- **E-070:** KaririCode Devkit 1.8.0 is the reference toolchain: Devkit 1.7.0 bundles the V4.5.0 manifest, and 1.8.0 the V4.6.0 one, so only 1.8.0 checks a component against V4.6.0. `v4.6.0` is a signed tag (proof checklist F8 closed). No rule changes.
 
 ## [4.6.0] — 2026-12-11
 

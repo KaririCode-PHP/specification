@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.0 — Part I — Foundations
+# KaririCode Specification V4.6.1 — Part I — Foundations
 
-> **KaririCode Specification V4.6.0 · ARFA 1.3** — §1–§4: Philosophy, Literature Map, ARFA Principles, Conformance Levels. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.1 · ARFA 1.3** — §1–§4: Philosophy, Literature Map, ARFA Principles, Conformance Levels. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -96,7 +96,7 @@ Each level contains the one before (ARFA 1.3, section 6; E-060). KaririCode requ
     "kariricode": {
       "arfa": { "version": "1.3", "level": 1 },
       "asvs": { "version": "5.0", "level": 2 },
-      "spec": "4.6.0"
+      "spec": "4.6.1"
     }
   }
 }
@@ -108,5 +108,5 @@ Each level contains the one before (ARFA 1.3, section 6; E-060). KaririCode requ
 
 ---
 
-*KaririCode Specification **V4.6.0** — ARFA 1.3. Module: Part I — Foundations. Part of the KaririCode Specification V4.6.0; index: `00-README.md`.*
+*KaririCode Specification **V4.6.1** — ARFA 1.3. Module: Part I — Foundations. Part of the KaririCode Specification V4.6.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
