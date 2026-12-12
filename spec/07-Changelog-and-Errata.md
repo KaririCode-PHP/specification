@@ -1,10 +1,10 @@
-# KaririCode Specification V4.6.0 — Changelog & Errata
+# KaririCode Specification V4.6.1 — Changelog & Errata
 
-> **KaririCode Specification V4.6.0 · ARFA 1.3** — E-001 … E-069: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.1 · ARFA 1.3** — E-001 … E-070: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
-Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 added E-048 … E-061, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories; E-060 and E-061 align the Specification with the ARFA 1.3 text, now kept next to it. V4.5.0 adds E-062 … E-066, which turn §17 into the documentation standard and state what a version number promises (§32.3), grounded in a survey of how the twenty components document their code. V4.6.0 adds E-067 … E-069: a rule for algorithmic cost and a method for performance numbers, each proved by measurement and implemented by KaririCode Devkit 1.7.0, and a reference toolchain brought up to that release.
+Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 added E-048 … E-061, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories; E-060 and E-061 align the Specification with the ARFA 1.3 text, now kept next to it. V4.5.0 adds E-062 … E-066, which turn §17 into the documentation standard and state what a version number promises (§32.3), grounded in a survey of how the twenty components document their code. V4.6.0 adds E-067 … E-069: a rule for algorithmic cost and a method for performance numbers, each proved by measurement and implemented by KaririCode Devkit 1.7.0, and a reference toolchain brought up to that release. V4.6.1 adds E-070, which names the Devkit release that checks against V4.6.0 and records the signed `v4.6.0` tag.
 
 > **Carried-forward summary.** E-001 jsonSerialize≡toArray (use `SerializableData` + native encode) · E-002 hooks+readonly compile error (taxonomy) · E-003 backed-enum ban too strict (external-boundary rule) · E-004 named-constructor ban too broad (allowed on VOs) · E-005 doc line-count metric (content criteria) · E-006 score inflation (automated gate) · E-007 hook misuse (computed/validation only) · E-008 DPO/VO/Entity confusion (matrix) · E-009 P2/P3 vs PHP-FPM (conformance levels) · E-010 version drift (single canonical) · E-011 history paradox (HistoryPolicy) · E-012 adaptive CPU (BudgetedAdaptiveContext) · E-013 "DPO" jargon · E-014 fail-fast unsafe for security · E-015 expected vs exceptional failures · E-016 vague coupling · E-017 no complexity budgets · E-018 Clean Code vs APoSD · E-019 zero-dep vs crypto · E-020 missing aggregates · E-021 stale observability pillars · E-022 no aesthetics standard.
 
@@ -290,7 +290,13 @@ V4.5.0 named Devkit 1.5.0 as the reference toolchain (the index, §29.1, §32.2)
 
 **Resolution.** Devkit 1.7.0 is the reference toolchain. §32.2 names the reference toolchain instead of a version, so it cannot fall behind again; §17.6 names the release of `docs:examples:run`; F11 is closed, and F2 records the two signed tags.
 
+### E-070 [LOW] — The reference toolchain checked against the previous version
+
+V4.6.0 named Devkit 1.7.0 as the reference toolchain (the index, §33). Devkit 1.7.0 implements §13.3 and §13.4, but it bundles the V4.5.0 manifest, so its `kcode spec:check` holds a component to V4.5.0. Devkit 1.8.0, released on 2026-12-11, bundles the V4.6.0 manifest. A survey with Devkit 1.8.0 of the 49 KaririCode-PHP libraries, on 2026-12-11, found the controls of §32.1 and §19.6 still missing where `spec:check` does not look (proof checklist E22). The `v4.6.0` tag was signed and published, which proof checklist F8 still listed as to do.
+
+**Resolution.** Devkit 1.8.0 is the reference toolchain, and §33 moves components to it. F8 is closed and records the signed tag; V4.6.1 is the release candidate (F15). No rule changes.
+
 ---
 
-*KaririCode Specification **V4.6.0** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.6.0; index: `00-README.md`.*
+*KaririCode Specification **V4.6.1** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.6.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

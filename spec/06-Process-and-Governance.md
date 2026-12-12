@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.0 — Part VI — Process & Governance
+# KaririCode Specification V4.6.1 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.6.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.1 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -119,7 +119,13 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.5.0
+## 33. Migration from V4.6.0
+
+*V4.6.1 is a patch: it changes no rule. Apply this step, then the carried-forward lists.*
+
+1. **Toolchain (E-070).** Move to Devkit 1.8.0, which bundles the V4.6.0 manifest; Devkit 1.7.0 checks against V4.5.0. Pin the PHAR by its SHA-256 (§32.1), and run `kcode spec:check`, `kcode docs:examples:run` and `kcode perf:audit` in CI. `spec:check` does not read the workflows or `devkit.lock`: check §32.1 and §19.6 in review (proof checklist E22).
+
+### Migration from V4.5.0 (carried forward)
 
 *V4.6.0 is a minor: it adds the algorithmic cost of §13.3 and the measured performance of §13.4, each implemented by KaririCode Devkit 1.7.0 and proved by measurement (proof checklist B9 to B11, E18 to E20). ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
@@ -183,5 +189,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.6.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.6.0; index: `00-README.md`.*
+*KaririCode Specification **V4.6.1** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.6.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

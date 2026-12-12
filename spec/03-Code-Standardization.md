@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.0 — Part III — Code Standardization
+# KaririCode Specification V4.6.1 — Part III — Code Standardization
 
-> **KaririCode Specification V4.6.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.1 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -263,5 +263,5 @@ New and modified code must meet §19.3–19.5 immediately. Legacy components get
 
 ---
 
-*KaririCode Specification **V4.6.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.6.0; index: `00-README.md`.*
+*KaririCode Specification **V4.6.1** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.6.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
