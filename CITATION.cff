@@ -9,7 +9,7 @@ abstract: >-
   code-standardization, aesthetics, quality gate, and supply-chain and CI
   hardening for PHP 8.4+ components.
 version: "4.6.1"
-date-released: "2026-12-11"
+date-released: "2026-12-12"
 license: MIT
 authors:
   - family-names: Silva
