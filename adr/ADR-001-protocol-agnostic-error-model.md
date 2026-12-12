@@ -1,6 +1,6 @@
 # ADR-001: Protocol-agnostic error model
 
-- Status: Proposed
+- Status: Accepted
 - Scope: ecosystem (Specification 4.6.x, ARFA 1.3, every protocol package)
 - Related: Spec §8.1 (failure taxonomy), §8.4 (exception hierarchy and PSR boundary), §23.6 (error handler); ARFA 1.3 §3.3 (step 13), §4.3.2, §7.2
 
