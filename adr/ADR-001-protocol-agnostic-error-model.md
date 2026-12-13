@@ -31,7 +31,7 @@ meaning is lost at the edge:
    additions, each an interface and each with a documented edge answer:
 
    | Category | Source | HTTP | gRPC | CLI (sysexits) | Queue |
-   |---|---|---|---|---|---|
+   | --- | --- | --- | --- | --- | --- |
    | Validation | `Validation` (also ValidationResult) | 422 with `errors[].pointer` | INVALID_ARGUMENT | 65 | dead-letter at once |
    | Protocol | `Protocol` | 400 | INVALID_ARGUMENT | 64 | dead-letter at once |
    | NotFound | `NotFound` | 404 | NOT_FOUND | 66 | dead-letter at once |
