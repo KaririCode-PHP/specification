@@ -32,7 +32,7 @@ This is the **index** for the KaririCode Specification. The standard is split in
 | **`04-Security.md`** | Security philosophy, OWASP Top 10:2025 map, OWASP ASVS 5.0 map, concrete controls, fail-closed security gate, `SECURITY.md`, vulnerability handling | **§20–§24** |
 | **`05-Aesthetics.md`** | Code aesthetics, output (CLI/error) aesthetics, UI design tokens (WCAG 2.2 AA) | **§25–§27** |
 | **`06-Process-and-Governance.md`** | The 18 principles, quality gate and quality record, PHP 8.4+ features, ecosystem integration, versioning, CI hardening, release integrity, the compatibility promise, migration | **§28–§33** |
-| **`07-Changelog-and-Errata.md`** | Every correction with method + resolution | **E-001 … E-070** |
+| **`07-Changelog-and-Errata.md`** | Every correction with method + resolution | **E-001 … E-071** |
 | **`08-Proof-Checklist.md`** | Verification of this version (what is proven vs. asserted) | — |
 
 ---
@@ -45,7 +45,7 @@ This is the **index** for the KaririCode Specification. The standard is split in
 - **§20–§24** → `04-Security.md`
 - **§25–§27** → `05-Aesthetics.md`
 - **§28–§33** → `06-Process-and-Governance.md`
-- **E-001…E-070** → `07-Changelog-and-Errata.md`
+- **E-001…E-071** → `07-Changelog-and-Errata.md`
 
 ## How to cite
 

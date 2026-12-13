@@ -30,7 +30,7 @@ It is **modular but single-versioned**: the standard is split into focused files
 | [`spec/04-Security.md`](spec/04-Security.md) | OWASP Top 10:2025 & ASVS 5.0 maps, controls, fail-closed security gate, `SECURITY.md`, vulnerability handling | §20–§24 |
 | [`spec/05-Aesthetics.md`](spec/05-Aesthetics.md) | Code & output aesthetics, UI design tokens (WCAG 2.2 AA) | §25–§27 |
 | [`spec/06-Process-and-Governance.md`](spec/06-Process-and-Governance.md) | The 18 principles, quality gate and record, PHP 8.4+, ecosystem, versioning, CI hardening, release integrity, the compatibility promise, migration | §28–§33 |
-| [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md) | Every correction with method + resolution | E-001 … E-070 |
+| [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md) | Every correction with method + resolution | E-001 … E-071 |
 | [`spec/08-Proof-Checklist.md`](spec/08-Proof-Checklist.md) | Verification: what is proven, with which tool | — |
 
 ## Specifications in this repository

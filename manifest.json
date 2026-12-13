@@ -62,11 +62,11 @@
       "documents": [
         {
           "path": "spec/00-README.md",
-          "sha256": "9ab3d4a3a85ad1d6d4d8954941f37e727ecadb39d91cedd19e67dffaab4be89d"
+          "sha256": "f565e70f6025c45c1f2c5509b930151adc896f97a48c89c26bb222acd6f1eba9"
         },
         {
           "path": "spec/01-Foundations.md",
-          "sha256": "3043f213772e61bfb92e18ffa39b7576e1d12a521b29b04e04a17b79f2b5ccc5"
+          "sha256": "52f595d93dc06bbeea39b2473bac4ee72ad8d41904c3d9d818c130bb44280f03"
         },
         {
           "path": "spec/02-Type-System-and-Domain-Modeling.md",
@@ -90,7 +90,7 @@
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "b1b6426ca11ae710c25a20cdc0d1149e729ee51373cea2c3d2f4aaa55590c63a"
+          "sha256": "c214a3d35bca37d2d7417c99a7b658e79256f26f11837e21815d4a6c6e41957a"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
