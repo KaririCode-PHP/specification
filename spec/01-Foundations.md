@@ -88,7 +88,7 @@ P1 is *foundational* and P4 and P5 are *structural*: every level requires them. 
 | **2 — Reactive** | Future/Promise composition (asynchronous P2) over a non-blocking event loop, a declared dependency; concurrent pipeline execution; non-blocking I/O drivers only | Revolt with Fibers (Amp v3), Swoole or OpenSwoole coroutines | Concurrent I/O within one request |
 | **3 — Full** | Worker mode; WebSocket, SSE and streaming; metrics kept and adaptation applied across requests (P3 across requests) | Swoole, RoadRunner, FrankenPHP in worker mode, Amp HTTP Server | Long-lived processes, streaming, microservices |
 
-Each level contains the one before (ARFA 1.3, section 6; E-060). KaririCode requires P5 at every level, where ARFA only recommends it at Core. A component declares the level of the runtime its own code needs, not that of the application around it: a library that runs under PHP-FPM declares 1 even when an application runs it in a worker, and §12 keeps it correct there.
+Each level contains the one before (ARFA 1.3, section 6; E-060). At every level, a timestamp of ARFA 1.3, section 4.2.1, is the nanoseconds since the Unix epoch at the precision of the wall clock the runtime reads: microseconds in PHP, so its last three digits are zero. A monotonic clock (`hrtime()`) times durations and never stands in for it (E-071). KaririCode requires P5 at every level, where ARFA only recommends it at Core. A component declares the level of the runtime its own code needs, not that of the application around it: a library that runs under PHP-FPM declares 1 even when an application runs it in a worker, and §12 keeps it correct there.
 
 ```json
 {
