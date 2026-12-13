@@ -20,3 +20,8 @@ It is kept byte for byte as released. It is not reformatted to this repository's
 ## Changes
 
 ARFA versions the architecture and the KaririCode Specification versions how it is applied, independently (Spec §3.1). A change that adds, removes or redefines a principle or a conformance level is an ARFA change: it gets a new ARFA version and an entry in the document's revision history, not an edit in place. How ARFA's three levels map to the two levels of the Specification's §4 is an open decision, proposed for the Specification's errata in its next version.
+
+## Integrity review
+
+See the [proposed performance erratum](performance-erratum.md) and the
+[separate policy discussion](integrity-rfc.md). Both leave 1.3 unchanged.
