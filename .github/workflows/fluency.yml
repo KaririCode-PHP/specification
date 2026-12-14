@@ -1,0 +1,45 @@
+name: Fluency proposal
+on:
+  pull_request:
+    paths:
+      - 'proposals/fluency/**'
+      - 'adr/ADR-00[345]-*.md'
+      - '.github/workflows/fluency.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/framework
+          ref: cbdbd305488b15323448ec41e9f43e128574f534
+          path: subject
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - name: Check phase safety, behavior and evidence
+        env:
+          FRAMEWORK: ${{ github.workspace }}/subject
+        working-directory: proposals/fluency/lab
+        run: |
+          composer -d "$FRAMEWORK" install --no-plugins --no-scripts --no-interaction
+          composer -d qa install --no-plugins --no-scripts --no-interaction
+          php verify.php
+          python3 static.py qa/vendor/bin/phpstan
+          php tokens.php
+          python3 summary.py
+          python3 study.py --self-test
