@@ -1,0 +1,25 @@
+block=0 direct_us=2311.87 graphql_us=2288.89
+block=1 direct_us=2208.79 graphql_us=2480.31
+block=2 direct_us=2439.04 graphql_us=2409.60
+block=3 direct_us=2210.48 graphql_us=2306.95
+block=4 direct_us=2473.06 graphql_us=2308.19
+block=5 direct_us=3957.62 graphql_us=2433.68
+block=6 direct_us=2546.08 graphql_us=2928.35
+block=7 direct_us=2372.95 graphql_us=2911.05
+block=8 direct_us=2051.73 graphql_us=2243.02
+block=9 direct_us=2225.88 graphql_us=2294.46
+block=10 direct_us=2202.11 graphql_us=2082.62
+block=11 direct_us=2144.33 graphql_us=2743.46
+block=12 direct_us=2011.93 graphql_us=2421.20
+block=13 direct_us=2073.27 graphql_us=2177.82
+block=14 direct_us=2094.88 graphql_us=2223.97
+block=15 direct_us=1976.46 graphql_us=4008.52
+block=16 direct_us=3618.38 graphql_us=4164.63
+block=17 direct_us=3222.45 graphql_us=2476.96
+block=18 direct_us=2305.09 graphql_us=2350.61
+block=19 direct_us=2149.03 graphql_us=2372.97
+block=20 direct_us=2132.12 graphql_us=4238.54
+median paired change +6.16%
+accepted, scoped reads and nonterminal cursor passed
+post-commit crash, replay, single receiver effect and CLI reconciliation passed
+revocation, size limit and closure passed

@@ -11,6 +11,7 @@ this experiment only. A failure blocks promotion of the affected profile.
   [execution cost](../../adr/ADR-005-fluency-evidence.md)
 - [Ecosystem review before expanding the experiment](review/README.md)
 - [F-02 operation boundaries and executable transaction experiment](operation/README.md)
+- [F-03 protocol independence and interaction models](interaction/README.md)
 - [Measured results and falsifiers](evidence.md)
 - [Human and agent evaluation](study.md)
 - [Runnable examples](lab/examples.php) and [contract tests](lab/verify.php)
