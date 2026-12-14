@@ -39,6 +39,9 @@ jobs:
           composer -d "$FRAMEWORK" install --no-plugins --no-scripts --no-interaction
           composer -d qa install --no-plugins --no-scripts --no-interaction
           php verify.php
+          php ../review/observer.php
+          php ../review/retention.php
+          python3 ../review/check.py
           python3 static.py qa/vendor/bin/phpstan
           php tokens.php
           python3 summary.py
