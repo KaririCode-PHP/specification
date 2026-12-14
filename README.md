@@ -19,6 +19,8 @@ This repository is the **single normative reference** for how code is written ac
 
 It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.6.1`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
 
+The [fluent composition experiment](proposals/fluency/README.md) contains proposed decisions and reproducible evidence. It is outside the released standard.
+
 ## Read it
 
 | Module | Covers | Sections |
