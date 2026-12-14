@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'proposals/fluency/**'
-      - 'adr/ADR-00[345]-*.md'
+      - 'adr/ADR-00[3456]-*.md'
       - '.github/workflows/fluency.yml'
   workflow_dispatch:
 permissions:
@@ -12,6 +12,16 @@ jobs:
   evidence:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     strategy:
       fail-fast: false
       matrix:
@@ -30,6 +40,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
+          extensions: pdo_pgsql
           tools: composer:v2
       - name: Check phase safety, behavior and evidence
         env:
@@ -46,3 +57,14 @@ jobs:
           php tokens.php
           python3 summary.py
           python3 study.py --self-test
+      - name: Verify F-02 transaction and replay
+        env:
+          FRAMEWORK: ${{ github.workspace }}/subject
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGPASSWORD: disposable
+        working-directory: proposals/fluency/operation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/f02"
+          "$RUNNER_TEMP/f02/bin/pip" install -r requirements.txt
+          "$RUNNER_TEMP/f02/bin/python" test.py
