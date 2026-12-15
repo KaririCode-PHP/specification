@@ -2,10 +2,16 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-071`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-072`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.6.2] — 2026-12-15
+
+### Specification (erratum E-072)
+
+- Correct PHP DPO examples and check their attributes with the KaririCode engines. ARFA remains at 1.3.
 
 ## [4.6.1] — 2026-12-12
 

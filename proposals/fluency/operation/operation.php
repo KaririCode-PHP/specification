@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use KaririCode\Framework\Flow\Flow;
+use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
+use KaririCode\Validator\Attribute\Validate;
+use KaririCode\Validator\Core\{AttributeValidator, ValidatorEngine};
 use KaririCode\Framework\Pipeline\Stage;
 use KaririCode\Framework\Pipeline\StatePipeline;
 use KaririCode\Framework\Preparation\Preparation;
 use KaririCode\Framework\Preparation\PreparationError;
 use KaririCode\Framework\State\RetentionPolicy;
 
-require getenv('FRAMEWORK') . '/vendor/autoload.php';
+require __DIR__ . '/../ecosystem.php';
 
 final readonly class Command
 {
@@ -21,20 +24,60 @@ final readonly class Command
     }
 }
 
+final readonly class OrderInput
+{
+    private function __construct(
+        #[Validate('required', ['pattern', ['pattern'=>'/\A[A-Z0-9-]{1,32}\z/']])]
+        public string $sku,
+        #[Validate(['range', ['min'=>1, 'max'=>100]])]
+        public int $quantity,
+    ) {}
+
+    public static function decode(mixed $input): ?self
+    {
+        if (!is_array($input) || count($input) !== 2 || !is_string($input['sku'] ?? null)
+            || !is_int($input['quantity'] ?? null)) {
+            return null;
+        }
+        return new self($input['sku'], $input['quantity']);
+    }
+
+    public static function validate(?self $input): array
+    {
+        static $validator = new AttributeValidator(new ValidatorEngine(), new ReflectionPropertyInspector());
+        return $input !== null && $validator->validate($input)->isValid()
+            ? [] : [new PreparationError('input', 'invalid', 'Invalid order')];
+    }
+
+    public static function unchanged(self $input): self
+    {
+        return $input;
+    }
+
+    public static function command(self $input): Command
+    {
+        return new Command($input->sku, $input->quantity);
+    }
+}
+
+final class IdentifyOrder
+{
+    public static function handle(Command $command): array
+    {
+        return [$command, $command->fingerprint()];
+    }
+}
+
 function prepare(): Flow
 {
-    $identity = static fn(mixed $v): mixed => $v;
     return new Flow(
         preparation: new Preparation(
-            sanitize: $identity,
-            validate: static fn(mixed $v): array => is_array($v) && count($v) === 2
-                && is_string($v['sku'] ?? null) && preg_match('/\A[A-Z0-9-]{1,32}\z/', $v['sku'])
-                && is_int($v['quantity'] ?? null) && $v['quantity'] >= 1 && $v['quantity'] <= 100
-                ? [] : [new PreparationError('input', 'invalid', 'Invalid order')],
-            transform: $identity,
-            construct: static fn(array $v): Command => new Command($v['sku'], $v['quantity']),
+            sanitize: OrderInput::decode(...),
+            validate: OrderInput::validate(...),
+            transform: OrderInput::unchanged(...),
+            construct: OrderInput::command(...),
         ),
-        pipeline: new StatePipeline([Stage::data('fingerprint', static fn(Command $c): array => [$c, $c->fingerprint()])]),
+        pipeline: new StatePipeline([Stage::data('fingerprint', IdentifyOrder::handle(...))]),
         retention: RetentionPolicy::disabled(),
     );
 }

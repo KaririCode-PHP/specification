@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.1 — Proof Checklist
+# KaririCode Specification V4.6.2 — Proof Checklist
 
-> **KaririCode Specification V4.6.1 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.6.2 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
@@ -18,7 +18,7 @@
 
 **V4.3.3, carried forward.** PHP **8.4.23** and **8.5.8** (`php -l` plus execution, through `tools/php_snippets.py`); PHP-CS-Fixer 3.95.27 (`@PER-CS`); markdownlint-cli2 0.23.2, the version bundled by the pinned CI action; actionlint 1.7.12; zizmor 1.30.1; cffconvert 2.0.0; the EditorConfig cores for Python and JavaScript (3.0.2); Python 3.9 to 3.13 (through uv) for `tools/verify.py`.
 
-Sections A to E record what V4.3.3 verified; they carry forward because no later version changed a PHP example or a rule that sections B and E test. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)* or *(V4.6.1)* were added by that version.
+Sections A to E record what V4.3.3 verified; the historical byte comparison in A0 ends at V4.6.1. E-072 changes one PHP example in the specification and adds two companion examples for ARFA. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)* or *(V4.6.1)* were added by that version.
 
 ## A. PHP examples: compiled, not just read
 
@@ -137,9 +137,14 @@ Sections A to E record what V4.3.3 verified; they carry forward because no later
 | F12 | The components adopt the documentation standard and the tiers (§33) | from E14 to E17: examples that run in 1 component, tiers on every type in 1, a *Limits* section in 1, a *Compatibility* section in none, fences with a language in 335 of 394 | ⚠️ |
 | F13 | The components adopt §13.3 and §13.4 (§33) | from E19 to E21: 9 findings in 4 components to fix or list in a baseline; of the 4 components that state times, only the parser gates its instructions, through its own scripts | ⚠️ |
 | F14 | Devkit reads the rules of §13.3 and §13.4 from `manifest.json` | Devkit 1.7.0 bundles the V4.5.0 manifest and keeps the three rules and the gate's defaults in its own code; checking them against `rules.performance` is a Devkit follow-up, as F6 is | ⚠️ |
-| F15 | V4.6.1 is a release candidate | the author's review and the signed `v4.6.1` tag come before it is final | ⚠️ |
+| F15 | V4.6.2 is a release candidate | the author's review and the signed `v4.6.2` tag come before it is final | ⚠️ |
 
-## Final verdict (V4.6.1)
+## Final verdict (V4.6.2)
+
+The executable attribute checks cover the three revised examples. The
+candidate still requires author review and a signed tag (F15).
+
+## Previous verdict (V4.6.1)
 
 V4.6.1 changes no rule. It names Devkit 1.8.0, the release that holds a component to V4.6.0, as the reference toolchain, and records the signed `v4.6.0` tag (E-070). The survey behind E22 shows why the toolchain alone is not enough: `spec:check` passes in 28 of the 49 libraries, while the controls of §32.1 and §19.6 that it does not read are missing in 48. Still open: the author's review and the signed `v4.6.1` tag (F15).
 
@@ -157,5 +162,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.6.1** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.6.1; index: `00-README.md`.*
+*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

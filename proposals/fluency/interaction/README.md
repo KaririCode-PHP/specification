@@ -87,7 +87,7 @@ WebSocket server and PHP CLI processes on one disposable PostgreSQL schema.
 The [router](router.php) delegates creation to F-02. All protected views
 share [one scoped read](read.php). Synthetic tokens are test data only.
 The [WebSocket harness](socket.php) adapts the MIT licensed
-[examples server](https://github.com/KaririCode-PHP/examples/blob/9fb03265a75c7a73cf6811682a6359e2c9108646/optional/websocket/server.php).
+[examples server](https://github.com/KaririCode-PHP/examples/blob/eb1e0f05051ca9375f339292c4c7f6ea029328f3/optional/websocket/server.php).
 The overflow probe is synthetic and must never be exposed in production.
 
 | Check | Injection and observed result | Scope |
@@ -127,7 +127,7 @@ Keep H12 open.
 Use the [F-02 setup](../operation/README.md) including a disposable cluster
 and the pinned Framework. Enable pdo_sqlite and mbstring. Set EXAMPLES to
 the checkout of KaririCode-PHP/examples at
-9fb03265a75c7a73cf6811682a6359e2c9108646. From this directory run on Linux
+eb1e0f05051ca9375f339292c4c7f6ea029328f3. From this directory run on Linux
 with PHP 8.4 or 8.5 and Python 3.12. Local measurements used PHP 8.4.27
 and PostgreSQL 17.12. CI runs checks on both PHP branches.
 

@@ -9,13 +9,23 @@ use KaririCode\GraphQL\Language\{Field, Operation, Variable, VariableDefinition}
 use KaririCode\GraphQL\Schema\Schema;
 use KaririCode\GraphQL\Type\{NonNullType, ObjectType};
 
+final readonly class OrderStatusResolver
+{
+    public function __construct(private string $token) {}
+
+    public function resolve(mixed $root, array $args): ?array
+    {
+        return snapshot($this->token, $args['id']);
+    }
+}
+
 function project(string $token, array $variables): array
 {
     $type = new NonNullType('String');
     $schema = new Schema(
         query: new ObjectType('Query', [
             new FieldDefinition('order', 'Order', [new Argument('id', $type)],
-                resolver: static fn($root, array $args) => snapshot($token, $args['id'])),
+                resolver: (new OrderStatusResolver($token))->resolve(...)),
         ]),
         types: [new ObjectType('Order', [
             new FieldDefinition('id', 'String'),

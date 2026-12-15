@@ -149,9 +149,9 @@ $log = static function (string $label, mixed $value) use (&$trace): mixed {
     return $value;
 };
 $tracked = new Prepared(
-    sanitize: static fn($s) => $log('clean', trim($s)),
+    sanitize: static fn($s) => $log('clean', ($input->sanitize)($s)),
     validate: static fn($s) => $log('check', ($input->validate)($s)),
-    transform: static fn($s) => $log('convert', (int) $s),
+    transform: static fn($s) => $log('convert', ($input->transform)($s)),
     construct: static fn($n) => $log('construct', new Quantity($n)),
 );
 $instrumented = $tracked->first('work', static fn(Quantity $q) => $log('work', $q->value))->build($retention);
