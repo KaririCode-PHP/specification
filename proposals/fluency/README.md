@@ -12,6 +12,7 @@ this experiment only. A failure blocks promotion of the affected profile.
 - [FL-04 · Preparing an operation from its signature](signatures/README.md)
 - [FL-05 · An inspectable ARFA operation](semantic/README.md)
 - [FL-06 · Compiling one ARFA operation](compiled/README.md)
+- [FL-07 · Composing a quote across modules](modular/README.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and
   [execution cost](../../adr/ADR-005-fluency-evidence.md)
