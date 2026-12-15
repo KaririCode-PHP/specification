@@ -5,6 +5,7 @@ on:
       - 'proposals/fluency/**'
       - 'adr/ADR-00[3-9]-*.md'
       - 'adr/ADR-010-*.md'
+      - 'adr/ADR-011-*.md'
       - '.github/workflows/fluency.yml'
   workflow_dispatch:
 permissions:
@@ -102,3 +103,17 @@ jobs:
           python3 ../persistence/summary.py ../persistence/repeat.csv
           (cd "$EXAMPLES/optional/batch" && python3 test.py)
           (cd "$EXAMPLES/transports" && "$RUNNER_TEMP/f02/bin/python" test.py)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/parser
+          ref: 3e6499e7301496093de1ed0253b14c395e34f0d4
+          path: parser
+          persist-credentials: false
+      - name: Verify FL-01 and FL-02 isolated PHP plans
+        working-directory: proposals/fluency/design
+        env:
+          PARSER: ${{ github.workspace }}/parser
+        run: |
+          composer -d "$PARSER" install --no-dev --no-plugins --no-scripts --no-interaction
+          php build.php local why
+          python3 experiment.py

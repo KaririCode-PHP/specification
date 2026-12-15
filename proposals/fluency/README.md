@@ -6,6 +6,7 @@ The [released specification](../../spec/00-README.md) remains at 4.6.1 and
 no public symbols. Its MUST, SHOULD and MAY clauses follow BCP 14 within
 this experiment only. A failure blocks promotion of the affected profile.
 
+- [FL-01 and FL-02 · Reading a result and removing a module](design/README.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and
   [execution cost](../../adr/ADR-005-fluency-evidence.md)
