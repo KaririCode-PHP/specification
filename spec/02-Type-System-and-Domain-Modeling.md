@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.1 — Part II — Type System & Domain Modeling
+# KaririCode Specification V4.6.2 — Part II — Type System & Domain Modeling
 
-> **KaririCode Specification V4.6.1 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.2 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -13,15 +13,19 @@ Three mutually exclusive categories, each mapped to its canonical lineage. Resol
 An immutable, self-validating **input model** used to carry already-prepared data across a boundary. Its lineage is the **Command** (CQRS), **Input/Form Model**, and **Parameter Object** — *not* Fowler's serialization-oriented DTO; the DPO deliberately adds validation and immutability and is not built to be a generic wire format. Preparation (Sanitize → Validate → Transform) happens via attributes *before* construction. Zero behavior.
 
 ```php
+namespace Example\Registration;
+
+use KaririCode\Sanitizer\Attribute\Sanitize;
+use KaririCode\Validator\Attribute\Validate;
+
 final readonly class CreateUserInput
 {
     public function __construct(
-        #[Sanitize(TrimSanitizer::class)]
-        #[Validate(Required::class, EmailFormat::class)]
+        #[Sanitize('trim')]
+        #[Validate('required', 'email')]
         public string $email,
-
-        #[Sanitize(TrimSanitizer::class)]
-        #[Validate(Required::class, MinLength::class, maxLength: 100)]
+        #[Sanitize('trim')]
+        #[Validate('required', ['length', ['min' => 1, 'max' => 100]])]
         public string $name,
     ) {}
 }
@@ -458,5 +462,5 @@ Immutability (P1) removes most data races, but long-lived runtimes (coroutines a
 
 ---
 
-*KaririCode Specification **V4.6.1** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.6.1; index: `00-README.md`.*
+*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

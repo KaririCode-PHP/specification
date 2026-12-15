@@ -1,7 +1,7 @@
 # RFC F-01 · Fluent composition for ARFA Core
 
 **Candidate 0.1, experimental.** Applies to opt-in PHP 8.4+ composition APIs.
-The [released specification](../../spec/00-README.md) remains at 4.6.1 and
+The [specification candidate](../../spec/00-README.md) is at 4.6.2 and
 [ARFA](../../arfa/ARFA-1.3-SPECIFICATION.md) at 1.3. This proposal reserves
 no public symbols. Its MUST, SHOULD and MAY clauses follow BCP 14 within
 this experiment only. A failure blocks promotion of the affected profile.
@@ -32,7 +32,11 @@ this experiment only. A failure blocks promotion of the affected profile.
 A reader should see the business steps in execution order. An editor should
 offer only legal continuations. The application names its retention policy.
 The following expression is the typed candidate in the lab. The input
-preparation and three functions are defined in [fixture.php](lab/fixture.php).
+preparation and three named methods are defined in [fixture.php](lab/fixture.php).
+QuantityText declares trimming and validation. PrepareQuantity converts
+validated digits to an integer. Pricing owns the three stage methods.
+The four closures in [examples.php](lab/examples.php) isolate construction
+for measurement. The rejection and capture probes deliberately use closures.
 
 ```php
 $quote = $prepared

@@ -26,6 +26,13 @@ history, metadata and SHA-256. Cases share code and are correlated.
 The queued path uses framework test support. It exercises scheduling,
 not concurrent I/O. Observation count alone cannot prove privacy.
 
+## Fixture revision
+
+The recorded timing samples predate the switch to KaririCode attribute
+engines. Keep them as historical evidence. Reproduce the old workload
+from specification commit fd72bef. Repeat timings for the current fixture
+before making new performance claims.
+
 ## Reproduction
 
 From this repository root with PHP CLI, Composer 2, Python 3.12 and Git,
@@ -38,7 +45,13 @@ git clone https://github.com/KaririCode-PHP/framework.git "$FRAMEWORK"
 git -C "$FRAMEWORK" checkout --detach cbdbd305488b15323448ec41e9f43e128574f534
 sha256sum "$FRAMEWORK/composer.lock"
 composer -d "$FRAMEWORK" install --no-plugins --no-scripts --no-interaction
+export EXAMPLES="$(mktemp -d)"
+git clone https://github.com/KaririCode-PHP/examples.git "$EXAMPLES"
+git -C "$EXAMPLES" checkout --detach eb1e0f05051ca9375f339292c4c7f6ea029328f3
+composer -d "$EXAMPLES/framework-orders" install --no-plugins --no-scripts --no-interaction
 cd proposals/fluency/lab
+php ../attributes-test.php
+php ../operation/input-test.php
 composer -d qa install --no-plugins --no-scripts --no-interaction
 php verify.php
 python3 static.py qa/vendor/bin/phpstan

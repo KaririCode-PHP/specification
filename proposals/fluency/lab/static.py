@@ -1,7 +1,6 @@
 """Every intended diagnostic must appear at its exact line. Reject unrelated errors."""
 from collections import Counter
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -11,7 +10,7 @@ expected = Counter((file, line, text.split('// expect ')[1].strip())
                    for file in files for line, text in enumerate(Path(file).read_text().splitlines(), 1)
                    if '// expect ' in text)
 proc = subprocess.run([sys.argv[1], 'analyse', '--debug', '--no-progress', '--error-format=json',
-                       '-l', 'max', '-a', os.environ['FRAMEWORK']+'/vendor/autoload.php', *files],
+                       '-l', 'max', '-a', '../ecosystem.php', *files],
                       text=True, stdout=subprocess.PIPE)
 report = json.loads(proc.stdout.splitlines()[-1])
 actual = Counter((Path(file).name, item['line'], item.get('identifier'))

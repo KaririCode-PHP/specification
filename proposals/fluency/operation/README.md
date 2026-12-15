@@ -2,7 +2,7 @@
 
 Candidate 0.1. Experimental companion to [F-01](../README.md) and
 [ADR-006](../../../adr/ADR-006-operation-boundaries.md). BCP 14 terms apply
-only to this proposal. No changes to ARFA 1.3 or specification 4.6.1.
+only to this proposal. No changes to ARFA 1.3 or specification 4.6.2.
 
 ## O1. Contract
 
@@ -83,7 +83,9 @@ End-to-end cancellation and telemetry isolation are open in this fixture.
 ## O4. Reference experiment
 
 [Operation](operation.php) uses the pinned KaririCode Preparation, Flow
-and StatePipeline to validate values and compute D. PDO READ COMMITTED
+and StatePipeline to validate values and compute D. OrderInput checks
+wire types before the attribute validator applies the SKU pattern and
+quantity range. IdentifyOrder computes the fingerprint after construction. PDO READ COMMITTED
 and [schema](schema.sql) provide the reservation and atomic write.
 A new statement after ON CONFLICT DO NOTHING reads the committed winner.
 The first writer holds a shared lock on the price row. Replays bypass
@@ -109,7 +111,7 @@ during COMMIT. Distinguish these faults in subsequent experiments.
 
 ### Reproduce
 
-Use the pinned framework checkout and Composer install from the
+Use the pinned framework and examples checkouts and Composer installs from the
 [F-01 setup](../evidence.md). From this directory use a disposable
 PostgreSQL 17 cluster with database postgres, schema creation permission,
 psql on PATH, PHP CLI with pdo_pgsql and Python 3.12. Set PGHOST, PGUSER

@@ -11,6 +11,11 @@ ARFA is the architecture behind the KaririCode Framework: immutable payload stat
 | License | [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), as the document's own *Document Information* states; the rest of this repository is MIT |
 | Read online | [arfa.kariricode.org](https://arfa.kariricode.org) (a reading of this text, in English and Portuguese) |
 
+## PHP examples
+
+Use the [current KaririCode attribute examples](php-examples.md) for the
+user and notification DPOs alongside the original architecture text.
+
 ## This copy
 
 The file is the final 1.3 text: the February 2026 rewrite with both review rounds applied (13 corrections, then 9), 1,808 lines, SHA-256 `b048bddb900a719b422057007f5d440aedbe632eed280409ebf2d09c4dae8114`. It was rebuilt by replaying, in order, the recorded edits of the session that produced it: every one of the 31 replacements matched its original text exactly once, and the intermediate sizes match those the session reported (1,704 lines; 1,775 lines and 8,539 words; 1,808 lines).

@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.1 — Changelog & Errata
+# KaririCode Specification V4.6.2 — Changelog & Errata
 
-> **KaririCode Specification V4.6.1 · ARFA 1.3** — E-001 … E-071: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.6.2 · ARFA 1.3** — E-001 … E-072: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -302,7 +302,18 @@ ARFA 1.3, section 4.2.1, gives a PayloadState and each of its transitions a `tim
 
 **Resolution.** §4 states the precision a PHP implementation can meet: a timestamp is the nanoseconds since the Unix epoch at the precision of the wall clock the runtime reads, microseconds in PHP, and a monotonic clock never stands in for it. This is an accepted deviation of the platform from ARFA 1.3, section 4.2.1, not a defect of a component; durations may still be measured with `hrtime()`. No ARFA change: ARFA defines the type, and the Specification how PHP meets it.
 
+### E-072 [LOW] — PHP field attributes in the DPO examples
+
+**Problem.** The sample in §5.1 referenced placeholder rule classes.
+The ARFA examples used processor options that the released PHP attributes
+do not accept. Linting a class does not instantiate its attributes.
+
+**Resolution.** Use KaririCode rule aliases and structured parameters.
+Keep the ARFA release intact and supply [PHP equivalents](../arfa/php-examples.md).
+Exercise the examples with the pinned engines, including invalid
+input and a successful date transformation. No architecture or rule changes.
+
 ---
 
-*KaririCode Specification **V4.6.1** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.6.1; index: `00-README.md`.*
+*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
