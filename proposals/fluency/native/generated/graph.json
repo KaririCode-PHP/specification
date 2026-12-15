@@ -1,0 +1,93 @@
+{
+    "Pricing": {
+        "key": "d2bcb464e73fe94163c10b6fdc4cb9cefeb7fcf3def03cae3fd912d5ee24b21f",
+        "deps": []
+    },
+    "Orders": {
+        "key": "cbe259eaa67ba21671d30a87dd5559b2178334bbfdd050c99e294d9700684225",
+        "deps": {
+            "Pricing": [
+                [
+                    "EstimateOrder",
+                    "property",
+                    "Tariff"
+                ]
+            ]
+        }
+    },
+    "Infrastructure": {
+        "key": "45fa772fb541ba678705ac473cfb83611a1f08136b2dea35cfaca3934c008348",
+        "deps": {
+            "Pricing": [
+                [
+                    "Infrastructure\\Memory",
+                    "implements",
+                    "Pricing\\Catalog"
+                ],
+                [
+                    "Infrastructure\\Sqlite",
+                    "implements",
+                    "Pricing\\Catalog"
+                ]
+            ]
+        }
+    },
+    "Billing": {
+        "key": "0b2f1043f4129922c718d671a90b24b131e9560d6a36cbd345b0c767a68fbd13",
+        "deps": {
+            "Orders": [
+                [
+                    "Billing\\AddTax",
+                    "signature",
+                    "Estimate"
+                ]
+            ]
+        },
+        "sha": "e1a23b17fc89ed70a3eb7b63194906d6aaa5e05178bc46f44d2a68e35527b680"
+    },
+    "Checkout": {
+        "key": "79b76d538d165e0303b70df49f49dabf1bf273b9a1f3c8b84ec5154b5e0582c3",
+        "deps": {
+            "Orders": [
+                [
+                    "Checkout\\Plan",
+                    "boot",
+                    "EstimateOrder"
+                ]
+            ],
+            "Pricing": [
+                [
+                    "Checkout\\Plan",
+                    "body",
+                    "Pricing\\Snapshot"
+                ],
+                [
+                    "Checkout\\Plan",
+                    "signature",
+                    "Pricing\\Catalog"
+                ]
+            ],
+            "Billing": [
+                [
+                    "Checkout\\Plan",
+                    "signature",
+                    "Billing\\AddTax"
+                ]
+            ]
+        },
+        "sha": "cd25e37ad9cc9d5d187a4ce21261cd8a77c2f45e60bcb300a0b34c65a04608ad"
+    },
+    "Channels": {
+        "key": "7038e5c1cfb8d4d263f0be690b5cc696c4f5b23c8eeb9779071188c5a6177501",
+        "deps": {
+            "Checkout": [
+                [
+                    "Channels\\EstimateEndpoint",
+                    "property",
+                    "Checkout\\Plan"
+                ]
+            ]
+        },
+        "sha": "d095c3f7c68100cec7704864cc78d58fe6c49cf9956a92698e4e433496428322"
+    }
+}

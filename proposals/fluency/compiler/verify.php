@@ -5,9 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/../modular/compose.php';
 require __DIR__ . '/../modular/Adapters.php';
 require __DIR__ . '/../modular/Channels.php';
-require __DIR__ . '/generated/Billing.php';
-require __DIR__ . '/generated/Checkout.php';
-require __DIR__ . '/generated/Channels.php';
+require ($factories ?? __DIR__ . '/generated') . '/Billing.php';
+require ($factories ?? __DIR__ . '/generated') . '/Checkout.php';
+require ($factories ?? __DIR__ . '/generated') . '/Channels.php';
 
 $db = new PDO('sqlite::memory:');
 $db->exec('CREATE TABLE prices (revision INTEGER PRIMARY KEY, cents INTEGER NOT NULL)');
