@@ -4,6 +4,7 @@ on:
     paths:
       - 'proposals/fluency/**'
       - 'adr/ADR-00[3-9]-*.md'
+      - 'adr/ADR-010-*.md'
       - '.github/workflows/fluency.yml'
   workflow_dispatch:
 permissions:
@@ -57,7 +58,7 @@ jobs:
           php tokens.php
           python3 summary.py
           python3 study.py --self-test
-      - name: Verify F-02 transaction and replay
+      - name: Prepare transaction tests
         env:
           FRAMEWORK: ${{ github.workspace }}/subject
           PGHOST: 127.0.0.1
@@ -67,16 +68,23 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/f02"
           "$RUNNER_TEMP/f02/bin/pip" install -r requirements.txt
-          "$RUNNER_TEMP/f02/bin/python" test.py
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: KaririCode-PHP/examples
           ref: 9fb03265a75c7a73cf6811682a6359e2c9108646
           path: channels
           persist-credentials: false
-      - name: Verify F-03 interactions and recovery
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/database
+          ref: af19a3160d7b64c4fe8c0a27e9efd7f5d12f584b
+          path: db
+          persist-credentials: false
+      - name: Verify F-02 through F-04 across both stores
         env:
           FRAMEWORK: ${{ github.workspace }}/subject
+          DATABASE: ${{ github.workspace }}/db
           EXAMPLES: ${{ github.workspace }}/channels
           PGHOST: 127.0.0.1
           PGUSER: postgres
@@ -88,6 +96,9 @@ jobs:
           done
           "$RUNNER_TEMP/f02/bin/pip" install -r "$EXAMPLES/optional/websocket/requirements.txt"
           python3 lifecycle.py
-          "$RUNNER_TEMP/f02/bin/python" journey.py
+          composer -d "$DATABASE" install --no-dev --no-plugins --no-scripts --no-interaction
+          PYTHON="$RUNNER_TEMP/f02/bin/python" bash ../persistence/matrix.sh
+          python3 ../persistence/summary.py
+          python3 ../persistence/summary.py ../persistence/repeat.csv
           (cd "$EXAMPLES/optional/batch" && python3 test.py)
           (cd "$EXAMPLES/transports" && "$RUNNER_TEMP/f02/bin/python" test.py)

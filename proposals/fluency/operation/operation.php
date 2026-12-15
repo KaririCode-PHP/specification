@@ -39,20 +39,14 @@ function prepare(): Flow
     );
 }
 
-function row(PDO $db, string $sql, array $args): ?array
-{
-    $q = $db->prepare($sql);
-    $q->execute($args);
-    return $q->fetch(PDO::FETCH_ASSOC) ?: null;
-}
+require_once __DIR__ . '/../persistence/store.php';
 
-function createOrder(PDO $db, string $actor, string $tenant, mixed $key, mixed $input): array
+function createOrder(OrderWriter $db, string $actor, string $tenant, mixed $key, mixed $input): array
 {
-    $db->beginTransaction();
+    $scope = new Scope($tenant, $actor);
     try {
-        $db->exec("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
-        $db->exec("SET LOCAL lock_timeout = '10s'");
-        if (!row($db, 'SELECT 1 FROM access_grant WHERE tenant=? AND actor=? FOR SHARE', [$tenant, $actor])) {
+        $db->begin();
+        if (!$db->granted($scope)) {
             return ['outcome' => 'denied'];
         }
         $result = prepare()->run($input);
@@ -60,36 +54,25 @@ function createOrder(PDO $db, string $actor, string $tenant, mixed $key, mixed $
             return ['outcome' => 'invalid'];
         }
         [$command, $digest] = $result->run->state->data;
-        $scope = [$tenant, $actor, 'orders.create.v1', hash('sha256', $key)];
-        $claim = row($db, 'INSERT INTO receipt (tenant,actor,operation,key_hash,fingerprint)
-            VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING id', [...$scope, $digest]);
-        if (!$claim) {
-            $prior = row($db, 'SELECT id,total,fingerprint FROM receipt JOIN orders USING(id)
-                WHERE tenant=? AND actor=? AND operation=? AND key_hash=?', $scope);
-            if (!$prior) {
-                throw new LogicException('Missing projection');
-            }
-            if ($prior['fingerprint'] !== $digest) {
+        $claim = $db->reserve(new ReceiptKey($scope, hash('sha256', $key)), $digest);
+        if ($claim instanceof Prior) {
+            if ($claim->fingerprint !== $digest) {
                 return ['outcome' => 'conflict'];
             }
-            $id = $prior['id'];
-            $total = $prior['total'];
+            $id = $claim->id;
+            $total = $claim->total;
         } else {
-            $price = row($db, 'SELECT cents FROM catalog WHERE sku=? FOR SHARE', [$command->sku]);
-            if (!$price) {
+            $price = $db->cents($command->sku);
+            if ($price === null) {
                 return ['outcome' => 'missing'];
             }
-            $total = $price['cents'] * $command->quantity;
-            $id = $claim['id'];
-            $db->prepare('INSERT INTO orders VALUES (?,?)')->execute([$id, $total]);
-            $db->prepare('INSERT INTO outbox (event) VALUES (?)')->execute([$id]);
-            $db->prepare('INSERT INTO audit VALUES (?)')->execute([$id]);
+            $total = $price * $command->quantity;
+            $id = $claim;
+            $db->record($id, $total);
         }
         $db->commit();
         return ['outcome' => 'accepted', 'id' => $id, 'total' => $total];
     } finally {
-        if ($db->inTransaction()) {
-            $db->rollBack();
-        }
+        $db->abortIfActive();
     }
 }
