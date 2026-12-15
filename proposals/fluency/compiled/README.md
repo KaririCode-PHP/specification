@@ -46,7 +46,7 @@ four successes per rejection. Percentiles use nearest ranks within a process.
 RSS covers the whole process. All times in nanoseconds.
 
 | Path | Startup | Bind | Mean run | p95 | p99 | Peak KiB |
-|---|---:|---:|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Compiled | 3101154 | 1804 | 3929 | 4597 | 5454 | 22822 |
 | Cached | 3415268 | 9139 | 4310 | 4862 | 7842 | 22752 |
 | Interpreted | 3407752 | 9128 | 8141 | 8653 | 21982 | 22796 |
