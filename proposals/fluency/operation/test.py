@@ -140,6 +140,20 @@ def exercise(port):
     check(json.loads(cli(fresh, 70)) == {'outcome': 'uncertain'}, 'audit failure')
     counts(3)
     sql('ALTER TABLE audit DROP CONSTRAINT unavailable')
+    sql("""CREATE FUNCTION omit_audit() RETURNS trigger LANGUAGE plpgsql AS
+        $$ BEGIN RETURN NULL; END $$;
+        CREATE TRIGGER omit BEFORE INSERT ON audit FOR EACH ROW EXECUTE FUNCTION omit_audit()""")
+    check(json.loads(cli(fresh, 70)) == {'outcome': 'uncertain'}, 'silent audit omission')
+    counts(3)
+    sql('DROP TRIGGER omit ON audit')
+    sql("""CREATE TABLE allowed (id bigint PRIMARY KEY);
+        INSERT INTO allowed SELECT id FROM audit;
+        ALTER TABLE audit ADD CONSTRAINT deferred_guard FOREIGN KEY (id)
+        REFERENCES allowed(id) DEFERRABLE INITIALLY DEFERRED""")
+    check(json.loads(cli(fresh, 70)) == {'outcome': 'uncertain'}, 'deferred rejection')
+    counts(3)
+    sql('ALTER TABLE audit DROP CONSTRAINT deferred_guard')
+    print('zero-row audit and deferred commit rejection left no partial order')
     check(cli(fresh, 73, lose=True) == '', 'lost response')
     counts(4)
     sql('UPDATE catalog SET cents=2000')
@@ -166,7 +180,8 @@ try:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
-    server = subprocess.Popen(['php', '-S', f'127.0.0.1:{port}', 'edge.php'], env=base)
+    writer = base.get('F04_HTTP_STORE', base.get('F04_STORE', 'pdo'))
+    server = subprocess.Popen(['php', '-S', f'127.0.0.1:{port}', 'edge.php'], env=dict(base, F04_STORE=writer))
     try:
         wait_for(lambda: listening(port))
         exercise(port)

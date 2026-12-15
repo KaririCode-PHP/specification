@@ -14,7 +14,7 @@ try {
         'gamma' => ['other', 'a'],
         default => null,
     };
-    $db = new PDO('pgsql:dbname=postgres');
+    $db = store();
     $answer = $identity === null ? ['outcome' => 'denied']
         : createOrder($db, $identity[0], $identity[1], $request['key'] ?? '', $request['input'] ?? null);
     if (getenv('F02_LOSE_REPLY') === '1') {
