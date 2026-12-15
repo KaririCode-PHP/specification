@@ -6,6 +6,7 @@ The [released specification](../../spec/00-README.md) remains at 4.6.1 and
 no public symbols. Its MUST, SHOULD and MAY clauses follow BCP 14 within
 this experiment only. A failure blocks promotion of the affected profile.
 
+- [ARFA developer experience](../../adr/ADR-012-arfa-developer-experience.md) and [competitive performance criteria](experience/README.md)
 - [FL-01 and FL-02 · Reading a result and removing a module](design/README.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and
