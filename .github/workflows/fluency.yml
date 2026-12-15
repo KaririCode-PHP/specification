@@ -162,3 +162,8 @@ jobs:
           git diff --exit-code -- generated
           python3 -B test.py
           php verify.php
+          cd ../native
+          php build.php
+          git diff --exit-code -- generated
+          php test.php
+          php verify.php
