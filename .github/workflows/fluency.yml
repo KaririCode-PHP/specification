@@ -6,6 +6,7 @@ on:
       - 'adr/ADR-00[3-9]-*.md'
       - 'adr/ADR-010-*.md'
       - 'adr/ADR-011-*.md'
+      - 'adr/ADR-012-*.md'
       - '.github/workflows/fluency.yml'
   workflow_dispatch:
 permissions:
@@ -117,3 +118,8 @@ jobs:
           composer -d "$PARSER" install --no-dev --no-plugins --no-scripts --no-interaction
           php build.php local why
           python3 experiment.py
+      - name: Replay competitive evidence and reject injected regressions
+        working-directory: proposals/fluency/experience
+        run: |
+          python3 compare.py --historical ../../../channels/results/kc28i/measurements.csv
+          python3 controls.py ../../../channels/results/kc28i/measurements.csv
