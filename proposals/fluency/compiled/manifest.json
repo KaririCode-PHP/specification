@@ -1,0 +1,15 @@
+{
+  "../semantic/map.json": "2b04d1835821d1ccff21bc43b50cde7f239867bc35cbf25f3cd91c5f5082570a",
+  "../semantic/model.py": "47fdd34e62f589f1ca2a842142de1557b6bab128e5a4b979eef151430415b077",
+  "../semantic/policy.json": "e3c478bc8c605d1c81eb70cc0e09dcce4bd73c7f41859a3fe82031af134f04bc",
+  "../semantic/probe.php": "7d5d14b2e51fdab7b6663fc71980bb163a5f1d4fa82debd5605e0ddc86933013",
+  "../signatures/Order.php": "f8e91e719187f60c44b10c772615c77db3702e0e8e6b4c53e49c7ac0256161dc",
+  "../signatures/Orders/Estimate.php": "7b705003373308a28994a5ba798deadaa70c64febaf6d59815cbd7233e1ef0d8",
+  "../signatures/Orders/EstimateOrder.php": "62d84434a8ceb243f0117f79e5d27e2995c8be854abb2a6eb0fcd49c4a6a0b75",
+  "../signatures/Orders/Line.php": "ea6f781ba3e32f6461f35779875cfcd0915c1f27398490b98a73c9bcd470c202",
+  "../signatures/Orders/Tariff.php": "156fd40654a06aa03dc36528226a50cebaa95aafa5e8550d34d8d2c436ac571a",
+  "build.py": "0f92e363f2d0ae2b74cd44f03b7d2029421143bf9a271d7d0774e53f1d553c2f",
+  "factory.php": "1411d528282be2edbdb240dc3e8f53407d06c6c3eb57f76ece0900693f7e82fd",
+  "factory.tpl": "a5d3ac676de713827af0fbeffd97f4dab43d3ccb339634e5d89a7fac1ec1c7d2",
+  "lock": "081cc25e12a97502b6cd5a8e6df2befc7650d80750dfe9230d50ff5d31028400"
+}
