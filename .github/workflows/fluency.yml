@@ -177,3 +177,21 @@ jobs:
           php build.php
           git diff --exit-code -- generated
           bash check.sh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/examples
+          ref: cf755d20280e813f97f7f0379c4dbbd2da21a07e
+          path: studies
+          persist-credentials: false
+      - name: Verify FL-12 checkout substitution
+        working-directory: proposals/fluency/equivalence
+        env:
+          GUIDE: ${{ github.workspace }}/studies/field-guide
+          DATABASE: ${{ github.workspace }}/db
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGPASSWORD: disposable
+        run: |
+          composer -d "$GUIDE" install --no-plugins --no-scripts --no-interaction
+          composer -d "$GUIDE" test
+          php verify.php

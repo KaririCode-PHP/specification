@@ -16,6 +16,9 @@ this experiment only. A failure blocks promotion of the affected profile.
 - [FL-08 · Compiling module dependencies](compiler/README.md)
 - [FL-09 · Discovering and compiling modules in PHP](native/README.md)
 - [FL-10 · Declaring a quote in PHP](declarative/README.md)
+- [FL-11 · Three executable domain studies](https://github.com/KaririCode-PHP/examples/tree/cf755d20280e813f97f7f0379c4dbbd2da21a07e/field-guide)
+- [FL-12 · Checkout across memory, SQLite and PostgreSQL](equivalence/README.md)
+- [FL-12 through FL-19 · Admission sequence](roadmap.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and
   [execution cost](../../adr/ADR-005-fluency-evidence.md)
