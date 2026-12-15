@@ -1,0 +1,149 @@
+{
+  "declared": {
+    "bindings": {
+      "Tariff": "trusted configuration"
+    },
+    "capabilities": [
+      "pricing.read"
+    ],
+    "effects": "calculation only",
+    "modules": {
+      "Orders": {
+        "exports": [
+          "EstimateOrder",
+          "Estimate",
+          "Line"
+        ],
+        "imports": [
+          "Pricing"
+        ],
+        "owns": [
+          "EstimateOrder",
+          "Estimate",
+          "Line"
+        ]
+      },
+      "Pricing": {
+        "exports": [
+          "Tariff"
+        ],
+        "imports": [],
+        "owns": [
+          "Tariff"
+        ]
+      }
+    },
+    "operation": "EstimateOrder",
+    "retention": "full",
+    "stage": "estimate"
+  },
+  "inferred": {
+    "dependencies": {
+      "Estimate": [],
+      "EstimateOrder": [
+        "Tariff",
+        "Line",
+        "Estimate"
+      ],
+      "Line": [],
+      "Tariff": []
+    },
+    "possibleImpact": {
+      "EstimateOrder.tariff": [
+        "EstimateOrder.handle",
+        "Estimate"
+      ],
+      "Line.months": [
+        "EstimateOrder.handle",
+        "Estimate"
+      ],
+      "Line.quantity": [
+        "EstimateOrder.handle",
+        "Estimate"
+      ],
+      "Line.zone": [
+        "EstimateOrder.handle",
+        "Estimate"
+      ],
+      "Tariff.monthlyCents": [
+        "EstimateOrder.handle",
+        "Estimate"
+      ]
+    }
+  },
+  "observed": {
+    "classes": {
+      "Estimate": {
+        "file": "Estimate.php",
+        "hash": "7b705003373308a28994a5ba798deadaa70c64febaf6d59815cbd7233e1ef0d8",
+        "properties": {
+          "totalCents": "int"
+        }
+      },
+      "EstimateOrder": {
+        "file": "EstimateOrder.php",
+        "handle": {
+          "input": "Line",
+          "line": 9,
+          "output": "Estimate",
+          "parameter": "line",
+          "reads": [
+            "this.tariff.monthlyCents",
+            "line.months",
+            "line.quantity",
+            "line.zone"
+          ]
+        },
+        "hash": "62d84434a8ceb243f0117f79e5d27e2995c8be854abb2a6eb0fcd49c4a6a0b75",
+        "properties": {
+          "tariff": "Tariff"
+        }
+      },
+      "Line": {
+        "file": "Line.php",
+        "hash": "ea6f781ba3e32f6461f35779875cfcd0915c1f27398490b98a73c9bcd470c202",
+        "properties": {
+          "months": "int",
+          "quantity": "int",
+          "zone": "int"
+        }
+      },
+      "Tariff": {
+        "file": "Tariff.php",
+        "hash": "156fd40654a06aa03dc36528226a50cebaa95aafa5e8550d34d8d2c436ac571a",
+        "properties": {
+          "monthlyCents": "int"
+        }
+      }
+    },
+    "constraints": {
+      "months": {
+        "max": 12,
+        "min": 1
+      },
+      "quantity": {
+        "max": 100,
+        "min": 1
+      },
+      "zone": {
+        "max": 3,
+        "min": 0
+      }
+    },
+    "verified": [
+      "discovery agreement",
+      "attribute agreement",
+      "container resolution",
+      "generated artifact parity",
+      "accepted estimate and history",
+      "invalid quantity rejected"
+    ]
+  },
+  "unknown": [
+    "transitive effects",
+    "authorization coverage",
+    "production lifetime",
+    "competitive performance"
+  ],
+  "version": 1
+}

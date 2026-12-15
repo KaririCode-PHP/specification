@@ -10,6 +10,7 @@ this experiment only. A failure blocks promotion of the affected profile.
 - [FL-01 and FL-02 · Reading a result and removing a module](design/README.md)
 - [FL-03 · Properties, types and semantic contracts](properties/README.md)
 - [FL-04 · Preparing an operation from its signature](signatures/README.md)
+- [FL-05 · An inspectable ARFA operation](semantic/README.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and
   [execution cost](../../adr/ADR-005-fluency-evidence.md)
