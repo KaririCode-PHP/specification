@@ -32,7 +32,7 @@ function visit(string $module, array $edges, array &$order, array $trail = []): 
     $order[$module] = $edges[$module];
 }
 
-function graph(array $types): array
+function graph(array $types, array $exports = EXPORTS): array
 {
     $edges = [];
     foreach ($types as $name => $entry) {
@@ -54,7 +54,7 @@ function graph(array $types): array
             if ($dep === $module) {
                 continue;
             }
-            if (!in_array($ref, EXPORTS, true) && !($kind === 'boot' && $ref === 'EstimateOrder')) {
+            if (!in_array($ref, $exports, true) && !($kind === 'boot' && $ref === 'EstimateOrder')) {
                 problem('private', $name, $ref);
             }
             $edges[$module][$dep][] = [$name, $kind, $ref];
@@ -118,9 +118,9 @@ function render(string $module, array $plan): string
         . "    return new $name(" . implode(', ', $plan['args']) . ");\n}\n";
 }
 
-function compileGraph(array $types, string $out): array
+function compileGraph(array $types, string $out, array $exports = EXPORTS, ?string $ordersSource = null): array
 {
-    $graph = graph($types);
+    $graph = graph($types, $exports);
     if (!isset($types[ROOT_TYPE])) {
         problem("missing-root", ROOT_TYPE);
     }
@@ -137,7 +137,7 @@ function compileGraph(array $types, string $out): array
             }
         }
         if ($module === 'Orders') {
-            $parts[] = hash_file('sha256', __DIR__ . '/../compiled/manifest.json');
+            $parts[] = hash_file('sha256', $ordersSource ?? __DIR__ . '/../compiled/manifest.json');
         }
         foreach ($deps as $dep => $_) {
             $parts[] = $index[$dep]['key'];

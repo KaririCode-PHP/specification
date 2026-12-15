@@ -143,7 +143,7 @@ jobs:
           ref: 8391cc2b6d251c249015a39ce994d0cb9627e083
           path: discovery
           persist-credentials: false
-      - name: Verify FL-05 map, FL-06 compiled flow and FL-07 composition
+      - name: Verify FL-05 through FL-10
         working-directory: proposals/fluency/semantic
         env:
           EXAMPLES: ${{ github.workspace }}/channels
@@ -167,3 +167,7 @@ jobs:
           git diff --exit-code -- generated
           php test.php
           php verify.php
+          cd ../declarative
+          php build.php
+          git diff --exit-code -- generated
+          bash check.sh

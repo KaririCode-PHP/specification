@@ -102,6 +102,11 @@ function inventory(): array
     foreach ($files as $file) {
         require_once $file;
     }
+    return reflectTypes($types);
+}
+
+function reflectTypes(array $types): array
+{
     foreach ($types as $name => &$entry) {
         $class = new ReflectionClass($name);
         if ($class->getFileName() !== realpath($entry['file'])) {

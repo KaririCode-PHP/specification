@@ -1,10 +1,10 @@
 {
     "Pricing": {
-        "key": "d2bcb464e73fe94163c10b6fdc4cb9cefeb7fcf3def03cae3fd912d5ee24b21f",
+        "key": "821d679ea2089645d2383f2a7ce671cf435b4d8aa35589eec3a0244f3d85afb5",
         "deps": []
     },
     "Orders": {
-        "key": "cbe259eaa67ba21671d30a87dd5559b2178334bbfdd050c99e294d9700684225",
+        "key": "7c69b9b826764eef54423d5abbdc2ada4e39e1930222085d8bf0ddb4ec9b347d",
         "deps": {
             "Pricing": [
                 [
@@ -16,7 +16,7 @@
         }
     },
     "Infrastructure": {
-        "key": "45fa772fb541ba678705ac473cfb83611a1f08136b2dea35cfaca3934c008348",
+        "key": "82cf122c1c3ebfd0d6f44dba480b2ce1289a2956b41a3e9efe1a7b0f5dd1c7a3",
         "deps": {
             "Pricing": [
                 [
@@ -33,7 +33,7 @@
         }
     },
     "Billing": {
-        "key": "0b2f1043f4129922c718d671a90b24b131e9560d6a36cbd345b0c767a68fbd13",
+        "key": "d4c6a58378aee36402d9a68a1ffd421ecbcb7840948958e68a66c987b7870596",
         "deps": {
             "Orders": [
                 [
@@ -46,7 +46,7 @@
         "sha": "e1a23b17fc89ed70a3eb7b63194906d6aaa5e05178bc46f44d2a68e35527b680"
     },
     "Checkout": {
-        "key": "79b76d538d165e0303b70df49f49dabf1bf273b9a1f3c8b84ec5154b5e0582c3",
+        "key": "e69ab497e22151518292edd351587f9beea743393d368b4b64d89d4202a8c9fd",
         "deps": {
             "Orders": [
                 [
@@ -78,7 +78,7 @@
         "sha": "cd25e37ad9cc9d5d187a4ce21261cd8a77c2f45e60bcb300a0b34c65a04608ad"
     },
     "Channels": {
-        "key": "7038e5c1cfb8d4d263f0be690b5cc696c4f5b23c8eeb9779071188c5a6177501",
+        "key": "29a4a7cd7904b30e179dd4be0f9adeda36258fdfda45b16635998aaef4dfa347",
         "deps": {
             "Checkout": [
                 [
