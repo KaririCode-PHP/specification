@@ -132,6 +132,7 @@ $db = (new ConnectionFactory())->createConnection(new ConnectionParams(
     port: (int) (getenv('PGPORT') ?: 5432), database: 'postgres',
     username: getenv('PGUSER') ?: '', password: getenv('PGPASSWORD') ?: '',
 ));
+$db->executeStatement("SET search_path TO pg_temp");
 foreach ([
     'CREATE TEMP TABLE wallets (buyer text PRIMARY KEY, cents integer NOT NULL CHECK (cents >= 0))',
     'CREATE TEMP TABLE inventory (sku text PRIMARY KEY, units integer NOT NULL CHECK (units >= 0))',

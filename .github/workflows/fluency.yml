@@ -195,3 +195,5 @@ jobs:
           composer -d "$GUIDE" install --no-plugins --no-scripts --no-interaction
           composer -d "$GUIDE" test
           php verify.php
+          php verify-b.php
+          python3 report.py

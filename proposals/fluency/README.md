@@ -18,6 +18,7 @@ this experiment only. A failure blocks promotion of the affected profile.
 - [FL-10 · Declaring a quote in PHP](declarative/README.md)
 - [FL-11 · Three executable domain studies](https://github.com/KaririCode-PHP/examples/tree/cf755d20280e813f97f7f0379c4dbbd2da21a07e/field-guide)
 - [FL-12 · Checkout across memory, SQLite and PostgreSQL](equivalence/README.md)
+- [FL-12B · Streaming, authorization and recovery](equivalence/extended.md)
 - [FL-12 through FL-19 · Admission sequence](roadmap.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and

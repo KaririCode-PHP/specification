@@ -71,5 +71,5 @@ The local PHP 8.4.27 run with SQLite 3.46.1 and PostgreSQL 17.12 passed the
 33 sequential checks and both injected failures. The SQL snapshots use the
 same session. No independent durability or speed claim follows. The separate
 [SQLite contention test](https://github.com/KaririCode-PHP/examples/blob/cf755d20280e813f97f7f0379c4dbbd2da21a07e/field-guide/tests/contention.php)
-covers selected two-connection schedules only. Telemetry, tenant-scoped edits,
-multi-session PostgreSQL and uncertain commits remain open.
+covers selected two-connection schedules only. [FL-12B](extended.md) extends the
+corpus to telemetry, tenant-scoped edits and multi-session PostgreSQL.
