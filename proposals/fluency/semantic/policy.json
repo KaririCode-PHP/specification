@@ -1,0 +1,12 @@
+{
+  "modules": {
+    "Orders": {"owns": ["EstimateOrder", "Estimate", "Line"], "exports": ["EstimateOrder", "Estimate", "Line"], "imports": ["Pricing"]},
+    "Pricing": {"owns": ["Tariff"], "exports": ["Tariff"], "imports": []}
+  },
+  "operation": "EstimateOrder",
+  "bindings": {"Tariff": "trusted configuration"},
+  "capabilities": ["pricing.read"],
+  "effects": "calculation only",
+  "retention": "full",
+  "stage": "estimate"
+}

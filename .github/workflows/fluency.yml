@@ -137,3 +137,16 @@ jobs:
         env:
           EXAMPLES: ${{ github.workspace }}/channels
         run: python3 compare.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: KaririCode-PHP/class-discovery
+          ref: 8391cc2b6d251c249015a39ce994d0cb9627e083
+          path: discovery
+          persist-credentials: false
+      - name: Verify FL-05 operation map
+        working-directory: proposals/fluency/semantic
+        env:
+          EXAMPLES: ${{ github.workspace }}/channels
+          PARSER: ${{ github.workspace }}/parser
+          DISCOVERY: ${{ github.workspace }}/discovery
+        run: python3 -B test.py
