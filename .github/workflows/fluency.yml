@@ -143,10 +143,15 @@ jobs:
           ref: 8391cc2b6d251c249015a39ce994d0cb9627e083
           path: discovery
           persist-credentials: false
-      - name: Verify FL-05 operation map
+      - name: Verify FL-05 map and FL-06 compiled flow
         working-directory: proposals/fluency/semantic
         env:
           EXAMPLES: ${{ github.workspace }}/channels
           PARSER: ${{ github.workspace }}/parser
           DISCOVERY: ${{ github.workspace }}/discovery
-        run: python3 -B test.py
+        run: |
+          python3 -B test.py
+          cd ../compiled
+          python3 -B test.py
+          git diff --exit-code -- factory.php manifest.json
+          php verify.php
