@@ -1,0 +1,35 @@
+{
+  "Pricing": {
+    "key": "caa3a46d049c45e5db2e740c02dc53463f22b50e1975cf9fbfe5de1876a464f6",
+    "imports": []
+  },
+  "Orders": {
+    "key": "7262aee2cf837a77473471e911e30fe8935dc7dc2f5b51c0120d3852cd02cf91",
+    "imports": [
+      "Pricing"
+    ]
+  },
+  "Billing": {
+    "key": "6a11ea78cc0a5b8fa56dce49faf7f440fdec2ec018af544309462f790495f26b",
+    "imports": [
+      "Orders"
+    ],
+    "sha": "e1a23b17fc89ed70a3eb7b63194906d6aaa5e05178bc46f44d2a68e35527b680"
+  },
+  "Checkout": {
+    "key": "b527eaca3aa824c3ab81579bc4e8f4f601d224f697ebc4540dd666d48eedb547",
+    "imports": [
+      "Billing",
+      "Orders",
+      "Pricing"
+    ],
+    "sha": "cd25e37ad9cc9d5d187a4ce21261cd8a77c2f45e60bcb300a0b34c65a04608ad"
+  },
+  "Channels": {
+    "key": "4a1409ee0127ad15afccc6cba03877c47d787e954295fa2a02704435918f553d",
+    "imports": [
+      "Checkout"
+    ],
+    "sha": "d095c3f7c68100cec7704864cc78d58fe6c49cf9956a92698e4e433496428322"
+  }
+}
