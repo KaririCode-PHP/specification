@@ -123,3 +123,12 @@ jobs:
         run: |
           python3 compare.py --historical ../../../channels/results/kc28i/measurements.csv
           python3 controls.py ../../../channels/results/kc28i/measurements.csv
+      - name: Verify FL-03 semantic contracts
+        working-directory: proposals/fluency/properties
+        env:
+          EXAMPLES: ${{ github.workspace }}/channels
+        run: |
+          for dir in "$EXAMPLES/framework-orders" "$EXAMPLES/comparison" peer; do
+            composer -d "$dir" install --no-plugins --no-scripts --no-interaction
+          done
+          python3 compare.py

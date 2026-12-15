@@ -8,6 +8,7 @@ this experiment only. A failure blocks promotion of the affected profile.
 
 - [ARFA developer experience](../../adr/ADR-012-arfa-developer-experience.md) and [competitive performance criteria](experience/README.md)
 - [FL-01 and FL-02 · Reading a result and removing a module](design/README.md)
+- [FL-03 · Properties, types and semantic contracts](properties/README.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and
   [execution cost](../../adr/ADR-005-fluency-evidence.md)
