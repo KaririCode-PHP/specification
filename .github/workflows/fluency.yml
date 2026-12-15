@@ -157,3 +157,8 @@ jobs:
           php verify.php
           cd ../modular
           php test.php
+          cd ../compiler
+          python3 -B build.py
+          git diff --exit-code -- generated
+          python3 -B test.py
+          php verify.php
