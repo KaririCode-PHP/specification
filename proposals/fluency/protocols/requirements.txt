@@ -1,0 +1,2 @@
+redis==5.2.1
+websockets==16.0

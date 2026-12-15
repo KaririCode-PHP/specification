@@ -18,6 +18,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
       postgres:
         image: postgres:17
         env:
@@ -197,3 +204,14 @@ jobs:
           php verify.php
           php verify-b.php
           python3 report.py
+      - name: Verify FL-13 checkout over five channels
+        timeout-minutes: 3
+        working-directory: proposals/fluency/protocols
+        env:
+          GUIDE: ${{ github.workspace }}/studies/field-guide
+        run: |
+          for dir in transports optional/websocket; do
+            composer -d "$GUIDE/../$dir" install --no-plugins --no-scripts --no-interaction
+          done
+          "$RUNNER_TEMP/f02/bin/pip" install -r requirements.txt
+          "$RUNNER_TEMP/f02/bin/python" -B test.py
