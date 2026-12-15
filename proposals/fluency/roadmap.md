@@ -16,7 +16,7 @@ A failed invariant blocks promotion even if another metric improves.
 
 | Step | Question and required demonstration | Blocking observation |
 | --- | --- | --- |
-| [FL-12](equivalence/README.md) | Can the same prepared checkout cross memory, SQLite and PostgreSQL? Compare decisions, ARFA state and effects. Repeat for sensor checkpoints and scoped edits before claiming all three domains. | A changed handler, lost cause, partial effect or scope leak |
+| [FL-12](equivalence/README.md) | Can the same prepared checkout cross memory, SQLite and PostgreSQL? Compare decisions, ARFA state and effects. [FL-12B](equivalence/extended.md) exercises sensor checkpoints, scoped edits and PostgreSQL contention. | A changed handler, lost cause, partial effect or scope leak |
 | FL-13 | Can [F-03](interaction/README.md) map HTTP and a message consumer to one command? Replay equivalent inputs with verified identities and trace transport decoding through confirmation. | Wire types in the domain, untrusted identity or acknowledgement before commit |
 | FL-14 | Under [F-02](operation/README.md), inject failure before commit, lost confirmation and redelivery. Bound attempts and elapsed time, reconcile uncertain outcomes and verify the final ledger. | Duplicate effect, silent loss or blind retry after uncertainty |
 | FL-15 | Compare telemetry on and off with the same failure corpus. Correlate operation, stage, retry and outcome. Test exporter outage and inspect captured records for sensitive fields. | Changed decisions, exposed payload, missing mandatory audit or unbounded buffering |

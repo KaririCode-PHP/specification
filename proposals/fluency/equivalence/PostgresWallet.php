@@ -39,13 +39,13 @@ final readonly class PostgresWallet implements Settlement
         $basket = $charge->basket;
         // The fixture has two provisioned buyers. Lock before looking for a receipt.
         $balance = $this->db->executeQuery(
-            'SELECT cents FROM pg_temp.wallets WHERE buyer = ? FOR UPDATE', [$buyer],
+            'SELECT cents FROM wallets WHERE buyer = ? FOR UPDATE', [$buyer],
         )->fetchOne();
         if ($balance === false) {
             throw new RuntimeException('Unprovisioned buyer');
         }
         $prior = $this->db->executeQuery(
-            'SELECT sku, units, cents FROM pg_temp.receipts WHERE buyer = ? AND request = ?',
+            'SELECT sku, units, cents FROM receipts WHERE buyer = ? AND request = ?',
             [$buyer, $basket->request],
         )->fetchAssociative();
         if ($prior !== false) {
@@ -57,7 +57,7 @@ final readonly class PostgresWallet implements Settlement
             return new Decision('unknown_sku');
         }
         $reserved = $this->db->executeStatement(
-            'UPDATE pg_temp.inventory SET units = units - ? WHERE sku = ? AND units >= ?',
+            'UPDATE inventory SET units = units - ? WHERE sku = ? AND units >= ?',
             [$basket->units, $basket->sku, $basket->units],
         );
         if ($reserved !== 1) {
@@ -67,9 +67,9 @@ final readonly class PostgresWallet implements Settlement
             return new Decision('insufficient_funds');
         }
         if ($this->db->executeStatement(
-            'UPDATE pg_temp.wallets SET cents = cents - ? WHERE buyer = ?', [$charge->cents, $buyer],
+            'UPDATE wallets SET cents = cents - ? WHERE buyer = ?', [$charge->cents, $buyer],
         ) !== 1 || $this->db->executeStatement(
-            'INSERT INTO pg_temp.receipts (buyer, request, sku, units, cents) VALUES (?, ?, ?, ?, ?)',
+            'INSERT INTO receipts (buyer, request, sku, units, cents) VALUES (?, ?, ?, ?, ?)',
             [$buyer, $basket->request, $basket->sku, $basket->units, $charge->cents],
         ) !== 1) {
             throw new RuntimeException('Incomplete settlement');
