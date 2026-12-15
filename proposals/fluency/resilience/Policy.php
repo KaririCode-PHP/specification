@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use KaririCode\CircuitBreaker\Configuration\{CircuitBreakerConfig, CircuitInfrastructure};
-use KaririCode\CircuitBreaker\Core\CircuitBreaker;
-use KaririCode\CircuitBreaker\ValueObject\CircuitName;
+use KaririCode\CircuitBreaker\Core\{CircuitBreaker, CircuitStateMachine};
+use KaririCode\CircuitBreaker\ValueObject\{CircuitName, CircuitSnapshot};
 use KaririCode\Contract\Resilience\RetryPolicy;
 use KaririCode\Database\Resilience\TransientFailureRetryPolicy;
 use Psr\Clock\ClockInterface;
@@ -56,10 +56,58 @@ class Timer implements ClockInterface
     }
 }
 
+/**
+ * Experimental single-worker adapter for the same transition rules as the
+ * full breaker. No shared state, telemetry, or suspension inside transitions.
+ */
+final class LocalCircuit
+{
+    private CircuitSnapshot $state;
+    private readonly CircuitStateMachine $machine;
+
+    public function __construct(CircuitBreakerConfig $config, private readonly Timer $clock)
+    {
+        $this->state = CircuitSnapshot::initial();
+        $this->machine = new CircuitStateMachine($config);
+    }
+
+    public function tryAcquirePermit(): ?int
+    {
+        $admission = $this->machine->admit($this->state, $this->seconds());
+        $this->state = $admission->next;
+        return $admission->isGranted ? $this->state->epoch : null;
+    }
+
+    public function recordSuccess(int $epoch): void
+    {
+        $this->state = $this->machine->afterSuccess($this->state, $epoch, $this->seconds());
+    }
+
+    public function recordFailure(int $epoch): void
+    {
+        $this->state = $this->machine->afterFailure($this->state, $epoch, $this->seconds());
+    }
+
+    public function releasePermit(int $epoch): void
+    {
+        $this->state = $this->machine->release($this->state, $epoch, $this->seconds());
+    }
+
+    public function isOpen(): bool
+    {
+        return !$this->machine->admit($this->state, $this->seconds())->isGranted;
+    }
+
+    private function seconds(): float
+    {
+        return $this->clock->milliseconds() / 1000;
+    }
+}
+
 final class Policy
 {
     private int $active = 0;
-    private readonly CircuitBreaker $breaker;
+    private readonly CircuitBreaker|LocalCircuit $breaker;
 
     public function __construct(
         string $dependency,
@@ -69,15 +117,16 @@ final class Policy
         int $failures = 4,
         float $cooldownSeconds = 5,
         private readonly Timer $timer = new Timer(),
+        bool $local = false,
     ) {
         if ($capacity < 1 || $deadlineMs < 1 || $deadlineMs > 60_000) {
             throw new InvalidArgumentException('Invalid admission bounds');
         }
-        $this->breaker = new CircuitBreaker(
-            CircuitName::of($dependency),
-            new CircuitBreakerConfig(failureThreshold: $failures, recoveryTimeout: $cooldownSeconds),
-            new CircuitInfrastructure(clock: $timer),
-        );
+        $name = CircuitName::of($dependency);
+        $config = new CircuitBreakerConfig(failureThreshold: $failures, recoveryTimeout: $cooldownSeconds);
+        $this->breaker = $local
+            ? new LocalCircuit($config, $timer)
+            : new CircuitBreaker($name, $config, new CircuitInfrastructure(clock: $timer));
     }
 
     /** @param Closure(int): Reply $attempt Receives remaining admission budget in ms. */
@@ -109,7 +158,11 @@ final class Policy
             try {
                 $reply = $attempt($remaining);
             } catch (RolledBackBusy|Unconfirmed $error) {
-                $this->breaker->recordFailure($permit, $error);
+                if ($this->breaker instanceof LocalCircuit) {
+                    $this->breaker->recordFailure($permit);
+                } else {
+                    $this->breaker->recordFailure($permit, $error);
+                }
                 if (!$this->retry->shouldRetry($error, $number)) {
                     throw $error;
                 }

@@ -56,10 +56,10 @@ class Worker:
         assert self.process.returncode == 0
 
 
-def exercise(client, key, folder):
+def exercise(client, key, folder, local):
     wire = {"request": "r1", "sku": "BOOK", "units": 2}
     token = secrets.token_hex(24)
-    env = dict(os.environ, FL13_DIR=str(folder), FL13_TOKEN=token)
+    env = dict(os.environ, FL13_DIR=str(folder), FL13_TOKEN=token, FL14_LOCAL="1" if local else "0")
     grant = folder / "grant"
     grant.write_text(token)
     db = sqlite3.connect(folder / "ledger.db", isolation_level=None)
@@ -118,10 +118,12 @@ def exercise(client, key, folder):
 
 
 client = redis.Redis(host="127.0.0.1", port=int(os.getenv("FL13_PORT", "6379")), socket_timeout=4)
-key = "fl14:{" + secrets.token_hex(12) + "}"
-try:
-    with tempfile.TemporaryDirectory() as directory:
-        exercise(client, key, Path(directory))
-finally:
-    client.delete(key, key + ":dead")
-print("FL-14 dead letters, stale acknowledgements and read-only recovery passed")
+for local in (False, True):
+    key = "fl14:{" + secrets.token_hex(12) + "}"
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            exercise(client, key, Path(directory), local)
+    finally:
+        client.delete(key, key + ":dead")
+    profile = "local" if local else "standard"
+    print(f"FL-14 dead letters, stale acknowledgements and read-only recovery passed ({profile})")

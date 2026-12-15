@@ -106,6 +106,70 @@ mean latency increased 9.17% then 6.97%. The p99 direction changed. Keep
 performance parity open and the profile opt-in. Each run uses one process.
 No peer ranking or release admission follows from this measurement.
 
+## FL-14B · Local policy experiment
+
+The default stays on the full breaker. The optional profile uses the
+pinned breaker's public `CircuitStateMachine` and keeps the current
+immutable snapshot in each policy, scoped to one cooperative worker. Transitions do not suspend; the
+epoch captured at admission stays on the attempt's stack across a
+suspension. This profile does not provide a shared or durable state
+store, compare-and-set across workers, or the full breaker's telemetry.
+It uses a local monotonic clock at millisecond precision for both the
+cooldown and admission budget. It is not an alternative for distributed
+coordination.
+
+Both profiles run the PHP checks for retry, grant revalidation, deadline,
+bulkhead, replay and read-only recovery. The new deterministic fiber
+interleaving verifies that an earlier completion cannot change either an
+open circuit or an outstanding recovery probe. The Redis delivery entry
+point checks both profiles, with separate temporary keys for each. Neither profile
+changes the checkout contract or the released framework API.
+
+```sh
+php verify.php
+python3 -B delivery.py
+php -d opcache.enable_cli=1 -d opcache.jit=off bench.php 500 compare > /tmp/fl14b-500.csv
+php -d opcache.enable_cli=1 -d opcache.jit=off bench.php 2500 compare > /tmp/fl14b-2500.csv
+python3 compare.py /tmp/fl14b-500.csv /tmp/fl14b-2500.csv
+```
+
+The comparison adds the local profile without changing the direct or
+standard guarded paths. All six execution orders occur twice across
+twelve paired blocks. For the checkout comparisons, fresh grant and SQLite
+connection checks remain inside every timed path. The optional policy-only
+control uses the same constant reply for all profiles and excludes I/O.
+The script checks the result and SQLite ledger, and the report shows
+paired changes in batch mean, p95 and p99. The 2% median paired mean
+target is exploratory; do not use the benchmark to enable the profile
+by default or infer parity from one run.
+
+### FL-14B evidence (2026-12-15)
+
+Linux x86_64 cloud worker, PHP 8.4.28 CLI, SQLite 3.46.1, OPcache on,
+JIT off, one process per run, no dedicated CPU affinity. Numbers are
+medians of paired changes in the batch mean, not ratios of medians.
+
+| Replay sample | Guarded vs direct | Local vs direct | Local vs guarded |
+| --- | ---: | ---: | ---: |
+| [fl14b-500.csv](evidence/fl14b-500.csv) | +7.30% | +1.75% | -4.87% |
+| [fl14b-2500.csv](evidence/fl14b-2500.csv) | +7.49% | +2.24% | -5.27% |
+| [fl14b-2500-repeat.csv](evidence/fl14b-2500-repeat.csv) | +6.47% | +4.13% | -2.93% |
+
+The [I/O-free control](evidence/fl14b-policy-only.csv) measured median batch means
+of 5.32 μs (standard) and 0.77 μs (local), a
+85.63% reduction in paired batch means. This is
+wrapper cost, **not** application speedup. Reproduce with
+`bench.php 100000 policy-only` and inspect paired p95/p99 with `compare.py`.
+
+The 2% exploratory mean target was not consistent across runs. Keep performance admission open.
+The default remains unchanged; this experiment does not claim parity
+or qualify the profile for production.
+
+The regression passed on both profiles with the pinned dependencies,
+including Redis 8.0.2 delivery checks. A disposable negative control
+confirmed that the test rejects an incorrect completion epoch.
+PHP 8.5 and an independent runner were not exercised here.
+
 ## Limits
 
 The deadline controls retry admission. It cannot cancel synchronous PHP or
