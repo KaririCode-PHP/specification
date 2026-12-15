@@ -132,3 +132,8 @@ jobs:
             composer -d "$dir" install --no-plugins --no-scripts --no-interaction
           done
           python3 compare.py
+      - name: Verify FL-04 signature plans and generated artifact
+        working-directory: proposals/fluency/signatures
+        env:
+          EXAMPLES: ${{ github.workspace }}/channels
+        run: python3 compare.py
