@@ -20,6 +20,7 @@ this experiment only. A failure blocks promotion of the affected profile.
 - [FL-12 · Checkout across memory, SQLite and PostgreSQL](equivalence/README.md)
 - [FL-12B · Streaming, authorization and recovery](equivalence/extended.md)
 - [FL-13 · One checkout over five channels](protocols/README.md)
+- [FL-14 · Bounded recovery and delivery settlement](resilience/README.md)
 - [FL-12 through FL-19 · Admission sequence](roadmap.md)
 - [Decisions on ownership](../../adr/ADR-003-composition-boundaries.md),
   [type safety](../../adr/ADR-004-typed-composition.md) and

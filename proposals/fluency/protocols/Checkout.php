@@ -35,6 +35,26 @@ final readonly class Checkout
 
     public function invoke(string $authorization, string $payload): Reply
     {
+        try {
+            return $this->dispatch($authorization, $payload, $this->wallet(...));
+        } catch (FlowException $failure) {
+            if (!$failure->getPrevious() instanceof PDOException) {
+                throw $failure;
+            }
+            return new Reply('unavailable');
+        } catch (PDOException) {
+            return new Reply('unavailable');
+        }
+    }
+
+    private function wallet(string $file): Wallet
+    {
+        return new Wallet(new Database(new PDO('sqlite:' . $file)));
+    }
+
+    /** @param Closure(string): \FieldGuide\Commerce\Settlement $bind */
+    public function dispatch(string $authorization, string $payload, Closure $bind): Reply
+    {
         // Refresh the fixture grant on every invocation, including an open socket.
         $token = file_get_contents($this->directory . '/grant');
         if ($token === false || $token === '' || !hash_equals('Bearer ' . $token, $authorization)) {
@@ -52,21 +72,11 @@ final readonly class Checkout
             return new Reply('invalid');
         }
 
-        try {
-            $db = new Database(new PDO('sqlite:' . $this->directory . '/ledger.db'));
-            $flow = Flows::checkout(
-                price: new PriceBasket(['BOOK'=>1250]),
-                settle: new Settle(new Wallet($db), buyer: 'ana'),
-            );
-            $result = $flow->run((array) $input);
-        } catch (FlowException $failure) {
-            if (!$failure->getPrevious() instanceof PDOException) {
-                throw $failure;
-            }
-            return new Reply('unavailable');
-        } catch (PDOException) {
-            return new Reply('unavailable');
-        }
+        $flow = Flows::checkout(
+            price: new PriceBasket(['BOOK'=>1250]),
+            settle: new Settle($bind($this->directory . '/ledger.db'), buyer: 'ana'),
+        );
+        $result = $flow->run((array) $input);
         if ($result->isRejected()) {
             return new Reply('invalid');
         }
@@ -80,4 +90,4 @@ final readonly class Checkout
     }
 }
 
-$checkout = new Checkout(getenv('FL13_DIR'));
+$checkout = new Checkout((string) getenv('FL13_DIR'));
