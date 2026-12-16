@@ -103,4 +103,4 @@ Corrections and clarifications are welcome through the [erratum](.github/ISSUE_T
 
 ## License
 
-[MIT](LICENSE) © 2025–2026 Walmir Silva, except the ARFA 1.3 text in [`arfa/`](arfa/), which its own document licenses under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework, except the ARFA 1.3 text in [`arfa/`](arfa/), which its own document licenses under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
