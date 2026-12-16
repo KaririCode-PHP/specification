@@ -7,6 +7,7 @@ no public symbols. Its MUST, SHOULD and MAY clauses follow BCP 14 within
 this experiment only. A failure blocks promotion of the affected profile.
 
 - [ARFA developer experience](../../adr/ADR-012-arfa-developer-experience.md) and [competitive performance criteria](experience/README.md)
+- [PHP-first tooling and migration order](php-first.md)
 - [FL-01 and FL-02 · Reading a result and removing a module](design/README.md)
 - [FL-03 · Properties, types and semantic contracts](properties/README.md)
 - [FL-04 · Preparing an operation from its signature](signatures/README.md)

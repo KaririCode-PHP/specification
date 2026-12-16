@@ -11,6 +11,7 @@ $policy = new Policy(
     capacity: 1,
     failures: 4,
     cooldownSeconds: 5,
+    local: getenv('FL14_LOCAL') === '1',
 );
 while (($line = fgets(STDIN, 2049)) !== false) {
     [$mode, $payload] = json_decode($line, true, 3, JSON_THROW_ON_ERROR);
