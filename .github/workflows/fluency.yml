@@ -52,7 +52,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
-          extensions: pdo_pgsql, pdo_sqlite, mbstring
+          extensions: pdo_pgsql, pdo_sqlite, mbstring, redis
           tools: composer:v2
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -230,6 +230,5 @@ jobs:
         run: |
           composer -d "$BREAKER" install --no-dev --no-plugins --no-scripts --no-interaction
           php verify.php
-          "$RUNNER_TEMP/f02/bin/python" -B delivery.py
-          python3 report.py
-          python3 report.py repeat.csv
+          php delivery.php
+          php report.php samples.csv repeat.csv evidence/*.csv

@@ -36,7 +36,7 @@ healthy storage. Invalid input and missing authority give no health evidence.
 
 ## Confirmation and recovery
 
-[The Redis experiment](delivery.py) starts a persistent PHP worker with
+[The Redis experiment](delivery.php) starts a persistent PHP worker with
 one outstanding request. The coordinator reclaims only after the earlier
 invocation has returned or its worker has stopped. A new worker receives
 the same purchase after a lost response. Recovery MUST remain read-only.
@@ -61,14 +61,15 @@ Use the [FL-13 setup](../protocols/README.md#reproduce) and the DATABASE
 checkout from [FL-12](../equivalence/README.md#reproduction). Point BREAKER
 to the circuit-breaker revision above. The [workflow](../../../.github/workflows/fluency.yml)
 pins both dependencies and runs the following correctness checks on PHP 8.4
-and 8.5. Run here with disposable Redis on loopback.
+and 8.5. Run here on Linux with PHP CLI, PDO SQLite, ext-redis and a
+disposable Redis on loopback. This experiment does not need Python.
 
 ```sh
 composer -d "$BREAKER" install --no-dev --no-plugins --no-scripts
 php verify.php
-python3 -B delivery.py
-python3 report.py
-python3 report.py repeat.csv
+php delivery.php
+php report.php
+php report.php repeat.csv
 ```
 
 [The PHP test](verify.php) holds an independent writer lock, advances a
@@ -90,8 +91,8 @@ Run separately from CI using PHP 8.4.27 CLI on Linux with SQLite 3.46.1.
 ```sh
 php -d opcache.enable_cli=1 -d opcache.jit=off bench.php 500 > /tmp/fl14.csv
 php -d opcache.enable_cli=1 -d opcache.jit=off bench.php 2500 > /tmp/fl14-repeat.csv
-python3 report.py /tmp/fl14.csv
-python3 report.py /tmp/fl14-repeat.csv
+php report.php /tmp/fl14.csv
+php report.php /tmp/fl14-repeat.csv
 ```
 
 | Timed calls per batch | Profile | Mean µs | p95 µs | p99 µs |
@@ -101,7 +102,7 @@ python3 report.py /tmp/fl14-repeat.csv
 | [2,500](repeat.csv) | Direct | 235.93 | 345.50 | 517.11 |
 | 2,500 | Guarded | 247.79 | 352.23 | 504.17 |
 
-[The report](report.py) gives medians of batch statistics. Median paired
+[The report](report.php) gives medians of batch statistics. Median paired
 mean latency increased 9.17% then 6.97%. The p99 direction changed. Keep
 performance parity open and the profile opt-in. Each run uses one process.
 No peer ranking or release admission follows from this measurement.
@@ -127,10 +128,10 @@ changes the checkout contract or the released framework API.
 
 ```sh
 php verify.php
-python3 -B delivery.py
+php delivery.php
 php -d opcache.enable_cli=1 -d opcache.jit=off bench.php 500 compare > /tmp/fl14b-500.csv
 php -d opcache.enable_cli=1 -d opcache.jit=off bench.php 2500 compare > /tmp/fl14b-2500.csv
-python3 compare.py /tmp/fl14b-500.csv /tmp/fl14b-2500.csv
+php report.php /tmp/fl14b-500.csv /tmp/fl14b-2500.csv
 ```
 
 The comparison adds the local profile without changing the direct or
@@ -159,7 +160,7 @@ The [I/O-free control](evidence/fl14b-policy-only.csv) measured median batch mea
 of 5.32 μs (standard) and 0.77 μs (local), a
 85.63% reduction in paired batch means. This is
 wrapper cost, **not** application speedup. Reproduce with
-`bench.php 100000 policy-only` and inspect paired p95/p99 with `compare.py`.
+`bench.php 100000 policy-only` and inspect paired p95/p99 with `report.php`.
 
 The 2% exploratory mean target was not consistent across runs. Keep performance admission open.
 The default remains unchanged; this experiment does not claim parity
