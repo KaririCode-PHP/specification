@@ -2,35 +2,15 @@
 
 declare(strict_types=1);
 
-const METRICS = ['mean_us', 'p95_us', 'p99_us'];
+use function KaririCode\Fluency\Measurements\{duration, median, readCsv};
 
-function median(array $values): float
-{
-    sort($values, SORT_NUMERIC);
-    $n = count($values);
-    $mid = intdiv($n, 2);
-    return $n % 2 === 1 ? $values[$mid] : ($values[$mid - 1] + $values[$mid]) / 2;
-}
+require __DIR__ . '/../measurements.php';
+
+const METRICS = ['mean_us', 'p95_us', 'p99_us'];
 
 function samples(string $path): array
 {
-    $stream = fopen($path, 'rb');
-    if ($stream === false) {
-        throw new RuntimeException("Cannot open $path");
-    }
-    try {
-        $header = ['pair', 'position', 'profile', 'n', ...METRICS];
-        if (fgetcsv($stream, escape: '') !== $header) {
-            throw new RuntimeException("Invalid CSV header: $path");
-        }
-        $rows = [];
-        while (($row = fgetcsv($stream, escape: '')) !== false) {
-            $rows[] = $row;
-        }
-    } finally {
-        fclose($stream);
-    }
-
+    $rows = readCsv($path, ['pair', 'position', 'profile', 'n', ...METRICS]);
     $orders = match (count($rows)) {
         24 => [['direct', 'guarded'], ['guarded', 'direct']],
         36 => [
@@ -55,12 +35,7 @@ function samples(string $path): array
         if (count($row) !== 7 || array_slice($row, 0, 4) !== [(string) ($block + 1), (string) ($pos + 1), $profile, $size]) {
             throw new RuntimeException("Invalid block, order or size at row " . ($index + 2) . ": $path");
         }
-        $values = array_map(static function ($value): float {
-            if (!is_numeric($value) || !is_finite($number = (float) $value) || $number <= 0) {
-                throw new RuntimeException('Invalid duration');
-            }
-            return $number;
-        }, array_slice($row, 4));
+        $values = array_map(duration(...), array_slice($row, 4));
         if ($values[1] > $values[2]) {
             throw new RuntimeException("p95 exceeds p99: $path");
         }

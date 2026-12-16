@@ -1,11 +1,24 @@
 # FL-14 · Bounded checkout recovery
 
-Experimental profile under [ADR-012](../../../adr/ADR-012-arfa-developer-experience.md)
-and the [fluency roadmap](../roadmap.md). No change to the released API.
-The [FL-13 checkout](../protocols/Checkout.php) keeps its transport contract.
-A separate dispatch method lets the recovery boundary see the original cause
-before transport mapping. The generated ARFA stages, Basket attributes, pricing,
-wallet and receipt key stay unchanged.
+If checkout commits but the caller loses the response, recovery looks up
+the original receipt without starting another payment. A retry is allowed
+only when the fixture can distinguish a rolled-back SQLite busy error from
+an unconfirmed storage outcome.
+
+This example applies the [fluency roadmap](../roadmap.md) and
+[ADR-012](../../../adr/ADR-012-arfa-developer-experience.md) to the
+[FL-13 checkout](../protocols/Checkout.php). It preserves the generated
+ARFA operation, Basket attributes, pricing, receipt key and transport
+contract. The recovery policy is experimental; the released API is unchanged.
+
+## What to look for
+
+| Scenario | Observable result | Evidence |
+| --- | --- | --- |
+| SQLite lock after a known rollback | Retry within the attempt and time limits. If the grant is revoked meanwhile, deny the retry. | [PHP tests](verify.php) |
+| Commit succeeds; response is lost | Read the original receipt on a fresh connection; confirm only the matching delivery. | [Redis integration](delivery.php) |
+| Receipt is absent or the retry cannot determine the outcome | Leave the delivery pending. A read-only lookup does not initiate a debit. | [Redis integration](delivery.php) |
+| An older call finishes during recovery | Keep the current circuit state or probe unchanged until the current attempt resolves. | [PHP interleaving test](verify.php) |
 
 ## Composition and ownership
 
@@ -61,8 +74,8 @@ Use the [FL-13 setup](../protocols/README.md#reproduce) and the DATABASE
 checkout from [FL-12](../equivalence/README.md#reproduction). Point BREAKER
 to the circuit-breaker revision above. The [workflow](../../../.github/workflows/fluency.yml)
 pins both dependencies and runs the following correctness checks on PHP 8.4
-and 8.5. Run here on Linux with PHP CLI, PDO SQLite, ext-redis and a
-disposable Redis on loopback. This experiment does not need Python.
+and 8.5. From `proposals/fluency/resilience`, run on Linux with PHP CLI, PDO SQLite,
+ext-redis and a disposable Redis on loopback. This experiment does not need Python.
 
 ```sh
 composer -d "$BREAKER" install --no-dev --no-plugins --no-scripts

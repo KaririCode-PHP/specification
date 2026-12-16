@@ -113,8 +113,8 @@ jobs:
           python3 lifecycle.py
           composer -d "$DATABASE" install --no-dev --no-plugins --no-scripts --no-interaction
           PYTHON="$RUNNER_TEMP/f02/bin/python" bash ../persistence/matrix.sh
-          python3 ../persistence/summary.py
-          python3 ../persistence/summary.py ../persistence/repeat.csv
+          php ../persistence/summary.php
+          php ../persistence/summary.php ../persistence/repeat.csv
           (cd "$EXAMPLES/optional/batch" && python3 test.py)
           (cd "$EXAMPLES/transports" && "$RUNNER_TEMP/f02/bin/python" test.py)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -203,7 +203,7 @@ jobs:
           composer -d "$GUIDE" test
           php verify.php
           php verify-b.php
-          python3 report.py
+          php report.php
       - name: Verify FL-13 checkout over five channels
         timeout-minutes: 3
         working-directory: proposals/fluency/protocols

@@ -137,8 +137,8 @@ Composer dependency graph for an application release remains unqualified.
 ```sh
 composer -d "$DATABASE" install --no-dev --no-plugins --no-scripts --no-interaction
 PYTHON=/tmp/f02-lab/bin/python bash matrix.sh
-python3 summary.py
-python3 summary.py repeat.csv
+php summary.php
+php summary.php repeat.csv
 ```
 
 Run in this directory. The harness requires a disposable postgres database

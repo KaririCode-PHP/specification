@@ -1,10 +1,15 @@
 # FL-13 · One checkout over five channels
 
-Experimental evidence for the [fluency roadmap](../roadmap.md), [ADR-007](../../../adr/ADR-007-interaction-models.md)
-and [ADR-008](../../../adr/ADR-008-interaction-lifetime.md). No released API changes.
-The hypothesis is narrow. The same authorized purchase MUST yield one business
-decision and the same committed effects across these bindings. Completion evidence
-belongs to each interaction. A delivery ID cannot replace the buyer's purchase key.
+One authorized checkout produces the same purchase decision and committed
+ledger changes whether it arrives by HTTP, CLI, WebSocket, batch or Redis
+Streams. Every channel reuses the purchase operation. Each channel still
+decides how it confirms completion: a Redis delivery ID identifies a
+message, not the purchase.
+
+The [FL-13 test](test.py) compares five bindings in a disposable SQLite
+fixture under [ADR-007](../../../adr/ADR-007-interaction-models.md) and
+[ADR-008](../../../adr/ADR-008-interaction-lifetime.md). It does not change
+the released API or establish delivery guarantees for production.
 
 ## What the ecosystem already provides
 
@@ -49,14 +54,15 @@ The WebSocket handler performs synchronous SQLite work. Slow-client isolation,
 distributed rate limits, network partitions and durable dead-letter policy
 remain open for [FL-14](../roadmap.md).
 
-## Falsifiable checks
+## Read the results and failure checks
 
 [The same five cases](test.py) run in order on a fresh ledger per binding.
 An injected buyer and malformed input leave five books and 5,000 cents.
 The first purchase consumes two books and 2,500 cents. Replay returns the
 original amount. A changed quantity conflicts. Exactly one receipt survives,
 with the normalized SKU and buyer, and Leo's balance stays intact.
-Accepted inputs traverse two stages, end at version three and retain no history.
+Accepted inputs run two stages, finish at ARFA state version 3 and retain
+no payload history.
 The cross-channel case creates via HTTP and repeats via CLI and batch.
 
 Additional controls revoke access on a live socket, inject a receipt failure,

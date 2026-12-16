@@ -71,13 +71,13 @@ Run from this directory.
 php verify.php
 php verify-b.php
 php -d opcache.enable_cli=1 -d opcache.jit=off verify-b.php --bench > /tmp/fl12b.csv
-python3 report.py /tmp/fl12b.csv
+php report.php /tmp/fl12b.csv
 ```
 
 [The benchmark](bench.php) times one prepared telemetry flow call per reading.
 One in ten readings crosses into hot. Each batch uses a new device, 100 warmups
 and 500 timed calls. All results are checked outside the timer. Each of the six
-profile orders occurs twice. [The report](report.py) validates the design and
+profile orders occurs twice. [The report](report.php) validates the design and
 returns medians of the twelve batch means and nearest-rank percentiles per profile.
 
 | Profile | Mean µs | p95 µs | p99 µs |
