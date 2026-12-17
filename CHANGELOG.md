@@ -2,10 +2,28 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-077`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-092`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.8.0] — 2026-12-17
+
+### Specification (errata E-078 … E-092)
+
+Grounded in 23 experiments of [`KaririCode-PHP/examples`](https://github.com/KaririCode-PHP/examples/tree/main/spec-experiments), each preregistered and run on one machine, and in the `src/` of 58 repositories; the proof checklist records each measurement (B14 to B26, E29 to E36).
+
+- **E-078:** a component on the request path keeps its speed with instruction lanes (§13.4), whether or not it states a number: on a shared runner a time check for a 2% regression raised false alarms in 28 to 30% of its decisions and caught the regression in 50 to 70%, while the instruction gate decided every case. §29.1 names Devkit 1.8.0.
+- **E-079:** §13.5, measured hot paths. In a loop a benchmark lane measures, a method may stay above a budget when splitting it would add a call per item (about 10 ns with OPcache, 4 ns under the JIT), with the reason `hot-path:<lane>` in the complexity baseline; §13.5 lists the forms such a loop prefers, with their costs.
+- **E-080:** §13.3 adds `KC-PERF-004` to `KC-PERF-008`, five quadratic loops proved by §13.3's method: `array_unshift()`, `in_array()` over `array_keys()`, `array_splice($a, 0, 1)`, `$a = [...$a, $x]` (36 findings in 11 repositories) and `$a = $a + [...]`.
+- **E-081 to E-086:** the measured price of the readable forms, with the norms kept: array callbacks (§30), getters and get hooks (§18, §30), types (§1), immutable updates and withers (§1.1, §5.2), thrown failures and `zend.exception_ignore_args` (§8.1), both complexity budgets (§13) and value objects (§6).
+- **E-087:** §16.0, how to choose a name: the concepts, one word per concept, the grammar of the kind; §16.1 adds verbs in the third person and adjectives as predicates.
+- **E-088:** `kariricode/contract` follows the no-suffix rule; `ExceptionInterface` stays the sanctioned root contract (proof checklist F3 closed).
+- **E-089:** three names that contradict their declarations are antipatterns (§18) checked by §29.2, with imposed names exempt.
+- **E-090:** §31 lists the abbreviations in use.
+- **E-091:** §19.8, tests carry `#[Test]` and a behaviour name.
+- **E-092:** §25 advises on conditions that join several tests, with the cost of each way to name one.
+- The proposed ARFA performance erratum gains the measured cost of a transition and of full retention. ARFA remains at 1.3.
 
 ## [4.7.0] — 2026-12-17
 

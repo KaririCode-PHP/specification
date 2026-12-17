@@ -1,6 +1,6 @@
-# KaririCode Specification V4.7.0 — Part III — Code Standardization
+# KaririCode Specification V4.8.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.7.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.8.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -17,7 +17,7 @@ Enforced by static analysis in the quality gate (§29). Ceilings, not targets; l
 | Public methods / class | ≤ 10 (soft; judge by responsibility) | Ousterhout |
 | Return points | Prefer few; guard clauses welcome | — |
 
-**Why both metrics?** Cyclomatic counts independent paths (test-effort proxy); cognitive weights nesting and flow breaks (readability proxy). A flat 12-arm `match` is a lookup, low-cognitive and acceptable: it counts once (§13.1). Deep nesting is high-cognitive — not.
+**Why both metrics?** Cyclomatic counts independent paths (test-effort proxy); cognitive weights nesting and flow breaks (readability proxy). A flat 12-arm `match` is a lookup, low-cognitive and acceptable: it counts once (§13.1). Deep nesting is high-cognitive — not. Measured over the 15,250 methods of 58 repositories, the two rank methods almost alike (Spearman's ρ = 0.965) and still flag different methods at their limits: 48% of the cognitive breaches are cyclomatic ones. The cognitive budget catches nested logic, the cyclomatic one flat chains of conditions, each a path to test (E-086; proof checklist E30). Neither sees the shape of one condition: a chain of eight `||` costs one point of cognitive complexity (§25).
 
 ### 13.1 How the budgets are measured  *(E-051)*
 
@@ -36,35 +36,60 @@ New and modified code meets the budgets at once. A breach in existing code may b
 
 ### 13.3 Algorithmic cost  *(E-067)*
 
-A loop can pass every budget above and still cost the square of its data. Three such forms are rules, because a measurement proves each (proof checklist B9 to B11):
+A loop can pass every budget above and still cost the square of its data. Eight such forms are rules, because a measurement proves each (proof checklist B9 to B11 and B16):
 
 | Rule | A loop that | Instead |
 | --- | --- | --- |
 | `KC-PERF-001` | calls `in_array()` or `array_search()` on an array it appends to, with `$a[] =` or `array_push()` | keep the seen values as keys and test them with `isset()` |
 | `KC-PERF-002` | rebuilds an array with `$a = array_merge(..., $a, ...)`, in any argument position | collect the parts and merge them once: `array_merge(...$parts)` |
 | `KC-PERF-003` | drains a queue with `array_shift($a)` in a `while` or `do` whose condition reads `$a` | read the queue through an index that moves forward, or use `SplQueue` |
+| `KC-PERF-004` | calls `array_unshift()` on an array it keeps | append with `$a[] =` and call `array_reverse()` once after the loop |
+| `KC-PERF-005` | tests a key with `in_array($k, array_keys($map))` | `isset($map[$k])`, or `array_key_exists($k, $map)` when a value may be `null` |
+| `KC-PERF-006` | drains a queue with `array_splice($a, 0, 1)` | read the queue through an index that moves forward, or use `SplQueue` |
+| `KC-PERF-007` | rebuilds an array with the spread operator, `$a = [...$a, ...]`, the form of `KC-PERF-002` without `array_merge()` | `$a[] = $x`, or collect the parts and spread them once |
+| `KC-PERF-008` | rebuilds an array with the union operator, `$a = $a + [...]` | `$a[$k] = $v` for a new key; test `array_key_exists()` first to keep an existing value, as the union does |
 
 - **Scope.** A loop is its body and, for `while` and `do`, its condition; a closure, an arrow function, a function or a class declared in it is not. A rule follows an array by its access path only, a variable or a property of `$this`, so a finding never rests on a guess about aliasing. `KC-PERF-001` skips an array that a statement of the body sets to a value that does not read it, such as `$seen = [];`: the array starts again on each iteration.
 - **A rule needs a proof.** A form becomes a rule only with two workloads, the form it flags and the remedy, whose instructions are counted as §13.4 counts them at n, 2n and 4n, in the modes `plain`, `opcache` and `jit`, with PHP run without its configuration files (`php -n`) and the cycle collector off. At both doublings `log2(count(2n) / count(n))` is **≥ 1.8** for the flagged form and **≤ 1.2** for the remedy. CI repeats the proof. A cost that grows by a constant factor, however large, is not a rule.
 - **Legacy findings.** New and modified code has no finding. A finding in existing code may be listed in a committed audit baseline, keyed `<rule>:<file>:<line>:<occurrence>`, each entry with its reason; `devkit.php` names it under `performance.audit_baseline`. The baseline only shrinks: an unlisted finding fails, and so does an entry that no finding of a scanned file matches (§13.2).
 
-The reference implementation is KaririCode Devkit's `kcode perf:audit`, which runs the proofs in its CI (its SPEC-015 and ADR-027); another tool conforms when it reports the same forms.
+The reference implementation is KaririCode Devkit's `kcode perf:audit`, which runs the proofs of `KC-PERF-001` to `KC-PERF-003` in its CI (its SPEC-015 and ADR-027); another tool conforms when it reports the same forms. `KC-PERF-004` to `KC-PERF-008` (E-080) were proved by the same method on PHP 8.4 and 8.5, with their two workloads kept as fixtures in `KaririCode-PHP/examples` (`spec-experiments/SE-14-kc-perf-candidates`); until Devkit's CI repeats those proofs and `perf:audit` reports the forms, a review checks them (proof checklist F20).
 
 ### 13.4 Measured performance  *(E-068)*
 
 A performance number is the time or the instructions some work costs. It is measured as `kariricode/parser` measures its parse (its ADR-021): the instructions, which a gate keeps from growing, and the time, which alone backs a claim of speed.
 
-- **Steady pass.** Valgrind's Cachegrind (`--tool=cachegrind --cache-sim=no`) counts the instructions of a run of `warmup + 2` passes less those of a run of `warmup + 1` passes; a benchmark is a script that takes its number of passes first, and `warmup` is 1 unless the benchmark says otherwise. Counts are deterministic for one PHP build, so a run needs no repeats.
+- **Steady pass.** Valgrind's Cachegrind (`--tool=cachegrind --cache-sim=no`) counts the instructions of a run of `warmup + 2` passes less those of a run of `warmup + 1` passes; a benchmark is a script that takes its number of passes first, and `warmup` is 1 unless the benchmark says otherwise. Counts are deterministic for one PHP build, so a run needs no repeats: two runs of one lane differed by at most 21 instructions in 250 to 305 million. The size of the process environment can move a count by up to 0.05% (Mytkowicz et al., 2009), so a gate compares lanes run in one environment, as one CI job runs them (proof checklist B14).
 - **Mode.** A count or a time names its mode: `plain` (without OPcache), `opcache` (OPcache without the JIT) or `jit` (OPcache with the tracing JIT). The gate measures `opcache` and `jit` unless the component names others.
 - **An uninstrumented run.** PCOV and Xdebug are off, `XDEBUG_MODE=off` included. Each counted run records the PHP version, whether OPcache and the JIT were on, the runs of the cycle collector and whether an extension instrumented it, and a run whose record contradicts its mode is refused: an enabled PCOV turns the JIT off with no more than a startup warning, and the collector runs when its root buffer fills, at sizes unrelated to the algorithm.
-- **The gate.** A component that states a performance number (§17.4) declares the benchmarks behind it in `devkit.php` under `performance.benchmarks` and commits the instruction baseline of every lane, one benchmark in one mode, written by one run on one PHP build and changed only by a reviewed commit. A lane more than the tolerance above its baseline fails; the tolerance is **1%** unless the component sets another, at most 50%. A lane the baseline lacks, or an absolute count measured on another PHP version than the baseline's, cannot be decided, and the gate does not pass, as an `incomplete` check does not (§24.1). A benchmark may name a reference measured in the same run; it is then compared by ratio, so that a new PHP build moves both sides of it.
-- **Time.** Instructions do not measure time: the parser ran 8 to 10% fewer instructions than nikic/php-parser and took 7 to 19% more time. A claim of speed rests on times, from an uninstrumented run in a named mode, with the number of samples and the statistic kept, such as the fastest or the median. A time on one machine moves from run to run, by ±20% between the parser's rounds and by up to a quarter between `kariricode/observability`'s runs, so times are compared only within one run, as ratios, and no gate holds a time against a committed number.
+- **The request path (E-078).** A component **on the request path**, whose code an application runs for every request it serves (HTTP messages, routing, the container, middleware dispatch, validation, serialization), keeps its speed with instruction lanes for its hot operations, whether or not it states a number: a time check cannot (below).
+- **The gate.** A component that states a performance number (§17.4), or is on the request path, declares the benchmarks behind it in `devkit.php` under `performance.benchmarks` and commits the instruction baseline of every lane, one benchmark in one mode, written by one run on one PHP build and changed only by a reviewed commit. A lane more than the tolerance above its baseline fails; the tolerance is **1%** unless the component sets another, at most 50%. A lane the baseline lacks, or an absolute count measured on another PHP version than the baseline's, cannot be decided, and the gate does not pass, as an `incomplete` check does not (§24.1). A benchmark may name a reference measured in the same run; it is then compared by ratio, so that a new PHP build moves both sides of it.
+- **Time.** Instructions do not measure time: the parser ran 8 to 10% fewer instructions than nikic/php-parser and took 7 to 19% more time. A claim of speed rests on times, from an uninstrumented run in a named mode, with the number of samples and the statistic kept, such as the fastest or the median. A time on one machine moves from run to run, by ±20% between the parser's rounds and by up to a quarter between `kariricode/observability`'s runs, so times are compared only within one run, as ratios, and no gate holds a time against a committed number. Nor can a time check stand in for the gate: on a shared runner, one sized to catch a 2% regression from 15 paired rounds raised a false alarm on identical code in 28 to 30% of its decisions and caught the regression in 50 to 70%, where the instruction gate decided every case (proof checklist B15).
 
 The reference implementation of the gate is `kcode perf:cachegrind`, whose evidence is the record §17.4 and §29.4 ask for. Devkit takes no times; the parser's competition (`tools/quality/parser-competition.py`) times its engines in this way.
 
+### 13.5 Measured hot paths  *(E-079)*
+
+The forms this specification asks for cost nanoseconds, which a request never notices and a loop over large data multiplies. A loop is a **hot path** when a benchmark lane of §13.4 measures it, and only there may code trade a norm for the speed the lane shows.
+
+- **Budgets.** A method may stay above a budget of §13 when splitting it would add a call per item of a hot path: an extracted method costs about 10 ns per call with OPcache and 4 ns under the JIT, 2.7 and 3.1 times the instructions of a tight loop's own work, and each further level multiplies the pass by 1.6 to 1.8 (proof checklist B17). Its ADR names the lane, and its entry in the complexity baseline (§13.2) gives the reason `hot-path:<lane>`; the entry lives as long as the lane.
+- **Forms.** In a hot path, code prefers the forms below. Each costs what the table shows against the form it replaces, measured on PHP 8.4 in time, with OPcache and under the JIT:
+
+| In a hot path, write | Instead of | Cost of the form replaced | Evidence |
+| --- | --- | --- | --- |
+| `foreach` | `array_find()`, `array_any()`, `array_filter()`, `array_map()` | 2.3–8.7× / 4.1–20.8×; 35 to 50 ns per element (§30) | B19 |
+| a query method | a get hook (§30) | 1.0× / 6.5× | B20 |
+| `$a >= $b ? $a : $b` | `max($a, $b)`, `min($a, $b)` | 1.7× / 2.4× | B18 |
+| the state restored on each exit | `finally` | 1.1× in instructions, not significant in time / 1.3× | B18 |
+| guard clauses, a constant set or table (§25) | a method or a closure in a condition; its parts computed before it | 1.3–2.3× / 1.3–2.1×; up to 3.0× | B25 |
+
+- **Not types, not safety.** A hot path removes call boundaries and indirection, never a type (§1), a validation or a security control.
+
+Outside a hot path, every rule stands: 10 ns is nothing for a method called a few times per request.
+
 ## 14. Method & Module Design — Martin × Ousterhout Synthesis  *(resolves E-018)*
 
-- **Decompose for clarity, never to hit a line count.** Extract when a method earns a meaningful name or removes duplication — not because a body exceeds *N* lines (Ousterhout on "shallow methods" and "classitis").
+- **Decompose for clarity, never to hit a line count.** Extract when a method earns a meaningful name or removes duplication — not because a body exceeds *N* lines (Ousterhout on "shallow methods" and "classitis"). In a hot path, an extract costs a call per item (§13.5).
 - **Prefer deep modules:** a small interface hiding substantial, cohesive implementation. A 120-line method with one responsibility and a clear contract can beat six 20-line fragments only meaningful when read together.
 - **Guard clauses over nested conditionals.** Return early on precondition failure; keep the happy path un-indented.
 - **One level of abstraction per method** (Martin) — don't mix orchestration with low-level string fiddling.
@@ -88,6 +113,29 @@ Coupling is measured, not hand-waved (Page-Jones). Two elements are *connascent*
 
 ## 16. Naming Conventions
 
+### 16.0 Choosing a name  *(E-087)*
+
+A name is chosen in three steps (Feitelson et al., 2022):
+
+1. **The concepts** a reader needs at the place of use: the domain concept; its role, when two of the same kind meet (`$source`, `$target`); its unit, when it is a quantity (`$timeoutSeconds`).
+2. **One word per concept.** A concept keeps one word across the component, so that one concept has one name and one name one concept (Deissenboeck and Pizka, 2006), written in full except the abbreviations of §31. A component with a domain vocabulary keeps it in `docs/glossary.md`: each concept's word and the role words that may qualify it.
+3. **The grammar of its kind:**
+
+| Kind | Grammar | Examples |
+| --- | --- | --- |
+| Class, value object | a noun phrase of the domain | `EmailAddress`, `JobEnvelope` |
+| Service | scope + agent noun | `ProviderResolver`, `MiddlewareDispatcher` |
+| Event | past participle | `CircuitOpened`, `TransactionCommitted` |
+| Exception | problem + `Exception` | `ProviderUnavailableException` |
+| Command method | verb + object (§16.2) | `confirmOrder()`, `dispatch()` |
+| Query method | noun phrase; `withX()`, `toX()`, `parseX()` (§16.2) | `domain()`, `withStatus()` |
+| Predicate method | a prefix of §16.1, or a verb in the third person | `isTerminal()`, `contains()`, `supports()` |
+| Boolean property or parameter | an adjective or past participle, or a prefix of §16.1 | `$nullable`, `$required`, `$deprecated` |
+| Quantity | noun + unit, or `max`, `min` or `total` + noun | `$leaseSeconds`, `$maxAttempts` |
+| Test method | the behaviour: subject, outcome, condition (§19.8) | `checksEachPinnedArtifactInOrder()` |
+
+A name contradicts its declaration when it asks a question and does not return a boolean, reads as a setter and returns a value, or reads as a boolean and holds something else: §18 lists the three (E-089).
+
 ### 16.1 Boolean prefixes
 
 | Prefix | Semantics | Example |
@@ -98,6 +146,15 @@ Coupling is measured, not hand-waved (Page-Jones). Two elements are *connascent*
 | `should` | conditional decision | `shouldRetain()` |
 | `was` | past state | `wasAcknowledged()` |
 | `needs` | requirement | `needsAuthentication()` |
+
+Two forms without a prefix read as predicates too (E-087):
+
+| Form | For | Example |
+| --- | --- | --- |
+| a verb in the third person | predicate methods | `contains()`, `supports()`, `matches()` |
+| an adjective or a past participle | boolean properties and parameters | `$nullable`, `$required`, `$deprecated` |
+
+A bare verb is not a predicate: `$track` reads as a command, `$tracked` as a state. A method that acts and returns a success flag (`remove(): bool`) breaks command–query separation (§16.2), unless an implemented interface imposes it, as PSR-16 imposes `delete(): bool`. In the ecosystem, 44.9% of the boolean methods and 17.2% of the boolean properties start with a prefix of the first table; a fifth of the methods ask with a verb in the third person, and 37.8% of the properties are adjectives or past participles (proof checklist E31).
 
 ### 16.2 Methods — and Command–Query Separation (Meyer)
 
@@ -125,7 +182,7 @@ A method either **does** (command, returns `void`/`Result`) or **answers** (quer
 
 > **Carve-out (E-035, E-043).** A *base/marker contract* that exists only to be extended or type-checked **may** carry the `Interface` suffix when no clean unsuffixed noun exists and the bare word collides with a language or core type. KaririCode's own `Contract\Exception\ExceptionInterface` is the sanctioned case: `Exception` is taken by PHP core, so the base contract keeps the suffix. This carve-out is narrow: it covers root contracts only, never ordinary capability interfaces (`Cache`, not `CacheInterface`). PHP-FIG's naming bylaw, which suffixes *every* interface, binds only code released by PHP-FIG: KaririCode diverges on purpose for its own interfaces, while the `Psr\*` interfaces it implements keep their names and are ignored by the naming check.
 >
-> **Open decision (E-043).** The ecosystem does not apply this rule uniformly: `kariricode/contract ^4.1` (Configurator ADR-007) introduced `EnvironmentResolverInterface`, `ValueProcessorInterface` and `ConfigProviderInterface` and deprecated their unsuffixed aliases, while component-local interfaces (`Loader`, `MergeStrategy`) stay unsuffixed. Until the author decides which convention governs `kariricode/contract`, the naming check *reports* suffixed `KaririCode\Contract\*` interfaces without failing; component-local interfaces are enforced.
+> **Settled (E-088).** `kariricode/contract` follows the rule too. On 2026-12-17, 90 of its 92 interfaces carry no suffix, and none of the 351 interfaces of the components does (proof checklist E31). `ExceptionInterface` is the sanctioned root contract; `LoggerExtendedInterface` is renamed in the contract's next major release, with its old name deprecated in a minor release before it (§32.3). The naming check fails any other suffixed interface.
 
 ## 17. Documentation Standard  *(resolves E-005, E-018, E-062)*
 
@@ -209,10 +266,13 @@ Zero tolerance; validated by conformance tests (§29.2).
 | --- | --- | --- |
 | `toArray()` / `fromArray()` | breaks encapsulation, loses types | public readonly properties |
 | `jsonSerialize()` | same as `toArray()` (E-001) | `SerializableData` + `json_encode()` |
-| Zero-argument `getX()` accessors and `setX()` mutators over stored state | ceremony without value; setters reopen mutation | `public readonly`, `private(set)`, or an interface property `{ get; }`; derived values are named queries (`domain()`, `isGranted()`) |
+| Zero-argument `getX()` accessors and `setX()` mutators over stored state | ceremony without value; setters reopen mutation; a getter costs 2.4 to 4.8 times reading the property (E-082) | `public readonly`, `private(set)`, or an interface property `{ get; }`; derived values are named queries (`domain()`, `isGranted()`) |
 | Property hook on a `readonly` property or inside a `readonly class` | compile error on PHP 8.4 and 8.5 (§11) | a query method, or the alternative VO form (§5.2) |
 | `…Interface` suffix on capability interfaces | interfaces *are* contracts | `Cache`, not `CacheInterface` — **except** sanctioned base/root contracts (§16.3 carve-out, e.g. `ExceptionInterface`) |
 | `Manager`/`Helper`/`Util` | vague names hide SRP violations | specific noun: `CachePool` |
+| A method named as a question (`isX()`, `hasX()`, `canX()`, `shouldX()`, `wasX()`, `needsX()`) that does not return `bool`; a `getX()` or a conversion (`toX()`, `asX()`) that returns `void` | the name promises a result the declaration does not give (E-089) | return what the name promises, or name it for what it does (§16.0) |
+| A `setX()` that returns a value other than `void`, `self`, `static` or its own class | the name says it stores, the declaration that it answers (E-089) | a command that returns `void`, or a query named for its result (§16.2) |
+| A property named as a boolean (`$isX`, `$hasX`, …) whose type is not `bool` | the name promises a yes or a no (E-089) | a name for what it holds |
 | Separate `Factory` wrapping `new` | indirection without value | constructor / named constructor |
 | Deep inheritance (> 2 levels) | fragile base class | composition + interfaces (GoF) |
 | Anemic entity (data, no behavior) | logic leaks into services | put behavior with its data (Fowler) |
@@ -228,6 +288,8 @@ Zero tolerance; validated by conformance tests (§29.2).
 | Hardcoded secrets | A03/A04:2025 | Dotenv / secret store (§23.5) |
 | Arrays as domain return types | no type safety | value objects / DTOs |
 | God object judged by lines alone | wrong metric | judge by responsibilities & interface (Ousterhout) |
+
+**Imposed names (E-089).** A name that an implemented vendor interface, a protocol's command or an external specification imposes, such as PSR-16's `setMultiple(): bool` or the `shouldSample()` of OpenTelemetry's sampler, is exempt from the three rows on names that contradict their declarations, with its reason recorded beside it.
 
 ## 19. Testing Standard  *(NEW, resolves E-028)*
 
@@ -263,9 +325,13 @@ The zero-dependency mandate (§20.4, §31) governs **runtime** code only. The QA
 
 New and modified code must meet §19.3–19.5 immediately. Legacy components get a defined grace window to reach the MSI target, tracked per component; the conformance and fail-closed suites (§29.2, §24) are **not** subject to grace and apply at once.
 
----
+### 19.8 Test names  *(E-091)*
+
+A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel case without the `test` prefix, by the behaviour it checks: its subject, its outcome and, when it matters, its condition (`checksEachPinnedArtifactInOrder()`, `rejectsAnExpiredTokenWithItsReason()`). One style holds across the ecosystem, the one 30 of its 58 repositories already lead with (proof checklist E35); a test written with the prefix is renamed when its file is next changed. §29.2 checks the style.
 
 ---
 
-*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
+---
+
+*KaririCode Specification **V4.8.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.8.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
