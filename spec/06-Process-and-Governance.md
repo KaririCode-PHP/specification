@@ -1,6 +1,6 @@
-# KaririCode Specification V4.7.0 — Part VI — Process & Governance
+# KaririCode Specification V4.8.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.7.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.8.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -18,7 +18,7 @@ Score is computed from automated checks, not self-assessment (E-006).
 
 ### 29.1 Automated verification
 
-Each check keeps its Composer script name, so CI and a local run call the same thing. The script runs the KaririCode Devkit (`kcode`) command shown (E-048), with the toolchain pinned per §19.6 and the configuration committed at the repository root; Devkit 1.7.0 is the reference toolchain, and another runner conforms when the criteria hold.
+Each check keeps its Composer script name, so CI and a local run call the same thing. The script runs the KaririCode Devkit (`kcode`) command shown (E-048), with the toolchain pinned per §19.6 and the configuration committed at the repository root; Devkit 1.8.0 is the reference toolchain (E-070, E-078), and another runner conforms when the criteria hold.
 
 | Check | Command (script → Devkit) | Pass criteria |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Each check keeps its Composer script name, so CI and a local run call the same t
 | Code style | `composer cs-check` → `kcode cs:fix --check` | PHP-CS-Fixer `@PER-CS3x0`, the newest numbered PER-CS set it ships (none exists for 3.1 yet; §25 settles any difference, and the deprecated name `@PER-CS3.0` is accepted while the tool keeps it); zero files to fix |
 | Complexity | `composer complexity` → `kcode complexity`, plus PHPStan's cognitive-complexity rule | within budgets, counted per §13.1; legacy baseline per §13.2 |
 | Algorithmic cost | `composer perf-audit` → `kcode perf:audit` | no finding of §13.3 outside the audit baseline, and no stale entry |
-| Instruction counts | `composer perf-cachegrind` → `kcode perf:cachegrind` | every lane within the tolerance of its baseline (§13.4); required when the component states a performance number (§17.4) |
+| Instruction counts | `composer perf-cachegrind` → `kcode perf:cachegrind` | every lane within the tolerance of its baseline (§13.4); required when the component states a performance number (§17.4) or is on the request path (§13.4) |
 | Unit tests | `composer test` → `kcode test` | every suite passes with no failure, error, warning, notice, deprecation or risky test (`failOnRisky`, `failOnWarning`, `failOnNotice` and `failOnDeprecation` set in `phpunit.xml.dist`) |
 | Coverage | `kcode test --coverage` (PCOV or Xdebug) | the floors of §19.5, read from the coverage report |
 | Mutation | `composer mutation` → `kcode run infection` | MSI ≥ 80% and covered-code MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace |
@@ -36,7 +36,7 @@ Each check keeps its Composer script name, so CI and a local run call the same t
 
 ### 29.2 Conformance test rules
 
-No serialization methods on domain objects; no `fromArray()`/setters on domain objects (reconstitution via Hydrator only, §9.2); no `Interface` suffix on capability interfaces (sanctioned base/root contracts per §16.3 are exempt; vendor `Psr\*` interfaces are ignored; suffixed `KaririCode\Contract\*` interfaces are reported, not failed, pending E-043); no hooks on readonly properties or in readonly classes (§11); every backed property of a non-readonly VO is `readonly` (§5.2); no zero-argument `getX()` accessors or `setX()` mutators over stored state (§18); no `Manager`/`Helper`/`Util`; no magic methods; no exceptions for expected validation/authz outcomes (use domain Result objects); every exception a `final` class built only by its named constructors, with a private constructor, one code and no named constructor that takes its text, and no method outside an exception's hierarchy that returns one (§8.4); no client-fault family on what a dependency answered, checked through `Category::of()` where a component calls a dependency (§8.4); no fail-open `catch` on security paths; no mutable `static`/global state; no primitive obsession on public APIs; inheritance depth ≤ 2; complexity within budgets; connascence across package APIs limited to Name/Type; every public type carries one tier and `@api` signatures expose only `@api` types (§32.3); all ADR/SPEC references intact.
+No serialization methods on domain objects; no `fromArray()`/setters on domain objects (reconstitution via Hydrator only, §9.2); no `Interface` suffix on capability interfaces (the sanctioned root contract of §16.3 is exempt and vendor `Psr\*` interfaces are ignored; `KaririCode\Contract\*` is held to the rule, E-088); no hooks on readonly properties or in readonly classes (§11); every backed property of a non-readonly VO is `readonly` (§5.2); no zero-argument `getX()` accessors or `setX()` mutators over stored state (§18); no `Manager`/`Helper`/`Util`; no name that contradicts its declaration: a question that does not return `bool`, a `getX()` or a conversion that returns `void`, a `setX()` that returns a value, a boolean-named property of another type, except a name an implemented vendor interface, a protocol or an external specification imposes, recorded with its reason (§18, E-089); every test method carries `#[Test]` and no `test` prefix (§19.8); no magic methods; no exceptions for expected validation/authz outcomes (use domain Result objects); every exception a `final` class built only by its named constructors, with a private constructor, one code and no named constructor that takes its text, and no method outside an exception's hierarchy that returns one (§8.4); no client-fault family on what a dependency answered, checked through `Category::of()` where a component calls a dependency (§8.4); no fail-open `catch` on security paths; no mutable `static`/global state; no primitive obsession on public APIs; inheritance depth ≤ 2; complexity within budgets; connascence across package APIs limited to Name/Type; every public type carries one tier and `@api` signatures expose only `@api` types (§32.3); all ADR/SPEC references intact.
 
 ### 29.3 Production-readiness gates
 
@@ -51,7 +51,7 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V470` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V480` for this version), written from measured runs:
 
 - **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
@@ -65,12 +65,14 @@ Machine evidence is optional and complements the record: `kcode assure --evidenc
 
 Property hooks (computed/validation only, non-readonly properties only); asymmetric visibility (Entities, Collecting Parameters); readonly classes (DPO/VO, never with hooks: compile error, §11); pure enums (default) and backed enums (external boundary); typed class constants; `array_find`/`any`/`all` over manual loops; constructor promotion; named arguments at 3+ params or ambiguous booleans; first-class callable syntax.
 
+**Their cost in a hot path (E-081, E-082, E-092).** Two of these features cost what a loop over large data notices, so a hot path (§13.5) uses the older form: an array callback costs 35 to 50 ns per element, 2.3 to 8.7 times a `foreach` with OPcache and 4.1 to 20.8 times under the JIT, and a get hook costs 6.5 times the query method that computes the same value under the JIT (proof checklist B19, B20). Elsewhere they stay the default. One feature is cheaper than it looks: `\in_array()` on a literal array compiles to one hash lookup, so a set of literals reads as a set and costs no more than the comparisons it replaces (B25); on an array held in a variable or a property it scans.
+
 ## 31. Ecosystem Integration
 
 - **Zero circular dependencies.** All inter-component coupling resolves through `kariricode/contract` (interface-only, zero runtime deps). Across a component's public API, only Connascence of Name/Type is allowed (§15).
 - **`Contract` package** also provides the cross-cutting abstractions used by the rules above: the domain Result types (`Result\ValidationResult`, `SanitizationResult`, `TransformationResult`) and an *optional* functional `Result\Result` (§8.6); the `Exception\*` hierarchy (§8.4); `SerializableData`; the `Hydrator` contract (§9.2); `Clock`, `RandomBytes`, and `ContextStorage` (§12, §19.2).
 - **Project structure:** `src/{Contract,ValueObject,Core,Configuration,Exception,Event,Integration,Provider}`, `tests/{Unit,Integration,Conformance}`, plus `composer.json`, `composer.lock`, `devkit.php`, `devkit.lock`, `phpunit.xml.dist`, `phpstan.neon`, `psalm.xml`, `.php-cs-fixer.dist.php`, `infection.json5` (or `infection.json.dist`), `tools/complexity-baseline.json`, the baselines of §13.3 and §13.4 when there are any, `README.md`, `SECURITY.md`, `LICENSE` and `docs/quality/`. The generated `.kcode/` (the provisioned toolchain) is not committed.
-- **Accepted abbreviations** (do not expand): `ct`, `conn`, `tx`, `cmd`, `ctx`, `db`, `i`/`j`, `_`, `sw`.
+- **Accepted abbreviations** (do not expand; E-090): the forms used in three or more of the ecosystem's repositories, `id`, `ids`, `max`, `min`, `config`, `param`, `params`, `args`, `meta`, `info`, `ref`, `ns`, `col`, `db`, `doc`, `regex`, `expr`, `env`, `var`, `dir`, `auth`, `exec`, `sub`, `hex`, `prev`, `desc` and `eq`; `conn`, `cmd` and `ctx`; `i` and `j` for loop counters, `_` for an ignored value, `e` for a caught exception, and `a` and `b` for the two sides of a comparison. Every other word is written out (§16.0).
 
 ## 32. Versioning & Release Governance
 
@@ -119,7 +121,19 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.6.x
+## 33. Migration from V4.7.x
+
+*V4.8.0 is a minor: it measures what the readable forms of this specification cost and where that matters (§13.5), adds five rules of algorithmic cost (§13.3), asks a component on the request path for instruction lanes (§13.4), says how to choose a name (§16.0), forbids three names that contradict their declarations (§18), settles the suffix of `kariricode/contract` (§16.3), names tests one way (§19.8) and advises on conditions (§25). It is grounded in 23 preregistered experiments run on one machine and in the `src/` of 58 repositories (proof checklist B14 to B26, E29 to E36). No rule is withdrawn; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **The request path (E-078).** A component on the request path adds benchmark lanes for its hot operations to `devkit.php` under `performance.benchmarks`, commits their baseline and runs `composer perf-cachegrind`, by its next minor release.
+2. **Quadratic loops (E-080).** Fix each finding of `KC-PERF-004` to `KC-PERF-008`, or list it in the audit baseline with its reason. On 2026-12-17 the `src/` of the 58 repositories held 36 findings of `KC-PERF-007` in 11 of them and 3 of `KC-PERF-004` in 2 (proof checklist E29); `perf:audit` does not report them yet (F20).
+3. **Hot paths (E-079).** A method kept above a budget for a hot path cites the lane in its ADR and gives its complexity-baseline entry the reason `hot-path:<lane>`; the other forms of §13.5 need no entry.
+4. **Names (E-087 to E-089).** New names follow §16.0. Rename the 21 names that contradict their declarations and that nothing outside the component imposes, in the next major release when they belong to an `@api` type (§32.3) and at once otherwise; record beside the 16 imposed ones the interface, protocol or specification that imposes them (E32). `kariricode/contract` renames `LoggerExtendedInterface` in its next major release and deprecates the name in a minor release before it (E-088).
+5. **Abbreviations (E-090).** New names use only the forms of §31; `ct`, `tx` and `sw`, which no repository uses, leave the list.
+6. **Tests (E-091).** New test methods carry `#[Test]` and no `test` prefix; a test file is converted when it is next changed. 28 repositories lead with the prefix and 30 with the attribute (E35).
+7. **Quality record.** Write `docs/quality/QD-V480-COMPLIANCE.md` for the next release.
+
+### Migration from V4.6.x (carried forward)
 
 *V4.7.0 is a minor: it states the shape of an exception class and the family it takes (§8.4), and counts an inline override of an analyser as a suppression (§29.1), grounded in `kariricode/exception`, `kariricode/contract`, ADR-001 and a survey of 26 component repositories (proof checklist B13, E23 to E28). No rule is withdrawn; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
@@ -199,5 +213,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
+*KaririCode Specification **V4.8.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.8.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

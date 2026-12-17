@@ -1,6 +1,6 @@
-# KaririCode Specification V4.7.0 — Part II — Type System & Domain Modeling
+# KaririCode Specification V4.8.0 — Part II — Type System & Domain Modeling
 
-> **KaririCode Specification V4.7.0 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.8.0 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -69,6 +69,8 @@ final readonly class EmailAddress
 ```
 
 This is the ecosystem's own idiom: `kariricode/authorization` exposes `AuthorizationResult::isGranted()` the same way (§8.2).
+
+**Withers (E-084).** A wither (`withStatus()`, §16.2) builds the changed copy through the constructor, which validates it again. On a value object of many properties that costs 11 to 15 times a setter; on PHP 8.5, `clone()` with the new values costs 0.43 to 0.54 of such a wither (proof checklist B22). A component whose PHP floor is 8.5 writes the wither of a wide value object with `clone()` and the changed values, and validates only what changed; on PHP 8.4 the constructor stays.
 
 **Alternative form: property-style derivations.** When a derived value must read as a property, drop `readonly` from the *class* and declare every backed property `readonly` instead; the derivation becomes a get-only virtual hook. Immutability then rests on each property rather than on the class, so the conformance suite checks that every non-virtual property of such a VO is `readonly` (§29.2). Both forms compile and stay immutable on PHP 8.4 and 8.5.
 
@@ -146,6 +148,8 @@ The highest-leverage type rule. Where a primitive can hold invalid data, introdu
 
 **Rule.** A public method must not accept a primitive whose validity it then re-checks if a value object could carry that guarantee. Validate at the boundary, construct the type, trust it thereafter. Reduces the surface for A05:2025 (Injection) and A10:2025 (mishandled edges). Invariants stated this way are verified by property-based tests (§19.3).
 
+**What it costs (E-086).** Measured, the value object that carries a validated address costs 9 to 10% more instructions than the string, about 140 ns per value, against about 1 µs for the validation both designs need (proof checklist B24).
+
 ## 7. Aggregates & Consistency Boundaries  *(resolves E-020)*
 
 When invariants span multiple entities, cluster them into an **Aggregate** with a single **Aggregate Root** (Evans; Vernon).
@@ -205,6 +209,8 @@ KaririCode does not pick a single error mechanism; it uses the **hybrid the ecos
 | **Infrastructure fault** | DB down, timeout, network | **Throw**; handle at the edge with retry / CircuitBreaker |
 
 **The rule that removes the ambiguity:** if the caller *can and should* check a precondition first (a `canX()` exists), violating it is a **bug → throw**. If "failure" is a normal branch the caller must handle on every call (validation, authz, declined payment, optimistic-lock conflict), return a **domain Result object**.
+
+**The cost agrees (E-085).** A thrown failure costs about 1 to 5 µs, and more as the stack deepens, because PHP records the trace of every frame when it creates an exception: caught 10 frames up it costs 2.58 times a returned Result with OPcache and 3.47 times under the JIT, and its extra cost grows fourfold from 10 to 50 frames (proof checklist B23). An expected outcome returned as a Result is also the cheaper path. Production sets `zend.exception_ignore_args=On`, as PHP's `php.ini-production` does: it keeps arguments out of traces and lowers the cost at 50 frames by 30 to 38%.
 
 ### 8.2 Domain Result objects (the canonical mechanism)
 
@@ -479,5 +485,5 @@ Immutability (P1) removes most data races, but long-lived runtimes (coroutines a
 
 ---
 
-*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
+*KaririCode Specification **V4.8.0** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.8.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

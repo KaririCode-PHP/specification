@@ -1,12 +1,14 @@
-# KaririCode Specification V4.7.0 — Part I — Foundations
+# KaririCode Specification V4.8.0 — Part I — Foundations
 
-> **KaririCode Specification V4.7.0 · ARFA 1.3** — §1–§4: Philosophy, Literature Map, ARFA Principles, Conformance Levels. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.8.0 · ARFA 1.3** — §1–§4: Philosophy, Literature Map, ARFA Principles, Conformance Levels. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
 ## 1. Philosophy
 
 **Axiom (unchanged).** *Type-Safety > Performance Raw.* Prefer failures the compiler or a static analyzer can catch over failures that reach production.
+
+**Its price, measured (E-083).** Scalar parameter and return types cost no instructions once OPcache is on, and 21% of a call without it. A class type makes a call cost 1.38 to 2.84 times the instructions of an untyped one, about 9 ns with OPcache and 20 ns under the JIT, and a typed property write 1.37 to 5.09 times an untyped one, about 3 and 7 ns (proof checklist B21). A loop that needs those nanoseconds removes calls, never types (§13.5).
 
 Three governing maxims, in priority order:
 
@@ -18,9 +20,9 @@ Three governing maxims, in priority order:
 
 | Trade-off | Cost | Benefit | Literature |
 | --- | --- | --- | --- |
-| Immutability by default | small, workload-dependent (PHP copy-on-write softens it) | No data races, full auditability | Fowler, *Value Object* |
+| Immutability by default | an update through a wither costs 5 to 7 times a setter, 11 to 15 times for ten properties (1,150 to 4,900 more instructions); small where updates are few, as for most value objects (E-084) | No data races, full auditability | Fowler, *Value Object* |
 | Verbosity at boundaries | More code | Clarity, IDE support, illegal states excluded | Minsky; Wlaschin |
-| Domain Result objects over exceptions (for expected outcomes) | Ceremony on the happy path | A normal failure branch can't be silently dropped (A10:2025) | Wlaschin; Meyer |
+| Domain Result objects over exceptions (for expected outcomes) | Ceremony on the happy path | A normal failure branch can't be silently dropped (A10:2025); a returned failure costs a fraction of a thrown one (§8.1) | Wlaschin; Meyer |
 | Pure enums (default) | Manual DDL/serialization mapping | Identity by name; no magic values | Fowler |
 | Zero Composer deps (runtime) | Reimplementation effort | Minimal supply-chain surface (A03:2025) | OWASP Top 10:2025 |
 
@@ -42,6 +44,10 @@ Every normative concept traces to a primary source; treat the right column as ca
 | Information hiding / module decomposition criteria | David Parnas (1972) |
 | Cyclomatic complexity | Thomas McCabe (1976) |
 | Cognitive complexity | G. Ann Campbell / SonarSource (2018) |
+| Choosing a name: concepts, one word per concept, the grammar of the kind (§16.0) | Dror G. Feitelson et al., "How Developers Choose Names" (*IEEE TSE*, 2022); Florian Deissenboeck & Markus Pizka, "Concise and Consistent Naming" (*Software Quality Journal*, 2006) |
+| Linguistic antipatterns: names that contradict their declarations (§18) | Venera Arnaoudova, Massimiliano Di Penta & Giuliano Antoniol (*Empirical Software Engineering*, 2016) |
+| Reading Boolean conditions: negations, `\|\|` against `&&`, named intermediate results, confusing patterns (§25) | Aviad Baron et al. (EASE 2024); Baron & Feitelson (*Empirical Software Engineering*, 2026); Roee Cates, Nadav Yunik & Feitelson (ICPC 2021); Dan Gopstein et al., "Understanding Misunderstandings in Source Code" (ESEC/FSE 2017) |
+| Measurement bias from the environment of a run (§13.4) | Todd Mytkowicz et al., "Producing Wrong Data Without Doing Anything Obviously Wrong!" (ASPLOS 2009) |
 | Hexagonal Architecture (Ports & Adapters) → Protocol Independence (P4) | Alistair Cockburn (2005) |
 | Autonomic feedback loop (MAPE-K) → Metric-Driven Adaptive Control (P3) | IBM, *Architectural Blueprint for Autonomic Computing* (2003) |
 | Observability signals | OpenTelemetry; modern SRE practice |
@@ -96,7 +102,7 @@ Each level contains the one before (ARFA 1.3, section 6; E-060). At every level,
     "kariricode": {
       "arfa": { "version": "1.3", "level": 1 },
       "asvs": { "version": "5.0", "level": 2 },
-      "spec": "4.7.0"
+      "spec": "4.8.0"
     }
   }
 }
@@ -108,5 +114,5 @@ Each level contains the one before (ARFA 1.3, section 6; E-060). At every level,
 
 ---
 
-*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part I — Foundations. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
+*KaririCode Specification **V4.8.0** — ARFA 1.3. Module: Part I — Foundations. Part of the KaririCode Specification V4.8.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
