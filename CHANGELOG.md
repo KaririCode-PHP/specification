@@ -2,10 +2,17 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-092`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-094`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.8.1] — 2026-12-17
+
+### Specification (errata E-093, E-094)
+
+- **E-093:** KaririCode Devkit 1.9.0 is the reference toolchain: it bundles the V4.8.0 manifest, reports `KC-PERF-004` to `KC-PERF-008`, runs the proofs of the eight rules of §13.3 in its CI and accepts a complexity-baseline entry kept for a hot path only while `devkit.php` declares its lane (§13.5). `v4.7.0` and `v4.8.0` are signed tags. Proof checklist F20 is closed for §13.3 and §13.5, and what Devkit does not check yet is F22. No rule changes.
+- **E-094:** a proof workload reads what its form builds (§13.3): in Devkit's first proof of `KC-PERF-008`, OPcache removed the union of a map nothing read. No rule changes.
 
 ## [4.8.0] — 2026-12-17
 

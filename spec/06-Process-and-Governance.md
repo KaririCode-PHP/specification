@@ -1,6 +1,6 @@
-# KaririCode Specification V4.8.0 — Part VI — Process & Governance
+# KaririCode Specification V4.8.1 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.8.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.8.1 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -18,7 +18,7 @@ Score is computed from automated checks, not self-assessment (E-006).
 
 ### 29.1 Automated verification
 
-Each check keeps its Composer script name, so CI and a local run call the same thing. The script runs the KaririCode Devkit (`kcode`) command shown (E-048), with the toolchain pinned per §19.6 and the configuration committed at the repository root; Devkit 1.8.0 is the reference toolchain (E-070, E-078), and another runner conforms when the criteria hold.
+Each check keeps its Composer script name, so CI and a local run call the same thing. The script runs the KaririCode Devkit (`kcode`) command shown (E-048), with the toolchain pinned per §19.6 and the configuration committed at the repository root; Devkit 1.9.0 is the reference toolchain (E-070, E-078, E-093), and another runner conforms when the criteria hold.
 
 | Check | Command (script → Devkit) | Pass criteria |
 | --- | --- | --- |
@@ -121,12 +121,18 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.7.x
+## 33. Migration from V4.8.0
+
+*V4.8.1 is a patch: it changes no rule. Apply this step, then the carried-forward lists.*
+
+1. **Toolchain (E-093).** Move to Devkit 1.9.0, which bundles the V4.8.0 manifest, reports `KC-PERF-004` to `KC-PERF-008` and checks the `hot-path:<lane>` entries of the complexity baseline; Devkit 1.8.0 checks against V4.6.0. Pin the PHAR by its SHA-256 (§32.1): `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`, as its release publishes it.
+
+### Migration from V4.7.x (carried forward)
 
 *V4.8.0 is a minor: it measures what the readable forms of this specification cost and where that matters (§13.5), adds five rules of algorithmic cost (§13.3), asks a component on the request path for instruction lanes (§13.4), says how to choose a name (§16.0), forbids three names that contradict their declarations (§18), settles the suffix of `kariricode/contract` (§16.3), names tests one way (§19.8) and advises on conditions (§25). It is grounded in 23 preregistered experiments run on one machine and in the `src/` of 58 repositories (proof checklist B14 to B26, E29 to E36). No rule is withdrawn; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
 1. **The request path (E-078).** A component on the request path adds benchmark lanes for its hot operations to `devkit.php` under `performance.benchmarks`, commits their baseline and runs `composer perf-cachegrind`, by its next minor release.
-2. **Quadratic loops (E-080).** Fix each finding of `KC-PERF-004` to `KC-PERF-008`, or list it in the audit baseline with its reason. On 2026-12-17 the `src/` of the 58 repositories held 36 findings of `KC-PERF-007` in 11 of them and 3 of `KC-PERF-004` in 2 (proof checklist E29); `perf:audit` does not report them yet (F20).
+2. **Quadratic loops (E-080).** Fix each finding of `KC-PERF-004` to `KC-PERF-008`, or list it in the audit baseline with its reason. On 2026-12-17 the `src/` of the 58 repositories held 36 findings of `KC-PERF-007` in 11 of them and 3 of `KC-PERF-004` in 2 (proof checklist E29); `perf:audit` reports them since Devkit 1.9.0 (E-093).
 3. **Hot paths (E-079).** A method kept above a budget for a hot path cites the lane in its ADR and gives its complexity-baseline entry the reason `hot-path:<lane>`; the other forms of §13.5 need no entry.
 4. **Names (E-087 to E-089).** New names follow §16.0. Rename the 21 names that contradict their declarations and that nothing outside the component imposes, in the next major release when they belong to an `@api` type (§32.3) and at once otherwise; record beside the 16 imposed ones the interface, protocol or specification that imposes them (E32). `kariricode/contract` renames `LoggerExtendedInterface` in its next major release and deprecates the name in a minor release before it (E-088).
 5. **Abbreviations (E-090).** New names use only the forms of §31; `ct`, `tx` and `sw`, which no repository uses, leave the list.
@@ -213,5 +219,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.8.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.8.0; index: `00-README.md`.*
+*KaririCode Specification **V4.8.1** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.8.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
