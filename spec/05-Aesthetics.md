@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.2 — Part V — Aesthetics
+# KaririCode Specification V4.7.0 — Part V — Aesthetics
 
-> **KaririCode Specification V4.6.2 · ARFA 1.3** — §25–§27: Code Aesthetics, Output Aesthetics, UI Design Tokens. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.7.0 · ARFA 1.3** — §25–§27: Code Aesthetics, Output Aesthetics, UI Design Tokens. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -21,7 +21,7 @@ public function confirm(Clock $clock): void
 {
     // Guard breach is a caller bug → fail fast (§8.5); the rhythm below is the point.
     if (!$this->canConfirm()) {
-        throw new InvalidOrderState('Only draft orders can be confirmed.');
+        throw OrderNotConfirmableException::notDraft();
     }
 
     $this->status      = OrderStatus::Confirmed;
@@ -55,5 +55,5 @@ Styling is driven by **tokens**, never ad-hoc values.
 
 ---
 
-*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Part V — Aesthetics. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
+*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part V — Aesthetics. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

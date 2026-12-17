@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.2 — Part II — Type System & Domain Modeling
+# KaririCode Specification V4.7.0 — Part II — Type System & Domain Modeling
 
-> **KaririCode Specification V4.6.2 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.7.0 · ARFA 1.3** — §5–§12: Type Taxonomy, Illegal States, Aggregates, Error Handling, Serialization & Reconstitution, Enums, Property Hooks, Concurrency & State Safety. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -43,8 +43,8 @@ final readonly class EmailAddress
     private function __construct(public string $address)
     {
         if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
-            // Never echo the rejected value into the message: it is PII (§23.7).
-            throw new InvalidArgumentException('Invalid email address.');
+            // The class states the rule; the address, PII, stays out of the text (§8.4, §23.7).
+            throw InvalidEmailAddressException::notAnAddress();
         }
     }
 
@@ -78,7 +78,7 @@ final class EmailAddress
     private function __construct(public readonly string $address)
     {
         if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('Invalid email address.');
+            throw InvalidEmailAddressException::notAnAddress();
         }
     }
 
@@ -112,7 +112,7 @@ final class Order
     {
         // State-transition guard: a checkable precondition → fail fast (§8.5).
         if (!$this->canConfirm()) {
-            throw new InvalidOrderState('Only draft orders can be confirmed.');
+            throw OrderNotConfirmableException::notDraft();
         }
         $this->status = OrderStatus::Confirmed;
     }
@@ -165,7 +165,7 @@ final class ShoppingCart // Aggregate Root
     {
         // invariant enforced inside the boundary
         if ($this->totalQuantity()->plus($qty)->exceeds(Quantity::max())) {
-            throw new DomainException('Cart quantity limit exceeded.');
+            throw CartLimitExceededException::totalQuantity();
         }
         $this->lines[] = new CartLine($product, $qty);
     }
@@ -323,9 +323,26 @@ public function authorize(Identity $identity, Action $action): AuthorizationResu
 
 **Rule.** Every `catch` around a security-relevant decision resolves to the *safe* state (deny / reject / abort) and emits a security event. A `catch` that continues as if successful is a defect (conformance test, §29.2). An `Abstain` decision is **not** a grant — only an explicit `Granted` permits.
 
-### 8.4 Exception hierarchy & the PSR boundary  *(resolves E-026)*
+### 8.4 Exception hierarchy & the PSR boundary  *(resolves E-026, E-073 … E-076)*
 
-Exceptions cover breaches and faults via the existing `Contract\Exception\*` contracts: `ExceptionInterface` (base) plus `Validation`, `NotFound`, `ContainerFailure`, `Configuration`, `Protocol`, and `Runtime`. Each component allocates a numeric code sub-range (e.g., Authorization 7300–7499) documented in its ADR/SPEC.
+Exceptions cover breaches and faults via the existing `Contract\Exception\*` contracts: `ExceptionInterface` (base) and eight families, `Validation`, `NotFound`, `Protocol`, `Unauthenticated`, `PermissionDenied`, `Configuration`, `ContainerFailure` and `Runtime`, with three subfamilies of `Runtime`: `Conflict`, `ResourceExhausted` and `DeadlineExceeded` (ADR-001; `kariricode/contract` 2.14). Each component allocates a numeric code sub-range (e.g., Authorization 7300–7499) documented in its ADR/SPEC.
+
+**The family says who must act (E-075, E-076).** A family is not a label of the error: it is the answer every protocol edge gives (ADR-001, ADR-002). Seven of them are faults of the request's caller (`Category::isClientFault()` in `kariricode/exception`), which an edge answers with a 4xx, showing the message of a `Validation`, `Protocol` or `NotFound`; the others are faults of the server, answered with a generic message and a correlation ID. The family therefore follows who can fix the failure:
+
+| Who can fix it | Family |
+| --- | --- |
+| The request's caller, by changing its input, its credentials or its timing | the client fault that says how: `Validation`, `Protocol`, `NotFound`, `Unauthenticated`, `PermissionDenied`, `Conflict`, `ResourceExhausted` |
+| Time, or the dependency's operator: a dependency (a store, a broker, a server the component calls) failed, and a later call may succeed | `Runtime`, or `DeadlineExceeded` when a time budget ran out |
+| The component's operator or developer: only a change of configuration or of code fixes it | `Configuration` |
+
+- **A dependency's answer is never the caller's fault.** A component raises no client fault for what a dependency answered, whatever the dependency calls it: malformed data from a server is `Runtime` (`Protocol` is malformed data the request itself sent), a server's refusal of the component's own credentials or permissions is `Configuration`, and capacity the server lacks is `Runtime` (`ResourceExhausted` is a quota of the request's caller).
+- **Misuse is `Configuration`.** A call that breaks a component's API, such as an argument the calling code got wrong or an operation the component's own state forbids, is a defect of the calling code that only a change of that code fixes: `Configuration`, as the ecosystem's misuse exceptions are. A family of its own is an open decision (proof checklist F17). A domain guard is different: confirming an order that is no longer a draft (§8.5) is a breach the request's caller can correct, so it takes that caller's client fault.
+
+**One final class per failure (E-073, E-074).** Each failure a component raises is a `final` class on the base of its family, the bases of `kariricode/exception` (its SPEC-001, section 4) or an SPL exception that implements the family:
+
+- **Only its named constructors build it.** The constructor is private and fixes the code. Each public static named constructor is one rule the failure breaks, and its text states that rule; no named constructor takes the text, or a part of it, from its caller (`$reason`, `$rule`, `$detail`), or the caller would write the message, the class would stop stating its rules, and rejected values would reach the text (E-047).
+- **Its data is typed.** What a handler needs (an offset, a limit, an identifier) is a typed `readonly` property set when the named constructor builds the exception, never an array of context or a value parsed back out of the message.
+- **It is built where it is thrown.** `throw OrderNotConfirmableException::notDraft();` stands at the line that found the fault. PHP records the line where an exception object is created, so a method outside the exception's hierarchy that builds one, a `fail()` or `malformed()` helper, reports its own line for every failure it builds and hides at the throw site which failure it is; `kariricode/exception` reports the line that called the named constructor. Context that several throw sites share comes from a query of the thrower (`$this->position()`). An adapter that maps a caught exception at the PSR boundary below is not such a helper: it chains the caught exception as the previous one.
 
 PSR interfaces (PSR-6/16 cache, PSR-11 container, PSR-18 HTTP) throw by contract. KaririCode honors them and converts at the **edge**:
 
@@ -351,7 +368,7 @@ final class Order
     {
         // Breach of a checkable precondition = caller bug → fail fast.
         if (!$this->canConfirm()) {
-            throw new InvalidOrderState('Only draft orders can be confirmed.');
+            throw OrderNotConfirmableException::notDraft();
         }
         $this->status = OrderStatus::Confirmed;
     }
@@ -462,5 +479,5 @@ Immutability (P1) removes most data races, but long-lived runtimes (coroutines a
 
 ---
 
-*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
+*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part II — Type System & Domain Modeling. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

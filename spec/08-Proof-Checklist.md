@@ -1,12 +1,14 @@
-# KaririCode Specification V4.6.2 — Proof Checklist
+# KaririCode Specification V4.7.0 — Proof Checklist
 
-> **KaririCode Specification V4.6.2 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.7.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
 **Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
 ## Tools used for this version
+
+**V4.7.0.** `tools/verify.py` and `tools/manifest.py` (Python 3.13); `tools/php_snippets.py` on PHP 8.4.28; markdownlint-cli2 0.23.2. Row B13 ran a probe on PHP 8.4.28. Rows E23 to E28 read the `src/` of 26 KaririCode-PHP repositories at their default branches on 2026-12-17 with a Python script over `git show` (async, async-primitives, cache, circuit-breaker, configurator, container, contract, data-structure, database, dependency-injection, devkit, dotenv, error-handling, event-dispatcher, eventloop, exception, framework, logging, nosql, observability, queue, rate-limiter, runtime, serializer, template, tenancy), and ran `kariricode/exception` 2.1.11 and the `CircuitBreakerConfig` of `kariricode/circuit-breaker`, as its default branch has it (`c6ac1c2`), on the exceptions of `kariricode/redis`. Six PHP examples changed (A5).
 
 **V4.6.1.** `tools/verify.py` and `tools/manifest.py` (Python 3.12); GitHub's verification of the `v4.6.0` tag object (`b81c41e`, verified, reason `valid`); KaririCode Devkit 1.8.0 (`kcode.phar`, SHA-256 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`, as its release publishes it) run with `spec:check` and `perf:audit` over the 49 KaririCode-PHP libraries at their default branches on 2026-12-11, with the workflows, `composer.json` and `devkit.lock` read by a Python script. No PHP example changed (A0).
 
@@ -18,7 +20,7 @@
 
 **V4.3.3, carried forward.** PHP **8.4.23** and **8.5.8** (`php -l` plus execution, through `tools/php_snippets.py`); PHP-CS-Fixer 3.95.27 (`@PER-CS`); markdownlint-cli2 0.23.2, the version bundled by the pinned CI action; actionlint 1.7.12; zizmor 1.30.1; cffconvert 2.0.0; the EditorConfig cores for Python and JavaScript (3.0.2); Python 3.9 to 3.13 (through uv) for `tools/verify.py`.
 
-Sections A to E record what V4.3.3 verified; the historical byte comparison in A0 ends at V4.6.1. E-072 changes one PHP example in the specification and adds two companion examples for ARFA. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)* or *(V4.6.1)* were added by that version.
+Sections A to E record what V4.3.3 verified; the historical byte comparison in A0 ends at V4.6.1. E-072 changes one PHP example in the specification and adds two companion examples for ARFA; E-073 changes six. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)*, *(V4.6.1)* or *(V4.7.0)* were added by that version.
 
 ## A. PHP examples: compiled, not just read
 
@@ -29,6 +31,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | A2 | Two V4.3.2 examples (§5.2, §8.2) did not compile: *"Hooked properties cannot be readonly"* | `php -l` on both versions; fixed by E-040 | ✅ |
 | A3 | The §8.2 implementation links against the interface the spec itself defines | autoloading between examples in `tools/php_snippets.py` | ✅ |
 | A4 | The spec's PHP follows PER Coding Style | PHP-CS-Fixer `@PER-CS`: `fn (` and the missing blank line after `namespace` were real and are fixed (E-046). Its one remaining suggestion, removing the blank line between attributed parameters, is allowed by PER-CS 3.1 (section 12.2); the tool implements 3.0 | ✅ / ⚖️ |
+| A5 | *(V4.7.0)* The six examples that threw with the message at the throw site, or an SPL exception without a family, throw through a named constructor (§5.2 twice, §5.3, §7, §8.5, §25), and all 14 examples still compile, link and load | `tools/php_snippets.py` on PHP 8.4.28; CI repeats it on PHP 8.4 and 8.5 | ✅ |
 
 ## B. Runtime behavior behind the rules (PHP 8.4.23 and 8.5.8)
 
@@ -46,6 +49,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | B10 | *(V4.6.0)* `KC-PERF-002` (§13.3): an array rebuilt by `array_merge()` on each iteration grows quadratically; merging the parts once, linearly | same run: 3 variants; exponents 1.932 to 1.984 flagged, 0.972 to 1.011 remedy | ✅ |
 | B11 | *(V4.6.0)* `KC-PERF-003` (§13.3): a queue drained by `array_shift()` grows quadratically; an index that moves forward, linearly | same run: 4 variants; exponents 1.939 to 1.994 flagged, 0.995 to 1.000 remedy | ✅ |
 | B12 | *(V4.6.0)* An enabled PCOV turns the JIT off with no more than a startup warning (§13.4) | PHP 8.4.21 with PCOV loaded, OPcache and `opcache.jit=tracing`: with `pcov.enabled=1`, the warning "JIT is incompatible with third party extensions that override zend_execute_ex(). JIT disabled." and `opcache_get_status()['jit']['on']` false; with `pcov.enabled=0`, true | ✅ |
+| B13 | *(V4.7.0)* PHP records the line where an exception object is created, not the line of its `throw` (§8.4, E-074) | a probe on PHP 8.4.28: two methods that throw what one private helper built both report the helper's line; the PHP manual, `Exception::getLine()`: the line number where the exception was created | ✅ |
 
 ## C. Repository and CI: audited with specialized tools
 
@@ -118,6 +122,12 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | E20 | *(V4.6.0)* The `src/` of the 51 KaririCode-PHP repositories that keep a `devkit.php`, Devkit excluded: 2,933 files, all parsed, and 9 findings in 4 repositories: `kariricode/query` 6 and `kariricode/orm` 1 (`KC-PERF-002`), `kariricode/async` 1 and `kariricode/eventloop` 1 (`KC-PERF-003`); no `KC-PERF-001` | Devkit 1.7.0's scanner at the default branches, 2026-12-11 | 🧩 |
 | E21 | *(V4.6.0)* Four components state the time of their work in their README, each naming its measurement: `kariricode/class-discovery`, `kariricode/dependency-injection`, `kariricode/observability` and `kariricode/parser`; only the parser gates its instructions (E19). A time moves from run to run: by ±20% between the parser's rounds, and by up to a quarter between observability's runs, as its README states | the READMEs at the default branches, 2026-12-11; parser ADR-021 | 🧩 |
 | E22 | *(V4.6.1)* Devkit 1.8.0 bundles the V4.6.0 manifest, and Devkit 1.7.0 the V4.5.0 one. Over the 49 KaririCode-PHP libraries, `spec:check` of Devkit 1.8.0 passes in 28, while a committed `devkit.lock`, a timeout on every job, installs without scripts and plugins, and `perf:audit` in CI are each found in 1; `perf:audit` finds the 9 findings of E20 | Devkit's CHANGELOG for 1.7.0 and 1.8.0; the survey of 2026-12-11 (tools, above) | 🧩 |
+| E23 | *(V4.7.0)* Of the 157 exception classes in the `src/` of the 26 repositories, 27 classes in 16 repositories have 43 named constructors that take the message or a part of it (`$reason`, `$rule`, `$detail`, `$message`, …): `kariricode/async`, `async-primitives`, `cache`, `circuit-breaker`, `configurator`, `dependency-injection`, `devkit`, `dotenv`, `eventloop`, `logging`, `nosql`, `observability`, `queue`, `runtime`, `serializer` and `template` | survey of the repositories, 2026-12-17 (tools, above) | 🧩 |
+| E24 | *(V4.7.0)* 26 methods outside an exception's hierarchy return an exception, in 6 repositories. 17 are adapters that map an error a driver raised or answered, which §8.4 allows: the converters of `kariricode/database` and the `Failures` of `kariricode/nosql`. 9 are helpers that E-074 removes, in `kariricode/nosql` (3), `circuit-breaker` (2), `serializer` (2), `devkit` (1) and `template` (1), such as `CsvReader::malformed()` | same survey | 🧩 |
+| E25 | *(V4.7.0)* `Category::of()` and `Failure::of()` of `kariricode/exception` 2.1.11 on the exceptions of `kariricode/redis` before its ADR-027: a malformed frame and a reply over a limit read `PROTOCOL`, and a NaN argument and a refused command name `VALIDATION`, client faults whose text an edge shows; an invalid option reads `CONFIGURATION`, with the generic text. `CircuitBreakerConfig` of `kariricode/circuit-breaker`, at its defaults (`ignoreClientFaults` on), ignores the malformed frame and counts the invalid option. `kariricode/nosql`'s `UnexpectedReplyException`, raised for a reply of the wrong shape, is a `Protocol` | runs on PHP 8.4.28, 2026-12-17; the survey | 🧩 |
+| E26 | *(V4.7.0)* The misuse exceptions of the ecosystem are `Configuration`: `ChannelMisuseException`, `PromiseMisuseException` and `WorkerMisuseException` of `kariricode/async`, `LoopMisuseException` of `kariricode/eventloop` (it and `PromiseMisuseException` call each case "a bug in the calling code"), `SerializerMisuseException` and `WorkerMisuseException` of `kariricode/queue` | the survey | 🧩 |
+| E27 | *(V4.7.0)* `kariricode/exception` sets one final class per failure, built by named constructors whose text states the rule (its SPEC-001, section 4, and README), and reports the line that called a named constructor of the exception's hierarchy (section 2.1). The docblocks of `kariricode/contract` 2.16.1: `Runtime` is a store, a peer or a dependency that did not answer as expected; capacity the server lacks is `Runtime`, not `ResourceExhausted`; `Conflict` is a race lost to another writer; `Validation` is input the caller supplied | the source of both packages at their default branches, 2026-12-17 | 🧩 |
+| E28 | *(V4.7.0)* The `src/` of 22 of the 26 repositories holds 156 inline `@var` tags before a statement (in 19 of them), 45 `@psalm-suppress` and 1 `@phpstan-ignore`; some `@var` tags give the type argument of a `new`, which PHP cannot write. PHPStan 2.3.7 tells a coding agent to add no `@phpstan-ignore` comment or baseline entry, to use no `assert()` or inline `@var` to override its inferred type, and to add no cast to silence an error | the survey; PHPStan 2.3.7, `src/Command/AnalyseCommand.php` | 🧩 / 🔎 |
 
 ## F. Still open
 
@@ -137,14 +147,21 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | F12 | The components adopt the documentation standard and the tiers (§33) | from E14 to E17: examples that run in 1 component, tiers on every type in 1, a *Limits* section in 1, a *Compatibility* section in none, fences with a language in 335 of 394 | ⚠️ |
 | F13 | The components adopt §13.3 and §13.4 (§33) | from E19 to E21: 9 findings in 4 components to fix or list in a baseline; of the 4 components that state times, only the parser gates its instructions, through its own scripts | ⚠️ |
 | F14 | Devkit reads the rules of §13.3 and §13.4 from `manifest.json` | Devkit 1.7.0 bundles the V4.5.0 manifest and keeps the three rules and the gate's defaults in its own code; checking them against `rules.performance` is a Devkit follow-up, as F6 is | ⚠️ |
-| F15 | V4.6.2 is a release candidate | the author's review and the signed `v4.6.2` tag come before it is final | ⚠️ |
+| F15 | V4.7.0 is a release candidate | the author's review and the signed `v4.7.0` tag come before it is final; V4.6.1 and V4.6.2 were not tagged | ⚠️ |
+| F16 | The components adopt §8.4 and E-077 (§33) | from E23 to E28: 43 named constructors that take a text in 16 repositories, 9 helpers that build an exception in 5, `kariricode/nosql`'s `UnexpectedReplyException` in a client-fault family, and the inline overrides of 22 repositories to fix or explain; the examples of `kariricode/exception`'s README, whose classes declare no private constructor | ⚠️ |
+| F17 | A family of its own for a misuse of a component's API | an author decision: `Configuration` gives the right answer at the edges (500, a generic message, dead letters at once), but a circuit breaker counts it as a failure of the dependency (E25, E26); a family would change `kariricode/contract`, `kariricode/exception` and every protocol package | ⚠️ |
+| F18 | Devkit checks §8.4 and E-077 | Devkit 1.8.0 bundles the V4.6.0 manifest and checks neither the shape nor the family of an exception, nor inline overrides; the conformance tests of `kariricode/redis` (its ADR-027) are a model; a Devkit follow-up, as F6 and F14 are | ⚠️ |
 
-## Final verdict (V4.6.2)
+## Final verdict (V4.7.0)
+
+V4.7.0 gives an exception the same treatment the earlier versions gave examples, documentation and performance: what the ecosystem already does, written down and checked. The shape it states is the one `kariricode/exception` sets (E27): one final class per failure, built only by named constructors whose text states the rule, its data typed, built where it is thrown, because PHP records the line of creation (B13). The family is the answer every edge gives, so it follows who can fix the failure, and a dependency's answer is never the caller's fault: measured, the other reading made a malformed reply from a server a client fault, which ADR-001 answers with a 400 and its message, and hid it from a circuit breaker (E25). A misuse takes `Configuration`, as six ecosystem classes already do (E26), and an inline override of an analyser is a suppression, as PHPStan itself tells agents (E28). Six examples changed and all 14 compile and load (A5). Still open: the author's review and the signed tag (F15), the components' adoption, listed (F16), a family of its own for misuse (F17) and the Devkit checks (F18).
+
+## Previous verdict (V4.6.2)
 
 The executable attribute checks cover the three revised examples. The
 candidate still requires author review and a signed tag (F15).
 
-## Previous verdict (V4.6.1)
+### Final verdict (V4.6.1, carried forward)
 
 V4.6.1 changes no rule. It names Devkit 1.8.0, the release that holds a component to V4.6.0, as the reference toolchain, and records the signed `v4.6.0` tag (E-070). The survey behind E22 shows why the toolchain alone is not enough: `spec:check` passes in 28 of the 49 libraries, while the controls of §32.1 and §19.6 that it does not read are missing in 48. Still open: the author's review and the signed `v4.6.1` tag (F15).
 
@@ -162,5 +179,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
+*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

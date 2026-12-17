@@ -54,47 +54,47 @@
     },
     "kariricode": {
       "title": "KaririCode Specification",
-      "version": "4.6.2",
+      "version": "4.7.0",
       "status": "release-candidate",
-      "date": "2026-12-15",
+      "date": "2026-12-17",
       "arfa": "1.3",
       "license": "MIT",
       "documents": [
         {
           "path": "spec/00-README.md",
-          "sha256": "f3f3b1f2a45312420fa54981a4305bf3a2b2ba6908739c4a0c7ae73bdf53a502"
+          "sha256": "3b4e1dd89c32be8394020f959460e8355d0b4663fb70caad004fd7a4636fc058"
         },
         {
           "path": "spec/01-Foundations.md",
-          "sha256": "62c550bea69536b7eb5d6dc0133bbbfeb386e4a521736d34b565b86106db69dc"
+          "sha256": "062b19ed7a42317431a63b28a17d5606963bd681c0fd1c8c0d0443ec9bd8cbb8"
         },
         {
           "path": "spec/02-Type-System-and-Domain-Modeling.md",
-          "sha256": "3aa2999ee0e81df3b3f7f834a8f72711c1c9cb8addaf2693518197e66ed421b6"
+          "sha256": "9c04bcc15b1cf48fda616b23a7d50ec3dcfa839c824754794c508a824c85592d"
         },
         {
           "path": "spec/03-Code-Standardization.md",
-          "sha256": "49531350c2eb498129df9e72cec19e345e651bd30891d170c0f773827ea4ecbb"
+          "sha256": "643d5a245a672a1a8d25e1baa446901be874b716664df5fb3cc8e66ae85386a5"
         },
         {
           "path": "spec/04-Security.md",
-          "sha256": "52a1c11f0d9d11d8330727606b0f96b75e2bdd053bfbcc1fe258b92c0b2c0447"
+          "sha256": "568f859b5f2ac7b6234f333524137a9e9cbcf6b1b901491d15c6555e2873cbc2"
         },
         {
           "path": "spec/05-Aesthetics.md",
-          "sha256": "0dbdb2d03887be63d31e84e78cdbef5790cbb8c66763d9e140a99a871b1e102b"
+          "sha256": "42ee0fb148c656255baab3c18166a0da62427dba6e8a443a6f84e73bce576722"
         },
         {
           "path": "spec/06-Process-and-Governance.md",
-          "sha256": "fee8db126134c71e8c46cfc64f4d256b2f0426b54d8a093d9b989e120e8fc366"
+          "sha256": "9f07fcf43767e325839fbcc4f2674147a00f546a1a79819c74bbe6451a87980c"
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "5bf0e3fde44e526d6fb21c330d2da5c545fd56b0b67cd0d900926f5ac931ab60"
+          "sha256": "37ceccf9c23c27caa2a64bc6a36a99413acb22e6a1136081a2e1f6ebcc077848"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
-          "sha256": "bf88b4cb76f6def9aad13dd39cdf84d9baf1df52d0335d328b1dc8922e900c7c"
+          "sha256": "ebba67317b575192977550818ca56e4da34e46ea5e1123a240b47ca620c27686"
         }
       ]
     }
