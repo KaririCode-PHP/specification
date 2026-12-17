@@ -1,6 +1,6 @@
-# KaririCode Specification V4.8.0 — Part III — Code Standardization
+# KaririCode Specification V4.8.1 — Part III — Code Standardization
 
-> **KaririCode Specification V4.8.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.8.1 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -50,10 +50,10 @@ A loop can pass every budget above and still cost the square of its data. Eight 
 | `KC-PERF-008` | rebuilds an array with the union operator, `$a = $a + [...]` | `$a[$k] = $v` for a new key; test `array_key_exists()` first to keep an existing value, as the union does |
 
 - **Scope.** A loop is its body and, for `while` and `do`, its condition; a closure, an arrow function, a function or a class declared in it is not. A rule follows an array by its access path only, a variable or a property of `$this`, so a finding never rests on a guess about aliasing. `KC-PERF-001` skips an array that a statement of the body sets to a value that does not read it, such as `$seen = [];`: the array starts again on each iteration.
-- **A rule needs a proof.** A form becomes a rule only with two workloads, the form it flags and the remedy, whose instructions are counted as §13.4 counts them at n, 2n and 4n, in the modes `plain`, `opcache` and `jit`, with PHP run without its configuration files (`php -n`) and the cycle collector off. At both doublings `log2(count(2n) / count(n))` is **≥ 1.8** for the flagged form and **≤ 1.2** for the remedy. CI repeats the proof. A cost that grows by a constant factor, however large, is not a rule.
+- **A rule needs a proof.** A form becomes a rule only with two workloads, the form it flags and the remedy, whose instructions are counted as §13.4 counts them at n, 2n and 4n, in the modes `plain`, `opcache` and `jit`, with PHP run without its configuration files (`php -n`) and the cycle collector off. Each workload reads what its form builds, since OPcache removes an operator whose result is never read and the count would then measure a loop that does nothing (E-094). At both doublings `log2(count(2n) / count(n))` is **≥ 1.8** for the flagged form and **≤ 1.2** for the remedy. CI repeats the proof. A cost that grows by a constant factor, however large, is not a rule.
 - **Legacy findings.** New and modified code has no finding. A finding in existing code may be listed in a committed audit baseline, keyed `<rule>:<file>:<line>:<occurrence>`, each entry with its reason; `devkit.php` names it under `performance.audit_baseline`. The baseline only shrinks: an unlisted finding fails, and so does an entry that no finding of a scanned file matches (§13.2).
 
-The reference implementation is KaririCode Devkit's `kcode perf:audit`, which runs the proofs of `KC-PERF-001` to `KC-PERF-003` in its CI (its SPEC-015 and ADR-027); another tool conforms when it reports the same forms. `KC-PERF-004` to `KC-PERF-008` (E-080) were proved by the same method on PHP 8.4 and 8.5, with their two workloads kept as fixtures in `KaririCode-PHP/examples` (`spec-experiments/SE-14-kc-perf-candidates`); until Devkit's CI repeats those proofs and `perf:audit` reports the forms, a review checks them (proof checklist F20).
+The reference implementation is KaririCode Devkit's `kcode perf:audit`, which reports the eight forms and runs their proofs in its CI, `KC-PERF-004` to `KC-PERF-008` since Devkit 1.9.0 (its SPEC-015 and ADR-027, E-093); another tool conforms when it reports the same forms. `KC-PERF-004` to `KC-PERF-008` (E-080) were first proved on PHP 8.4 and 8.5 with the workloads kept in `KaririCode-PHP/examples` (`spec-experiments/SE-14-kc-perf-candidates`).
 
 ### 13.4 Measured performance  *(E-068)*
 
@@ -72,7 +72,7 @@ The reference implementation of the gate is `kcode perf:cachegrind`, whose evide
 
 The forms this specification asks for cost nanoseconds, which a request never notices and a loop over large data multiplies. A loop is a **hot path** when a benchmark lane of §13.4 measures it, and only there may code trade a norm for the speed the lane shows.
 
-- **Budgets.** A method may stay above a budget of §13 when splitting it would add a call per item of a hot path: an extracted method costs about 10 ns per call with OPcache and 4 ns under the JIT, 2.7 and 3.1 times the instructions of a tight loop's own work, and each further level multiplies the pass by 1.6 to 1.8 (proof checklist B17). Its ADR names the lane, and its entry in the complexity baseline (§13.2) gives the reason `hot-path:<lane>`; the entry lives as long as the lane.
+- **Budgets.** A method may stay above a budget of §13 when splitting it would add a call per item of a hot path: an extracted method costs about 10 ns per call with OPcache and 4 ns under the JIT, 2.7 and 3.1 times the instructions of a tight loop's own work, and each further level multiplies the pass by 1.6 to 1.8 (proof checklist B17). Its ADR names the lane, and its entry in the complexity baseline (§13.2) gives the reason `hot-path:<lane>`; the entry lives as long as the lane, and Devkit's `kcode complexity` fails it once `devkit.php` no longer declares the lane (E-093).
 - **Forms.** In a hot path, code prefers the forms below. Each costs what the table shows against the form it replaces, measured on PHP 8.4 in time, with OPcache and under the JIT:
 
 | In a hot path, write | Instead of | Cost of the form replaced | Evidence |
@@ -333,5 +333,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.8.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.8.0; index: `00-README.md`.*
+*KaririCode Specification **V4.8.1** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.8.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
