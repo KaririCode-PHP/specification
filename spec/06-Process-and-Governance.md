@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.2 — Part VI — Process & Governance
+# KaririCode Specification V4.7.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.6.2 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.7.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -22,7 +22,7 @@ Each check keeps its Composer script name, so CI and a local run call the same t
 
 | Check | Command (script → Devkit) | Pass criteria |
 | --- | --- | --- |
-| Static analysis | `composer phpstan` → `kcode run phpstan analyse` | `level: max` over `src` (`tests` and `phpstan-strict-rules` recommended); zero errors; no baseline |
+| Static analysis | `composer phpstan` → `kcode run phpstan analyse` | `level: max` over `src` (`tests` and `phpstan-strict-rules` recommended); zero errors; no baseline; no inline override (`@phpstan-ignore`, `@var` on an expression, `assert()` or a cast written to silence a finding) unless a documented tool limitation, named beside it, requires it (§8.6) |
 | Code style | `composer cs-check` → `kcode cs:fix --check` | PHP-CS-Fixer `@PER-CS3x0`, the newest numbered PER-CS set it ships (none exists for 3.1 yet; §25 settles any difference, and the deprecated name `@PER-CS3.0` is accepted while the tool keeps it); zero files to fix |
 | Complexity | `composer complexity` → `kcode complexity`, plus PHPStan's cognitive-complexity rule | within budgets, counted per §13.1; legacy baseline per §13.2 |
 | Algorithmic cost | `composer perf-audit` → `kcode perf:audit` | no finding of §13.3 outside the audit baseline, and no stale entry |
@@ -31,12 +31,12 @@ Each check keeps its Composer script name, so CI and a local run call the same t
 | Coverage | `kcode test --coverage` (PCOV or Xdebug) | the floors of §19.5, read from the coverage report |
 | Mutation | `composer mutation` → `kcode run infection` | MSI ≥ 80% and covered-code MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace |
 | Conformance | `composer test-conformance` → `kcode test --testsuite=conformance` | all rules pass (§29.2) |
-| Type coverage | `composer psalm` → `kcode run psalm` | `errorLevel="1"`, zero errors, no baseline; an issue type is suppressed in `psalm.xml` only for a documented tool limitation |
+| Type coverage | `composer psalm` → `kcode run psalm` | `errorLevel="1"`, zero errors, no baseline; an issue type is suppressed in `psalm.xml`, or a finding inline (`@psalm-suppress`, `@var` on an expression), only for a documented tool limitation |
 | Security | `composer security` → `kcode security:scan` and `kcode secret:scan` | the gate of §24 ends `passed` (§24.1) |
 
 ### 29.2 Conformance test rules
 
-No serialization methods on domain objects; no `fromArray()`/setters on domain objects (reconstitution via Hydrator only, §9.2); no `Interface` suffix on capability interfaces (sanctioned base/root contracts per §16.3 are exempt; vendor `Psr\*` interfaces are ignored; suffixed `KaririCode\Contract\*` interfaces are reported, not failed, pending E-043); no hooks on readonly properties or in readonly classes (§11); every backed property of a non-readonly VO is `readonly` (§5.2); no zero-argument `getX()` accessors or `setX()` mutators over stored state (§18); no `Manager`/`Helper`/`Util`; no magic methods; no exceptions for expected validation/authz outcomes (use domain Result objects); no fail-open `catch` on security paths; no mutable `static`/global state; no primitive obsession on public APIs; inheritance depth ≤ 2; complexity within budgets; connascence across package APIs limited to Name/Type; every public type carries one tier and `@api` signatures expose only `@api` types (§32.3); all ADR/SPEC references intact.
+No serialization methods on domain objects; no `fromArray()`/setters on domain objects (reconstitution via Hydrator only, §9.2); no `Interface` suffix on capability interfaces (sanctioned base/root contracts per §16.3 are exempt; vendor `Psr\*` interfaces are ignored; suffixed `KaririCode\Contract\*` interfaces are reported, not failed, pending E-043); no hooks on readonly properties or in readonly classes (§11); every backed property of a non-readonly VO is `readonly` (§5.2); no zero-argument `getX()` accessors or `setX()` mutators over stored state (§18); no `Manager`/`Helper`/`Util`; no magic methods; no exceptions for expected validation/authz outcomes (use domain Result objects); every exception a `final` class built only by its named constructors, with a private constructor, one code and no named constructor that takes its text, and no method outside an exception's hierarchy that returns one (§8.4); no client-fault family on what a dependency answered, checked through `Category::of()` where a component calls a dependency (§8.4); no fail-open `catch` on security paths; no mutable `static`/global state; no primitive obsession on public APIs; inheritance depth ≤ 2; complexity within budgets; connascence across package APIs limited to Name/Type; every public type carries one tier and `@api` signatures expose only `@api` types (§32.3); all ADR/SPEC references intact.
 
 ### 29.3 Production-readiness gates
 
@@ -51,7 +51,7 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V460` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V470` for this version), written from measured runs:
 
 - **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
@@ -119,7 +119,17 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.6.0
+## 33. Migration from V4.6.x
+
+*V4.7.0 is a minor: it states the shape of an exception class and the family it takes (§8.4), and counts an inline override of an analyser as a suppression (§29.1), grounded in `kariricode/exception`, `kariricode/contract`, ADR-001 and a survey of 26 component repositories (proof checklist B13, E23 to E28). No rule is withdrawn; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **One class per failure (E-073).** Split each exception class whose named constructors take a text into one `final` class per failure; make its constructor private; move what a handler reads into typed properties. On 2026-12-17, 43 named constructors in 27 classes of 16 repositories took a text (proof checklist E23).
+2. **Built at the throw site (E-074).** Replace each method outside an exception's hierarchy that returns an exception with a named constructor called where the exception is thrown; an adapter that maps a caught exception and chains it stays (§8.4). The survey found 9 such helpers in 5 repositories, besides 17 adapters, which stay (E24).
+3. **Families (E-075, E-076).** Read each exception against the table of §8.4. An exception of a client-fault family that a dependency's answer raises moves to `Runtime`, `DeadlineExceeded` or `Configuration`; `kariricode/nosql`'s `UnexpectedReplyException`, a `Protocol`, is one (E25). `Category::of()` reads `Configuration` before every client fault, and `DeadlineExceeded` and `Runtime` before `Unauthenticated`, `PermissionDenied`, `NotFound`, `Protocol` and `Validation`, so a minor release adds the interface of the new family and keeps the base: the edge's answer changes, and a `catch` of the old base keeps working (ADR-002, decision 3). A `Conflict` or `ResourceExhausted` that should be `Runtime` waits for the next major, which also moves the others to their new base. A misuse stays `Configuration` (E26).
+4. **Inline overrides (E-077).** Remove each `@phpstan-ignore`, `@psalm-suppress`, inline `@var`, `assert()` or cast that silences a finding, by fixing the type at its source (a typed return, a checked decode), or name beside it the tool limitation it works around; a type argument at `new`, which PHP cannot write, is one. The survey counted 156 inline `@var` tags before a statement, 45 `@psalm-suppress` and 1 `@phpstan-ignore` in the `src/` of 22 repositories (E28).
+5. **Quality record.** Write `docs/quality/QD-V470-COMPLIANCE.md` for the next release.
+
+### Migration from V4.6.0 (carried forward)
 
 *V4.6.2 is a patch: it changes no rule. Apply this step, then the carried-forward lists.*
 
@@ -189,5 +199,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
+*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

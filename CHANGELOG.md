@@ -2,10 +2,21 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-072`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-077`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.7.0] — 2026-12-17
+
+### Specification (errata E-073 … E-077)
+
+- **E-073:** §8.4 states the shape of an exception class: one `final` class per failure, on the base of its family; a private constructor that fixes the code; one named constructor per rule, with a fixed text and no parameter that carries text; the failure's data in typed `readonly` properties. The examples of §5.2, §5.3, §7, §8.5 and §25 throw through a named constructor instead of writing the message at the throw site.
+- **E-074:** an exception is built where it is thrown. PHP records the line where an exception is created, so a helper outside the exception's hierarchy reports its own line for every failure it builds; an adapter that maps and chains a caught exception at the PSR boundary is not one.
+- **E-075:** §8.4 lists the eight families and three subfamilies of `kariricode/contract` 2.14 and chooses the family by who can fix the failure, since each family is the answer every edge gives (ADR-001). A component raises no client fault for what a dependency answered: a malformed reply is `Runtime`, a refusal of the component's own credentials `Configuration`, a server out of capacity `Runtime`.
+- **E-076:** a misuse of a component's API is `Configuration`, as the ecosystem's six `*MisuseException` classes are; a family of its own is an open decision (proof checklist F17).
+- **E-077:** an inline override of an analyser (`@phpstan-ignore`, `@psalm-suppress`, an `@var` on an expression, an `assert()` or a cast that silences a finding) is a suppression, allowed only for a documented tool limitation named beside it (§29.1).
+- §18 lists four antipatterns, §29.2 checks the shape and the families, and §33 says how a component migrates, a released exception included. ARFA remains at 1.3.
 
 ## [4.6.2] — 2026-12-15
 

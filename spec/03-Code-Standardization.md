@@ -1,6 +1,6 @@
-# KaririCode Specification V4.6.2 — Part III — Code Standardization
+# KaririCode Specification V4.7.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.6.2 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.7.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -219,6 +219,10 @@ Zero tolerance; validated by conformance tests (§29.2).
 | Primitive obsession | illegal states representable | value objects (§6) |
 | Magic numbers / string flags | Connascence of Meaning (§15) | typed constants / enums |
 | Exceptions for **expected** outcomes (validation, authz, declined payment) | hides a normal branch the caller must handle | domain Result object (§8.2) — *not* for state-guard breaches/infra, which throw (§8.1) |
+| A named constructor that takes the message (`$reason`, `$rule`, `$detail`) | the caller writes the text: the class stops stating its rules, and rejected values reach the message (E-047) | one named constructor per rule, with a fixed text (§8.4) |
+| An exception built by a method outside its hierarchy (`private function malformed(): FrameException`) | every failure it builds reports that method's line, and the throw site hides which failure it is | a named constructor called at the throw site (§8.4) |
+| A client-fault family for what a dependency answered | an edge answers a fault of the server with a 4xx and shows its message; a circuit breaker does not count it | `Runtime`, `DeadlineExceeded` or `Configuration` (§8.4) |
+| An inline override that silences an analyser (`@var` on an expression, `assert()`, a cast) | hides the defect the finding names, as a baseline would | fix the type at its source; a documented tool limitation only (§29.1) |
 | `catch` that fails open | A10:2025 vulnerability | fail closed (§8.3) |
 | Mutable `static`/global state | cross-request/coroutine leak at levels 2 and 3 (A01) | request/coroutine-scoped state via container (§12) |
 | Hardcoded secrets | A03/A04:2025 | Dotenv / secret store (§23.5) |
@@ -263,5 +267,5 @@ New and modified code must meet §19.3–19.5 immediately. Legacy components get
 
 ---
 
-*KaririCode Specification **V4.6.2** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.6.2; index: `00-README.md`.*
+*KaririCode Specification **V4.7.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.7.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
