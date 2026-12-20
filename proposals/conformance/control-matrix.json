@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "0.1",
+  "status": "proposal",
+  "default": "required",
+  "profiles": {
+    "component": {
+      "dependencyAudit": "required",
+      "sbom": "required",
+      "secretScan": "required",
+      "behavioralEvidence": "required",
+      "rootQuality": "required",
+      "arfa": "required",
+      "asvs": "required"
+    },
+    "application": {
+      "dependencyAudit": "required",
+      "sbom": "required",
+      "secretScan": "required",
+      "behavioralEvidence": "required",
+      "rootQuality": "required",
+      "arfa": "required",
+      "asvs": "required"
+    },
+    "educational": {
+      "dependencyAudit": "required",
+      "sbom": "required",
+      "secretScan": "required",
+      "behavioralEvidence": "required",
+      "rootQuality": "required",
+      "arfa": "review-required",
+      "asvs": "review-required"
+    },
+    "laboratory": {
+      "dependencyAudit": "required",
+      "sbom": "required",
+      "secretScan": "required",
+      "behavioralEvidence": "required",
+      "rootQuality": "required",
+      "arfa": "review-required",
+      "asvs": "review-required"
+    },
+    "comparator": {
+      "dependencyAudit": "required",
+      "sbom": "required",
+      "secretScan": "required",
+      "behavioralEvidence": "required",
+      "rootQuality": "review-required",
+      "arfa": "review-required",
+      "asvs": "review-required"
+    },
+    "legacy-fixture": {
+      "dependencyAudit": "required",
+      "sbom": "required",
+      "secretScan": "required",
+      "behavioralEvidence": "required",
+      "rootQuality": "review-required",
+      "arfa": "review-required",
+      "asvs": "review-required"
+    }
+  },
+  "semantics": {
+    "review-required": "Blocks admission until independently reviewed applicability and evidence are available; never implies exemption.",
+    "required": "Missing or failed evidence blocks admission."
+  }
+}
