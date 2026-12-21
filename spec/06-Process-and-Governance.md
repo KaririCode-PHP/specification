@@ -1,6 +1,6 @@
-# KaririCode Specification V4.8.1 — Part VI — Process & Governance
+# KaririCode Specification V4.9.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.8.1 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.9.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -51,7 +51,7 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V480` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V490` for this version), written from measured runs:
 
 - **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
@@ -73,6 +73,18 @@ Property hooks (computed/validation only, non-readonly properties only); asymmet
 - **`Contract` package** also provides the cross-cutting abstractions used by the rules above: the domain Result types (`Result\ValidationResult`, `SanitizationResult`, `TransformationResult`) and an *optional* functional `Result\Result` (§8.6); the `Exception\*` hierarchy (§8.4); `SerializableData`; the `Hydrator` contract (§9.2); `Clock`, `RandomBytes`, and `ContextStorage` (§12, §19.2).
 - **Project structure:** `src/{Contract,ValueObject,Core,Configuration,Exception,Event,Integration,Provider}`, `tests/{Unit,Integration,Conformance}`, plus `composer.json`, `composer.lock`, `devkit.php`, `devkit.lock`, `phpunit.xml.dist`, `phpstan.neon`, `psalm.xml`, `.php-cs-fixer.dist.php`, `infection.json5` (or `infection.json.dist`), `tools/complexity-baseline.json`, the baselines of §13.3 and §13.4 when there are any, `README.md`, `SECURITY.md`, `LICENSE` and `docs/quality/`. The generated `.kcode/` (the provisioned toolchain) is not committed.
 - **Accepted abbreviations** (do not expand; E-090): the forms used in three or more of the ecosystem's repositories, `id`, `ids`, `max`, `min`, `config`, `param`, `params`, `args`, `meta`, `info`, `ref`, `ns`, `col`, `db`, `doc`, `regex`, `expr`, `env`, `var`, `dir`, `auth`, `exec`, `sub`, `hex`, `prev`, `desc` and `eq`; `conn`, `cmd` and `ctx`; `i` and `j` for loop counters, `_` for an ignored value, `e` for a caught exception, and `a` and `b` for the two sides of a comparison. Every other word is written out (§16.0).
+
+### 31.1 Component configuration  *(NEW, E-095)*
+
+`kariricode/contract` defines what a `Configuration\ConfigProvider` returns and the layer its defaults take (SPEC-001 of that package). This section says what a component owes once an application configures it, through a provider or through its container.
+
+- **Who declares configuration.** A component implements `ConfigProvider` when it relies on the builder to supply its defaults and to check the types of its keys. A component that turns its section into a typed settings object and refuses a wrong key there, or that is built from constructor arguments, declares none: a provider that only repeats those defaults is a second source for them.
+- **One owner for each namespace.** A top-level key belongs to one component. A builder refuses a second provider of the same key.
+- **One source for each default.** The code that reads a setting and `defaults()` take its default from the same constant or object. A test builds the component without any configuration and with the provider's defaults, and gets the same settings.
+- **Absent is not wrong.** An absent optional setting or collaborator takes its default. A present one that is wrong is refused with a `Configuration` failure (§8.4): a value of another type, a value outside its closed set, or a container entry that is not the contract its identifier names. Falling back to the default there hides the operator's error, and the component runs with a behaviour nobody chose (§20).
+- **What the refusal says.** It names the key or the identifier and the type it expects, and never the value (§23.6).
+- **Secrets have no default.** A missing secret stops the build.
+- **Three kinds of evidence, none of which stands for another.** *Declaration:* the namespace, the defaults and the schema of a provider agree, which a check of the provider alone decides. *Composition:* the component boots with the components it integrates with, from one configuration, which a test that runs them decides. *Infrastructure:* it works with a real server, which only a run against one decides. A record (§29.4) names the kind it holds.
 
 ## 32. Versioning & Release Governance
 
@@ -121,7 +133,16 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.8.0
+## 33. Migration from V4.8.1
+
+*V4.9.0 is a minor: it says what a component owes its configuration (§31.1) and that a test does not copy a published type (§19.2). It is grounded in a review of the ecosystem's integrations with `kariricode/configurator` and in the lab that boots them together (proof checklist B29, E37, E38). No rule is withdrawn; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **Wrong configuration (E-095).** Look for each place that reads a setting or a container entry and falls back when its type is wrong; keep the fallback for an absent one and refuse the other with a `Configuration` failure. A configuration that the component accepted by ignoring it is refused from then on, so the CHANGELOG says so.
+2. **Defaults (E-095).** Give each default one source and add the test of §31.1.
+3. **Copied types (E-096).** Replace each copy of a type that a published KaririCode component declares by that component in `require-dev`.
+4. **Quality record.** Write `docs/quality/QD-V490-COMPLIANCE.md` for the next release.
+
+### Migration from V4.8.0 (carried forward)
 
 *V4.8.1 is a patch: it changes no rule. Apply this step, then the carried-forward lists.*
 
@@ -219,5 +240,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.8.1** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.8.1; index: `00-README.md`.*
+*KaririCode Specification **V4.9.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.9.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

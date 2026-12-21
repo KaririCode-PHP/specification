@@ -2,10 +2,18 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-094`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-096`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.9.0] — Unreleased
+
+### Specification (errata E-095, E-096)
+
+- **E-095:** §31.1, component configuration: who declares it, one owner for each namespace, one source for each default, a wrong value refused and an absent one defaulted, no value in the refusal, no default for a secret, and three kinds of evidence (declaration, composition, infrastructure) that do not stand for each other.
+- **E-096:** §19.2, a test never declares a type that another KaririCode component publishes.
+- Grounded in a review of the integrations with `kariricode/configurator` over the 38 packages Packagist serves (proof checklist B29, E37, E38). ARFA remains at 1.3.
 
 ## [4.8.1] — 2026-12-17
 

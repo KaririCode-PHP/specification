@@ -1,6 +1,6 @@
-# KaririCode Specification V4.8.1 — Part III — Code Standardization
+# KaririCode Specification V4.9.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.8.1 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.9.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -305,6 +305,8 @@ Quality is verified, not asserted (E-006). Testing is itself specified.
 
 Prefer real objects. Use a double only to cross an I/O or non-deterministic boundary (clock, network, DB, randomness). Mock **interfaces, never concrete classes**; no partial mocks of the class under test. `Clock` and `RandomBytes` abstractions in `Contract` make time and randomness injectable, hence testable (these abstractions are listed in §31).
 
+**No copy of a published type.** A test never declares an interface or a class that another KaririCode component publishes. It requires the component as a development dependency (§19.6) and uses the real type: a copy keeps passing after the original changes, and hides that the two no longer fit (E-096).
+
 ### 19.3 Property-based testing (pairs with §6)
 
 Where a value object claims an invariant ("a `Percentage` is always 0–100"), assert it with property-based tests over generated inputs, not only examples. This directly validates *make illegal states unrepresentable*.
@@ -333,5 +335,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.8.1** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.8.1; index: `00-README.md`.*
+*KaririCode Specification **V4.9.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.9.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
