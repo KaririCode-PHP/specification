@@ -7,13 +7,17 @@ correction, `E-001 … E-096`) live in [`spec/07-Changelog-and-Errata.md`](spec/
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
 
-## [4.9.0] — Unreleased
+## [4.9.0] — 2026-12-21
 
 ### Specification (errata E-095, E-096)
 
 - **E-095:** §31.1, component configuration: who declares it, one owner for each namespace, one source for each default, a wrong value refused and an absent one defaulted, no value in the refusal, no default for a secret, and three kinds of evidence (declaration, composition, infrastructure) that do not stand for each other.
 - **E-096:** §19.2, a test never declares a type that another KaririCode component publishes.
 - Grounded in a review of the integrations with `kariricode/configurator` over the 39 packages Packagist serves (proof checklist B29, E37, E38). ARFA remains at 1.3.
+
+### Repository
+
+- SECURITY.md: private vulnerability reports go to `security@kariricode.org`, and a "Policy boundaries" section states what the policy covers. The tag v4.8.2 (2026-12-20) carried only this change and has no package: its `VERSION` stayed 4.8.1, which the release workflow refuses.
 
 ## [4.8.1] — 2026-12-17
 
