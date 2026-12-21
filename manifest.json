@@ -86,15 +86,15 @@
         },
         {
           "path": "spec/06-Process-and-Governance.md",
-          "sha256": "f5f333c036eaadb22662b9a292f9f1b55ed675a7789376dd4e5054804b331366"
+          "sha256": "52443755663621f3e3be79e2c5e7519577c2264ea71567b1c8771aa037d590a1"
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "bc7de5aae7d15d87a6892f1dfb2a5c307bc5fdd95dd29174f9673acbcade7b75"
+          "sha256": "99aedd3804e0b7047c25d1e76de4d0a29a2eb2644514bd0e36d5ad8517de1b22"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
-          "sha256": "ebcabb2b9a85a0cfb21c286c5bd2e3bb7365a82321cace4ab4f2116007cbd3f0"
+          "sha256": "3a997b456b981c26311c10682861a071a0253ae8947a762746ec7cdea59f9edd"
         }
       ]
     }

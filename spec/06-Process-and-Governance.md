@@ -137,7 +137,7 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 *V4.9.0 is a minor: it says what a component owes its configuration (§31.1) and that a test does not copy a published type (§19.2). It is grounded in a review of the ecosystem's integrations with `kariricode/configurator` and in the lab that boots them together (proof checklist B29, E37, E38). No rule is withdrawn; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
-1. **Wrong configuration (E-095).** Look for each place that reads a setting or a container entry and falls back when its type is wrong; keep the fallback for an absent one and refuse the other with a `Configuration` failure. A configuration that the component accepted by ignoring it is refused from then on, so the CHANGELOG says so.
+1. **Wrong configuration (E-095).** Look for each place that reads a setting or a container entry and falls back when its type is wrong; keep the fallback for an absent one and refuse the other with a `Configuration` failure. A configuration that the component accepted by ignoring it is refused from then on: the CHANGELOG says so, and §32.3 decides the version that carries it.
 2. **Defaults (E-095).** Give each default one source and add the test of §31.1.
 3. **Copied types (E-096).** Replace each copy of a type that a published KaririCode component declares by that component in `require-dev`.
 4. **Quality record.** Write `docs/quality/QD-V490-COMPLIANCE.md` for the next release.

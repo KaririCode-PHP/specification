@@ -13,7 +13,7 @@ architecture) versions independently of the Spec; it is currently **1.3**.
 
 - **E-095:** §31.1, component configuration: who declares it, one owner for each namespace, one source for each default, a wrong value refused and an absent one defaulted, no value in the refusal, no default for a secret, and three kinds of evidence (declaration, composition, infrastructure) that do not stand for each other.
 - **E-096:** §19.2, a test never declares a type that another KaririCode component publishes.
-- Grounded in a review of the integrations with `kariricode/configurator` over the 38 packages Packagist serves (proof checklist B29, E37, E38). ARFA remains at 1.3.
+- Grounded in a review of the integrations with `kariricode/configurator` over the 39 packages Packagist serves (proof checklist B29, E37, E38). ARFA remains at 1.3.
 
 ## [4.8.1] — 2026-12-17
 
