@@ -1,6 +1,6 @@
 # Experimental ARFA evidence crosswalk
 
-This review maps the original 19 entries in the [experimental catalog](experimental-requirements.json) to candidate verification methods. It is not normative, exhaustive, independently attested, or an admission decision. The [ARFA 1.3 text](ARFA-1.3-SPECIFICATION.md) remains authoritative. The catalog still marks these entries `unmapped`; this document supplies proposed evidence requirements in the evidenceRequired field. D01 through D24 reproduce Appendix D in order. The minimum level is cumulative and capability identifies the responsible contract. A runtime claim needs all applicable checks across its components. A component observation cannot substitute for a runtime claim. Unmapped means that no trusted executable verifier has been assigned. Bind each result to the repository, revision, catalog digest, verifier digest and independently attested artifact.
+This review inventories all 43 entries in the [experimental catalog](experimental-requirements.json): 19 clause-derived entries and 24 checklist entries. The table below expands the clause-derived entries; the Appendix D routes link to each checklist predicate through its catalog ID. It is not normative, exhaustive, independently attested, or an admission decision. The [ARFA 1.3 text](ARFA-1.3-SPECIFICATION.md) remains authoritative. All 43 entries remain `unmapped`; the catalog's `evidenceRequired` states the proposed acceptance predicate, not an assigned verifier or result. D01 through D24 reproduce Appendix D in order. The minimum level is cumulative and capability identifies the responsible contract. A runtime claim needs all applicable checks across its components. A component observation cannot substitute for a runtime claim. Unmapped means that no trusted executable verifier has been assigned. Bind each result to the repository, revision, catalog digest, verifier digest and independently attested artifact.
 
 ## Subjects and existing evidence
 
@@ -35,6 +35,33 @@ IDs below share the `ARFA-1.3-` prefix. All runtime cases require the actual imp
 | L3-STREAM | Outside Core scope | Exercise real WebSocket, SSE, and bidirectional stream clients end to end and reconcile the protocol matrix in §6.5. |
 | L3-METRICS | Outside Core scope | Show that measurements from one request persist and are available to a later request through the configured store. |
 | L3-ADAPT | Outside Core scope | Seed earlier requests and demonstrate a later reconfiguration caused by the collected metrics; a control sequence must not trigger the change. |
+
+## Appendix D verifier routing
+
+Use the listed verifier families and the per-ID `evidenceRequired` values in the catalog. These are candidate routes, not a trusted executable registry. The 24 checklist items match Appendix D verbatim and in order: 13 Core, six Reactive additions, five Full additions. Including the 19 clause-derived entries gives cumulative plan sizes of **22 / 34 / 43**. Overlapping clauses and checklist entries may reuse one run only when its evidence evaluates each predicate separately.
+
+| IDs | Candidate verifier | Acceptance boundary |
+| --- | --- | --- |
+| D01–D05 | PayloadState behavioral suite with mutation, identity, version and history fixtures | Invoke actual reference PayloadState; require independent checks of old/new state and retention semantics. |
+| D06–D07 | Instrumented DPO-to-PayloadState integration | Observe all three phases and confirm rejected input never creates state or reaches transformation. |
+| D08–D11 | Ordered pipeline and strategy contract suite | Observe the real processors and handler dispatch. §4.3.3 additionally needs exactly one handler for known and unmatched errors, including the default. A test covering the three custom actions alone is insufficient. |
+| D12–D13 | Protocol round trips and per-execution telemetry suite | Exercise each claimed adapter; correlate telemetry for both success and failure. Resolve the scope of D13 versus §6.2's recommendation explicitly before admission. |
+| D14–D19 | Real event-loop/Future integration plus an installed-runtime documentation check | Measure independent progress without reordering dependent stages; check blocking and rejection controls and verify the documented runtime. |
+| D20–D24 | Reused-worker, adaptive-control, live-stream and memory suite | Observe multiple requests and reconnect/stream behavior as applicable; derive adaptation from prior observations and check retention against a predeclared bound. |
+
+## First bounded pilot: Configurator
+
+The pilot is the sealed-snapshot **component** contract on [Configurator `85c759b`](https://github.com/KaririCode-PHP/configurator/tree/85c759bd2e3857674119676a9e2435811cd3303d). It is not a Core runtime plan. Use the existing [behavioral tests](https://github.com/KaririCode-PHP/configurator/blob/85c759bd2e3857674119676a9e2435811cd3303d/tests/Conformance/SealedStateBehaviorTest.php) as candidate oracles:
+
+| Predicate | Candidate tests | Required observation |
+| --- | --- | --- |
+| Input and published views are isolated | `sealedStateDoesNotExposeMutableInput`, `sealedStateDoesNotExposeNestedMutableOutput`, `sealedStateDoesNotRetainScalarReferences` | Mutating external state or a returned value leaves the published snapshot unchanged. |
+| Failed publication is atomic | `failedSealPreservesUnpublishedState`, `unsupportedProcessorOutputLeavesRawConfigurationUnchanged` | The raw state is unchanged and the failed operation does not publish a snapshot. |
+| Invalid shapes fail closed | `arrayCyclesFailBeforeProcessorsAndDoNotSeal`, `depthLimitIsEnforcedOnBothSidesOfTheBoundary`, `snapshotNodeBudgetHasExactBoundary` | Valid boundary cases pass; invalid cases fail without publication. |
+
+A trusted runner must select and execute the oracles independently of the candidate, pinning repository, revision, catalog, policy, verifier, lock, environment and run identity. Check that a complete authenticated observation can satisfy the **approved component policy**, missing or inconsistent input cannot admit, and a verified counterexample takes precedence. No component policy approval or independently attested observation is recorded here. Do not assign these tests to runtime I1 or D01.
+
+At [DevKit `6fb1085`](https://github.com/KaririCode-PHP/devkit/tree/6fb1085a237c4683f76b93904cf2800a69538185), the workflow's two Release Candidate jobs are intentionally limited to pushes to `main`. They attest/admit the DevKit PHAR and do not attest the Configurator behavioral report. Do not change the PR trigger or count a skipped job as a pass. The first real component admission needs the existing report evaluator plus a separately authorized issuer/workflow and reviewed policy; policy preflight or the GitHub CLI test double does not supply that evidence.
 
 ## Gaps before an admission decision
 
