@@ -1,12 +1,14 @@
-# KaririCode Specification V4.8.1 — Proof Checklist
+# KaririCode Specification V4.9.0 — Proof Checklist
 
-> **KaririCode Specification V4.8.1 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.9.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
 **Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
 ## Tools used for this version
+
+**V4.9.0.** `tools/verify.py` and `tools/manifest.py` (Python 3.12); `tools/php_snippets.py` on PHP 8.4.11 and 8.5.4; markdownlint-cli2 through the pinned CI action. Rows B29, E37 and E38 come from the 39 KaririCode packages that Packagist served on 2026-12-21, installed together and run on PHP 8.4.11 and 8.5.4. `labs/ecosystem-integration` of `KaririCode-PHP/examples` repeats B29 and the runs of `queue`, `template`, `observability` and `configurator` of E37 in CI; the rest of E37 was run once, and E38 read in the source. No PHP example changed.
 
 **V4.8.1.** `tools/verify.py` and `tools/manifest.py` (Python 3.13); GitHub's verification of the `v4.7.0` and `v4.8.0` tag objects (`f20c9a5` and `7aad1e5`, both verified, reason `valid`); KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`, as its release publishes it, with its build provenance attestation), whose CI ran `tests/performance-proof.php` with Valgrind on PHP 8.4.29 on its pull request #71 and on its release revision `825cd23` (B27, B28). No PHP example changed (A5 stands).
 
@@ -24,7 +26,7 @@
 
 **V4.3.3, carried forward.** PHP **8.4.23** and **8.5.8** (`php -l` plus execution, through `tools/php_snippets.py`); PHP-CS-Fixer 3.95.27 (`@PER-CS`); markdownlint-cli2 0.23.2, the version bundled by the pinned CI action; actionlint 1.7.12; zizmor 1.30.1; cffconvert 2.0.0; the EditorConfig cores for Python and JavaScript (3.0.2); Python 3.9 to 3.13 (through uv) for `tools/verify.py`.
 
-Sections A to E record what V4.3.3 verified; the historical byte comparison in A0 ends at V4.6.1. E-072 changes one PHP example in the specification and adds two companion examples for ARFA; E-073 changes six. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)*, *(V4.6.1)*, *(V4.7.0)* or *(V4.8.0)* were added by that version.
+Sections A to E record what V4.3.3 verified; the historical byte comparison in A0 ends at V4.6.1. E-072 changes one PHP example in the specification and adds two companion examples for ARFA; E-073 changes six. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)*, *(V4.6.1)*, *(V4.7.0)*, *(V4.8.0)*, *(V4.8.1)* or *(V4.9.0)* were added by that version.
 
 ## A. PHP examples: compiled, not just read
 
@@ -69,6 +71,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | B26 | *(V4.8.0)* An ARFA transition costs Θ(s), and full retention a cost per kept transition (`arfa/performance-erratum.md`) | SE-13: exponents 1.01 to 1.03 per doubling of the state in every mode; full retention adds 38 instructions per kept transition, hidden by the fixed cost below about 2,300 transitions; bounded and disabled retention do not grow | ✅ |
 | B27 | *(V4.8.1)* Devkit 1.9.0 proves `KC-PERF-004` to `KC-PERF-008` in its CI (§13.3, E-093) | `tests/performance-proof.php` in the job `Performance Rule Proof` on the release revision `825cd23`, PHP 8.4.29, three variants per rule in the modes `plain`, `opcache` and `jit`: the flagged forms grow with exponents 1.90 to 2.09 per doubling and the remedies 0.98 to 1.10; `perf:audit` reports each flagged variant once and no clean one | ✅ |
 | B28 | *(V4.8.1)* OPcache removes an array union whose result is never read (§13.3, E-094) | Devkit's first proof of `KC-PERF-008` (`058bc37`), PHP 8.4.29: under the JIT the flagged workload, which never read its map, cost 6,090, 11,090 and 21,090 instructions at 1,000, 2,000 and 4,000 items, exponents 0.87 to 0.99 with OPcache and the JIT; returning the map's size restored 1.90 to 1.98 | ✅ |
+| B29 | *(V4.9.0)* A copied contract hides an incompatible pair (§19.2, E-096) | `kariricode/authenticator` 7.1.1 with `kariricode/grpc` 6.0.1: every class of the 39 packages was loaded, with a new process after each fatal error; on PHP 8.4.11 `GrpcAuthenticationInterceptor` is one, its signature being incompatible with the published interface, and on PHP 8.5.4 it loads; the component's own tests passed on both against their copy | ✅ |
 
 ## C. Repository and CI: audited with specialized tools
 
@@ -155,6 +158,8 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | E34 | *(V4.8.0)* The abbreviations in use (§31, E-090) | SE-20: 2.86% of 75,406 words of declared names are abbreviations; §31's list covers 3.6% of them; 28 forms used in three or more repositories make 85%; `ct`, `tx` and `sw` never appear; single-letter parameters and properties 0.56% | 🧩 |
 | E35 | *(V4.8.0)* How tests are named (§19.8, E-091) | SE-21: 14,236 test methods; `testCamelCase` 58.4%, `#[Test]` without the prefix 41.6%; 53 of 58 repositories mix the two; the attribute leads in 30 repositories and the prefix in 28; 16.0% of the names state no outcome | 🧩 |
 | E36 | *(V4.8.0)* The shape of the ecosystem's conditions (§25, E-092) | SE-22 over 13,901 conditions of 57 repositories: 21.65% compound, 2.19% hard (176 with four or more operands, 177 mixing `&&` with `\|\|`, 25 negated groups); 98.3% of the 297 methods holding one are within both budgets; no double negation; 6 statements use logic as control flow | 🧩 |
+| E37 | *(V4.9.0)* What components do with a wrong configuration (§31.1, E-095) | read and run at the published releases on both PHP versions: `queue` replaced a driver of another type by `MemoryDriver`, `template` skipped a cache, a dispatcher and a logger of another type, `observability` read an unknown level as `Debug`, `configurator` 6.0.1 accepted two providers of a namespace, and the bridge of `console` reads `debug: 'false'` as true and drops a scan path that is no string; `logging`, `i18n` and `tenancy` refuse, though `logging` refuses an unknown level with a `Validation` failure. Three components implement `ConfigProvider`: `logging`, `observability` and `console` | 🧩 |
+| E38 | *(V4.9.0)* Tests that copy a published type (§19.2, E-096) | `authenticator` 7.1.1 copied the interceptor contract of `grpc`; `tenancy` copies `RequestSandbox`, `Sandboxable` and `SandboxSnapshot` of `runtime` under `tests/Fixture/Runtime` | 🧩 |
 
 ## F. Still open
 
@@ -174,7 +179,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | F12 | The components adopt the documentation standard and the tiers (§33) | from E14 to E17: examples that run in 1 component, tiers on every type in 1, a *Limits* section in 1, a *Compatibility* section in none, fences with a language in 335 of 394 | ⚠️ |
 | F13 | The components adopt §13.3 and §13.4 (§33) | from E19 to E21: 9 findings in 4 components to fix or list in a baseline; of the 4 components that state times, only the parser gates its instructions, through its own scripts | ⚠️ |
 | F14 | Devkit reads the rules of §13.3 and §13.4 from `manifest.json` | Devkit 1.7.0 bundles the V4.5.0 manifest and keeps the three rules and the gate's defaults in its own code; checking them against `rules.performance` is a Devkit follow-up, as F6 is | ⚠️ |
-| F15 | V4.8.1 is a release candidate | the author's review and the signed `v4.8.1` tag come before it is final; `v4.7.0` and `v4.8.0` are signed tags, which GitHub verifies (2026-12-17, E-093), and V4.6.1 and V4.6.2 were not tagged | ⚠️ |
+| F15 | V4.9.0 is a release candidate | the author's review and the signed `v4.9.0` tag come before it is final; `v4.7.0` and `v4.8.0` are signed tags, which GitHub verifies (2026-12-17, E-093), and V4.6.1 and V4.6.2 were not tagged | ⚠️ |
 | F16 | The components adopt §8.4 and E-077 (§33) | from E23 to E28: 43 named constructors that take a text in 16 repositories, 9 helpers that build an exception in 5, `kariricode/nosql`'s `UnexpectedReplyException` in a client-fault family, and the inline overrides of 22 repositories to fix or explain; the examples of `kariricode/exception`'s README, whose classes declare no private constructor | ⚠️ |
 | F17 | A family of its own for a misuse of a component's API | an author decision: `Configuration` gives the right answer at the edges (500, a generic message, dead letters at once), but a circuit breaker counts it as a failure of the dependency (E25, E26); a family would change `kariricode/contract`, `kariricode/exception` and every protocol package | ⚠️ |
 | F18 | Devkit checks §8.4 and E-077 | Devkit 1.8.0 bundles the V4.6.0 manifest and checks neither the shape nor the family of an exception, nor inline overrides; the conformance tests of `kariricode/redis` (its ADR-027) are a model; a Devkit follow-up, as F6 and F14 are | ⚠️ |
@@ -182,8 +187,13 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | F20 | *(V4.8.0)* Devkit checks the rules V4.8.0 adds | closed for §13.3 and §13.5: Devkit 1.9.0 (2026-12-17) reports `KC-PERF-004` to `KC-PERF-008`, runs their proofs in its CI (B27) and accepts a `hot-path:<lane>` entry only while `devkit.php` declares the lane (E-093); the rest is F22 | ✅ |
 | F21 | *(V4.8.0)* The components adopt V4.8.0 (§33) | from E29 to E36: 36 `KC-PERF-007` and 3 `KC-PERF-004` findings, 21 names that contradict their declarations, `LoggerExtendedInterface`, the test files of 28 repositories, and the request-path components' instruction lanes | ⚠️ |
 | F22 | *(V4.8.1)* Devkit checks the rest of V4.8.0 | Devkit 1.9.0 does not know which components are on the request path, since no declaration names them, and has no check of the names of §18, of the contract's suffix or of test names, which each component's conformance tests check today (§29.2); the lab's scanners (`spec-experiments/harness/inventory.php`, `SE-15`, `SE-22`) are the starting point; a Devkit follow-up, as F6, F14 and F18 are | ⚠️ |
+| F23 | *(V4.9.0)* The components adopt V4.9.0 (§33) and Devkit checks what it can | the corrections of `queue`, `template`, `observability`, `configurator` and `authenticator` and Devkit's check of a declaration (`kcode config:providers`) are in `main` and in no release; `console` still falls back, `logging` refuses a level with another family than §31.1 asks, and `tenancy` still copies three types. That a wrong value is refused is behaviour, which each component's tests and the lab show, and no static check decides | ⚠️ |
 
-## Final verdict (V4.8.1)
+## Final verdict (V4.9.0)
+
+V4.9.0 closes a gap between two documents: the contract says what a component declares, and nothing said what it does when an application gets it wrong. Four components answered by running with another value, which is the one answer that hides the error (E37). The rule separates an absent setting from a wrong one, and keeps three kinds of evidence apart, because each was mistaken for the next: tests passed against a copy of a contract while the real pair did not load (B29). Still open: the author's review and the signed tag (F15), a second machine (F19), adoption (F21, F23) and the Devkit checks of the request path and of names (F22).
+
+### Final verdict (V4.8.1, carried forward)
 
 V4.8.1 changes no rule. It names Devkit 1.9.0 as the reference toolchain, the release that reports the eight rules of §13.3, runs their proofs in its CI and checks the entries a complexity baseline keeps for a hot path, and records the signed `v4.7.0` and `v4.8.0` tags (E-093). Devkit's proof also showed that OPcache removes an operator whose result is never read, so §13.3 asks each workload to read what its form builds (E-094). Still open: the author's review and the signed tag of V4.8.1 (F15), a second machine (F19), the components' adoption (F21) and the Devkit checks of the request path and of names (F22).
 
@@ -218,5 +228,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.8.1** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.8.1; index: `00-README.md`.*
+*KaririCode Specification **V4.9.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.9.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
