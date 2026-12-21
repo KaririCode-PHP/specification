@@ -30,3 +30,9 @@ ARFA versions the architecture and the KaririCode Specification versions how it 
 
 See the [proposed performance erratum](performance-erratum.md) and the
 [separate policy discussion](integrity-rfc.md). Both leave 1.3 unchanged.
+
+## Experimental verification
+
+The [draft catalog](experimental-requirements.json) and its
+[evidence crosswalk](experimental-evidence-crosswalk.md) are review material,
+not changes to ARFA 1.3 or an admission decision.
