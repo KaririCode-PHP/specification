@@ -36,3 +36,7 @@ See the [proposed performance erratum](performance-erratum.md) and the
 The [draft catalog](experimental-requirements.json) and its
 [evidence crosswalk](experimental-evidence-crosswalk.md) are review material,
 not changes to ARFA 1.3 or an admission decision.
+
+Run `python3 tools/verify.py` to verify the source pin, unique requirement
+IDs, and the exact Appendix D text, order and levels. This check does not
+assign verifiers or establish that a requirement was observed.

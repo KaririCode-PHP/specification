@@ -20,7 +20,7 @@
       "id": "ARFA-1.3-I2",
       "section": "4.2.2",
       "capability": "payload-state",
-      "obligation": "transform increments version exactly once",
+      "obligation": "transform increments version exactly once; versions are never reused after revert",
       "minimumArchitectureLevel": 1,
       "verificationStatus": "unmapped",
       "evidenceRequired": "Check sequential, identity, and revert transformations increment version once; a version is never reused and the source state stays unchanged."
@@ -29,7 +29,7 @@
       "id": "ARFA-1.3-I3",
       "section": "4.2.2",
       "capability": "payload-state",
-      "obligation": "history length respects retention policy",
+      "obligation": "history is bounded by retention and version, equals version minus one in Full mode, and the active policy and auditability are documented",
       "minimumArchitectureLevel": 1,
       "verificationStatus": "unmapped",
       "evidenceRequired": "Check the bound against version, actual retention behavior, and equality in Full mode. Review documentation of the active retention policy and auditability."
@@ -44,6 +44,15 @@
       "evidenceRequired": "Use a fixed serialized payload and known SHA-256 result. Verify that error/metadata changes leave the data hash unchanged and data changes use the new serialized bytes."
     },
     {
+      "id": "ARFA-1.3-A1",
+      "section": "4.1.1",
+      "capability": "payload-state",
+      "obligation": "transformation returns a distinct immutable state without modifying its input",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Run identity and data-changing transformations with the reference implementation. Check returned identity and immutability, preserve the input and its observable data, and verify the language or runtime immutability mechanism."
+    },
+    {
       "id": "ARFA-1.3-A2",
       "section": "4.1.2",
       "capability": "pipeline",
@@ -56,10 +65,19 @@
       "id": "ARFA-1.3-A3",
       "section": "4.1.3",
       "capability": "payload-state",
-      "obligation": "error accumulation preserves data and prior errors",
+      "obligation": "error accumulation appends errors without changing data, prior errors, version or hash",
       "minimumArchitectureLevel": 1,
       "verificationStatus": "unmapped",
       "evidenceRequired": "Append multiple errors, preserve previous errors and their ordering, and verify that source state, data, version, hash, and unrelated metadata remain unchanged."
+    },
+    {
+      "id": "ARFA-1.3-ERROR-COMPLETENESS",
+      "section": "4.3.3",
+      "capability": "error-strategy",
+      "obligation": "every error invokes exactly one handler, including a default for unmatched errors",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Instrument the real strategy and dispatch matched and unmatched errors. Assert exactly one handler per error, the default only for unmatched cases, and a recovered state or terminal error. Check the FailFast, Accumulate, and Custom strategy paths separately."
     },
     {
       "id": "ARFA-1.3-L1-DPO",

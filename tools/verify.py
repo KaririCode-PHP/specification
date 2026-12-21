@@ -21,12 +21,16 @@ Checks:
      PER-CS 3.1, including the ban on hooks in readonly classes (§11).
   7. manifest.json is exactly what tools/manifest.py builds from the text, and
      the Spec agrees with the ARFA document on its version, principles and levels.
+  8. The experimental ARFA catalog pins the released source and preserves the
+     ordered Appendix D items and their levels. No verifier is authorized here.
 
 Exit status: 0 when every check passes, 1 otherwise.
 """
 from __future__ import annotations
 
 import glob
+import hashlib
+import json
 import os
 import re
 import sys
@@ -181,6 +185,79 @@ def check_manifest(errors: list) -> None:
         errors.append("manifest.json is stale: run python3 tools/manifest.py")
 
 
+def unique_json_object(pairs: list) -> dict:
+    result: dict = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON member: " + key)
+        result[key] = value
+    return result
+
+
+def appendix_checklist(source: str) -> list:
+    _, heading, appendix = source.partition("### Appendix D: Conformance Checklist\n")
+    if not heading:
+        return []
+    appendix = appendix.split("\n## Document Metadata", 1)[0]
+    levels = {"Core": 1, "Reactive": 2, "Full": 3}
+    expected = []
+    level = None
+    for line in appendix.splitlines():
+        heading = re.match(r"^\*\*(Core|Reactive|Full) Conformance\*\*", line)
+        if heading:
+            level = levels[heading.group(1)]
+        if line.startswith("- [ ] "):
+            expected.append(("ARFA-1.3-D%02d" % (len(expected) + 1), line[6:], level))
+    return expected
+
+
+def check_arfa_catalog(errors: list) -> None:
+    relative = "arfa/ARFA-1.3-SPECIFICATION.md"
+    catalog_path = os.path.join(ROOT, "arfa", "experimental-requirements.json")
+    try:
+        data = json.loads(read(catalog_path), object_pairs_hook=unique_json_object)
+        with open(os.path.join(ROOT, relative), "rb") as source:
+            normative = source.read()
+        text = normative.decode("utf-8")
+    except (OSError, ValueError) as failure:
+        errors.append("experimental ARFA catalog could not be read: " + str(failure))
+        return
+
+    pin = {"path": relative, "sha256": hashlib.sha256(normative).hexdigest(), "version": "1.3"}
+    if not isinstance(data, dict) or data.get("source") != pin:
+        errors.append("experimental ARFA catalog source does not match the released text")
+        return
+
+    if (data.get("schemaVersion"), data.get("status")) != ("0.1", "experimental-partial"):
+        errors.append("experimental ARFA catalog has an unexpected schema or status")
+
+    rows = data.get("requirements")
+    if not isinstance(rows, list) or not rows:
+        errors.append("experimental ARFA catalog has no requirements")
+        return
+    ids = set()
+    appendix = []
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+            errors.append("experimental ARFA catalog has a malformed requirement")
+            continue
+        rid = row["id"]
+        if rid in ids:
+            errors.append("experimental ARFA catalog repeats requirement " + rid)
+        ids.add(rid)
+        if row.get("verificationStatus") != "unmapped":
+            errors.append("experimental ARFA catalog assigns a verifier to " + rid)
+        level = row.get("minimumArchitectureLevel")
+        if type(level) is not int or level not in (1, 2, 3):
+            errors.append("experimental ARFA catalog has an invalid architecture level for " + rid)
+        if row.get("section") == "Appendix D":
+            appendix.append((rid, row.get("obligation"), level))
+
+    expected = appendix_checklist(text)
+    if not expected or appendix != expected:
+        errors.append("experimental ARFA catalog does not reproduce Appendix D text, order and levels")
+
+
 def main() -> int:
     errors: list = []
     version = read(os.path.join(ROOT, "VERSION")).strip()
@@ -203,6 +280,7 @@ def main() -> int:
     last_erratum = check_errata(modules, readme, errors)
     php_blocks = check_php(combined, errors)
     check_manifest(errors)
+    check_arfa_catalog(errors)
 
     print("KaririCode Specification v" + version + ": " + str(len(paths)) + " modules")
     print("  sections §1..§" + str(sections[-1] if sections else 0)
