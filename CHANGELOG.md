@@ -17,7 +17,7 @@ architecture) versions independently of the Spec; it is currently **1.3**.
 
 ### Repository
 
-- SECURITY.md: private vulnerability reports go to security@kariricode.org, and a "Policy boundaries" section states what the policy covers. The tag v4.8.2 (2026-12-20) carried only this change and has no package: its `VERSION` stayed 4.8.1, which the release workflow refuses.
+- SECURITY.md: private vulnerability reports go to `security@kariricode.org`, and a "Policy boundaries" section states what the policy covers. The tag v4.8.2 (2026-12-20) carried only this change and has no package: its `VERSION` stayed 4.8.1, which the release workflow refuses.
 
 ## [4.8.1] — 2026-12-17
 
