@@ -63,6 +63,9 @@ A trusted runner must select and execute the oracles independently of the candid
 
 At [DevKit `6fb1085`](https://github.com/KaririCode-PHP/devkit/tree/6fb1085a237c4683f76b93904cf2800a69538185), the workflow's two Release Candidate jobs are intentionally limited to pushes to `main`. They attest/admit the DevKit PHAR and do not attest the Configurator behavioral report. Do not change the PR trigger or count a skipped job as a pass. The first real component admission needs the existing report evaluator plus a separately authorized issuer/workflow and reviewed policy; policy preflight or the GitHub CLI test double does not supply that evidence.
 
+
+The [DevKit policy 0.2 candidate](https://github.com/KaririCode-PHP/devkit/blob/ecae4fdac9670acc3c94130b3fcf181794d19c52/docs/spec/EXPERIMENT-ARCHITECTURE-PREFLIGHT.md) distinguishes the verifier registry from authorization: every required ID must have an explicit binding to one registered verifier ID and its pinned digest. Registration alone does not satisfy that requirement. No entries in this catalog become mapped without a trusted policy assigning a verifier and review of its acceptance predicate.
+
 ## Gaps before an admission decision
 
 1. Review omissions in the experimental catalog against the source. In particular, §4.1.1's fresh immutable result and preserved input are not a separate entry; I2 omits the revert clause, I3 omits bounds and written policy, and A3 omits preservation of version and hash. Review the total error-handling rule in §4.3.3 as well.
