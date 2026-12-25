@@ -1,6 +1,6 @@
-# KaririCode Specification V4.9.0 — Part III — Code Standardization
+# KaririCode Specification V4.10.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.9.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.10.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -258,6 +258,29 @@ Tools check what is mechanical; a reviewer judges C1–C5, the README sections a
 
 `kcode docs:quality` aggregates the first five. Gate G2 (§29.3) stays *Partial*: its automated part fails on a missing document, a broken link or anchor, or an example that does not parse or does not run.
 
+### 17.7 Admission of a non-PHP documentation portal  *(E-097)*
+
+The publisher in §17.5 is subject to this standard even when its build is not a PHP component. Its owner may select the `documentation-portal` profile. It is an additive scope, not a substitute for a component profile. A repository with PHP components keeps their component checks; a portal profile does not remove them. The profile confers no ARFA or ASVS level. The security requirements applicable to the portal are determined and recorded under §4 and §24.
+
+**Scope and authority.** The owner's versioned policy names the profile and repository, the project root relative to the repository, the package manifest and dependency lock, the source formats, the generated output, and the trusted toolchain and required controls. Resolve paths within the declared boundary, reject ambiguous or conflicting roots and symlink escapes, and refuse an unknown profile or unrecognized source format. The scanned tree alone cannot authorize a profile or relax a control (§24.3). Absence of `composer.json` never selects a profile. No fictitious package identity is introduced.
+
+**Mandatory controls.** In addition to application-specific controls set by the owner, every portal admission has these control identities:
+
+| Control | Required evidence |
+| --- | --- |
+| `scope` | Verified repository, profile, source and output inventory, policy and toolchain digests; the actual candidate revision. |
+| `content` | Documentation quality and reference checks (§17.2, §17.4, §17.5), local links, anchors, navigation and all published capability/version claims traced to their pinned source revisions. Supported formats and examined paths are recorded. |
+| `examples` | Executed examples and claimed commands under their actual pinned runtime or component context; fragments distinguish themselves with a visible reason. PHP examples retain §17.3; an artificial Composer project is not evidence. |
+| `dependencies` | Complete dependency resolution from the committed lock without silently executing dependency code (§32.1), version-pinned tools, dependency vulnerability audit and a CycloneDX SBOM of the dependency scopes (§32.2). |
+| `security` | Threat model, applicable ASVS controls, owner policy and independent evidence, including secret scanning over the declared repository scope and applicable source, configuration, dependency and fail-closed checks (§24). Scan coverage and exclusions are recorded. |
+| `build` | Successful real build from verified inputs, not fixture data; independent repeat from the same pinned inputs with identical published file inventory and byte digests. |
+| `browser` | Rendered output checked in a real browser: applicable WCAG 2.2 AA checks (§27), keyboard access, navigation and representative functional routes, with a reviewed inventory, actual tool results and documented limits. Static checks alone are insufficient. |
+| `publication` | Candidate-bound record (§29.4), exact artifact inventory and digests, release provenance verified under §32.2, and a promotion mechanism bound to the admitted artifact digest; after publication, verification that the admitted bytes are the bytes published. |
+
+**Applicability.** Record each PHP-specific requirement that has no subject in this portal scope, with the reason and owner-approved applicability decision. Such a result is `not-applicable`, not a passing check. Every control in the table still requires evidence; a format that the portal actually publishes, PHP example that it claims, or security surface it exposes cannot be omitted. Manual content and security review remain required where automation cannot decide them. The portal must not report component conformance merely because its own profile passes.
+
+**Decision.** Each mandatory control must have exactly one current, independently verifiable record for its expected source and artifact subject. Verify the records, expected control set, policy identity, tool identity, source and artifact digests and terminal outcomes, and recompute the verdict (§24.1, §24.4). Missing, duplicate, stale, malformed, contradictory, failed or unverified evidence never admits publication. The candidate policy cannot replace the owner's independently supplied policy. Before promotion, verify all pre-publication evidence including the expected artifact digest and the controlled promotion mechanism. After promotion, independently verify the published inventory and digests before declaring release admission complete. A difference or absent post-publication evidence blocks completion; a later rebuild cannot substitute for the admitted artifact. The presence of a passing fixture, a passing build or documentation-only CI does not admit the real publication. The profile is implemented by the reference engineering toolchain; until its applicable controls can be verified, the portal remains unadmitted.
+
 ## 18. Prohibited Antipatterns
 
 Zero tolerance; validated by conformance tests (§29.2).
@@ -335,5 +358,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.9.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.9.0; index: `00-README.md`.*
+*KaririCode Specification **V4.10.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.10.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

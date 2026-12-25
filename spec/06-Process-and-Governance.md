@@ -1,6 +1,6 @@
-# KaririCode Specification V4.9.0 — Part VI — Process & Governance
+# KaririCode Specification V4.10.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.9.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.10.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -49,9 +49,11 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 | G5 | Zero known antipatterns (§18) | Yes |
 | G6 | Security gate (§24) ends `passed` (§24.1) | Yes |
 
+A non-PHP documentation portal is admitted under §17.7; the component gates above remain binding on every PHP component. Its record includes the scope and applicability decision, not a fictitious PHP-component verdict.
+
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V490` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V4100` for this version), written from measured runs:
 
 - **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
@@ -59,7 +61,9 @@ Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V490` for this
 - **Reproduction:** the CI run, or the evidence, that repeats the measurement.
 - **Not automated:** what still needs a reviewer (the content criteria of G2, and G3), named as open and never scored (E-006).
 
-Machine evidence is optional and complements the record: `kcode assure --evidence=<dir>`, given the revision, the source SHA-256 and the state, writes a summary that `kcode assure --verify` checks against a digest carried apart from it. A verified summary is not an approval, since it can record a failed or incomplete run, and its digest is a consistency check, not a signature (§24.4).
+For the separate portal profile of §17.7, the quality record lists the mandatory portal controls, their exact evidence and the explicitly approved applicability decisions instead of reporting non-existent PHP component gates or levels as passing. The record distinguishes readiness for artifact promotion from completed publication verification.
+
+Machine evidence is optional and complements the record for PHP components; the independent control evidence of §17.7 remains mandatory for the portal: `kcode assure --evidence=<dir>`, given the revision, the source SHA-256 and the state, writes a summary that `kcode assure --verify` checks against a digest carried apart from it. A verified summary is not an approval, since it can record a failed or incomplete run, and its digest is a consistency check, not a signature (§24.4).
 
 ## 30. PHP 8.4+ Required Features
 
@@ -105,6 +109,8 @@ CI runs untrusted input (pull requests, dependencies, actions) next to the repos
 7. **Installs without running dependency code:** `composer install --no-scripts --no-plugins`, unless a documented step needs them, and audits the project lock and the toolchain lock (`composer audit --locked`, also with `--working-dir=.kcode`).
 8. **Verifies what it downloads:** the `kcode` PHAR, or any tool fetched by URL, by its SHA-256 before it runs (CWE-494); tool versions are pinned in `devkit.php` and `devkit.lock`.
 
+For the documentation-portal profile (§17.7), the dependency installation and audit in item 7 and the toolchain identity in item 8 refer to its actual declared lock and pinned tools. The remaining workflow controls are unchanged; a PHP component still follows the Composer requirements.
+
 Where the gates run, in CI or in a local pre-push hook, is the project's choice; a release is admitted only on a passing run of the exact revision it publishes (§32.2).
 
 ### 32.2 Release integrity  *(E-057)*
@@ -133,7 +139,15 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.8.1
+## 33. Migration from V4.9.0
+
+*V4.10.0 adds the documentation-portal profile (§17.7, E-097); no PHP component control is withdrawn and ARFA remains 1.3.*
+
+1. **Portal scope.** Declare the owner-controlled profile, boundary, applicability and all mandatory controls. Do not switch a PHP component to the portal profile.
+2. **Admission.** Use the reference toolchain when the profile is implemented; keep the portal unadmitted until the exact candidate and published bytes have the required evidence.
+3. **Quality record.** Preserve the component record and apply the portal-specific record for its separate scope.
+
+### Migration from V4.8.1 (carried forward)
 
 *V4.9.0 is a minor: it says what a component owes its configuration (§31.1) and that a test does not copy a published type (§19.2). It is grounded in a review of the ecosystem's integrations with `kariricode/configurator` and in the lab that boots them together (proof checklist B29, E37, E38). No rule is withdrawn; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
@@ -240,5 +254,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.9.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.9.0; index: `00-README.md`.*
+*KaririCode Specification **V4.10.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.10.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

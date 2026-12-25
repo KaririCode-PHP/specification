@@ -131,10 +131,26 @@ def documentation(x: Extractor, standards: str) -> dict:
     settings = re.findall(r"`([\w.]+)=(\d)`", examples)
     if [name for name, _ in settings] != ["zend.assertions", "assert.exception"]:
         x.problems.append("manifest: §17.3 PHP settings not found")
+    portal = section(standards, "### 17.7 ", "## 18. ")
+    profile = x.one("§17.7 portal profile", r"select the `([a-z-]+)` profile", portal)
+    controls = re.findall(r"^\| `([a-z-]+)` \| [^|]+ \|$", portal, re.M)
+    verdict = x.one("§17.7 applicability verdict", r"Such a result is `([a-z-]+)`, not a passing check", portal)
+    if verdict != "not-applicable":
+        x.problems.append("manifest: §17.7 must distinguish not-applicable from passed")
+    if profile != "documentation-portal":
+        x.problems.append("manifest: §17.7 expected documentation-portal profile")
+    if controls != ["scope", "content", "examples", "dependencies", "security", "build", "browser", "publication"]:
+        x.problems.append("manifest: §17.7 mandatory portal controls missing, duplicated or reordered")
     return {
         "docblockLabels": labels,
         "kinds": kinds,
         "readmeSections": re.findall(r"\*([A-Z]\w+)\*", readme),
+        "portalProfile": {
+            "id": profile,
+            "requiredControls": controls,
+            "nonApplicableVerdict": verdict,
+            "ownerPolicyRequired": x.present("§17.7 owner policy", "The scanned tree alone cannot authorize a profile or relax a control", portal),
+        },
         "examples": {
             "sources": re.findall(r"in `(README\.md|docs/\*\*/\*\.md)`", examples),
             "docblockFences": x.present("§17.3 docblock fences", "in a fenced `php` block of a docblock", examples),

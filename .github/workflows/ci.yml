@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
       - name: Versions, sections, references, fences, dogfooding
         run: python3 tools/verify.py
+      - name: Portal profile extraction and negative controls
+        run: python3 tools/test_portal_profile.py
 
   php-examples:
     name: PHP examples (PHP ${{ matrix.php }})

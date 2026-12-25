@@ -1,12 +1,14 @@
-# KaririCode Specification V4.9.0 — Proof Checklist
+# KaririCode Specification V4.10.0 — Proof Checklist
 
-> **KaririCode Specification V4.9.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.10.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
 **Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
 ## Tools used for this version
+
+**V4.10.0 candidate.** The independently proposed portal controls are grounded in the reproduced root-detection limitation (issue [#47](https://github.com/KaririCode-PHP/specification/issues/47)). The portal-specific DevKit execution and attack controls are not yet implemented. No PHP example changes in this candidate. Structure, manifest extraction and the mandatory CI checks must be verified on the exact candidate; pending checks are not passed.
 
 **V4.9.0.** `tools/verify.py` and `tools/manifest.py` (Python 3.12); `tools/php_snippets.py` on PHP 8.4.11 and 8.5.4; markdownlint-cli2 through the pinned CI action. Rows B29, E37 and E38 come from the 39 KaririCode packages that Packagist served on 2026-12-21, installed together and run on PHP 8.4.11 and 8.5.4. `labs/ecosystem-integration` of `KaririCode-PHP/examples` repeats B29 and the runs of `queue`, `template`, `observability` and `configurator` of E37 in CI; the rest of E37 was run once, and E38 read in the source. No PHP example changed.
 
@@ -188,8 +190,14 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | F21 | *(V4.8.0)* The components adopt V4.8.0 (§33) | from E29 to E36: 36 `KC-PERF-007` and 3 `KC-PERF-004` findings, 21 names that contradict their declarations, `LoggerExtendedInterface`, the test files of 28 repositories, and the request-path components' instruction lanes | ⚠️ |
 | F22 | *(V4.8.1)* Devkit checks the rest of V4.8.0 | Devkit 1.9.0 does not know which components are on the request path, since no declaration names them, and has no check of the names of §18, of the contract's suffix or of test names, which each component's conformance tests check today (§29.2); the lab's scanners (`spec-experiments/harness/inventory.php`, `SE-15`, `SE-22`) are the starting point; a Devkit follow-up, as F6, F14 and F18 are | ⚠️ |
 | F23 | *(V4.9.0)* The components adopt V4.9.0 (§33) and Devkit checks what it can | the corrections of `queue`, `template`, `observability`, `configurator` and `authenticator` and Devkit's check of a declaration (`kcode config:providers`) are in `main` and in no release; `console` still falls back, `logging` refuses a level with another family than §31.1 asks, and `tenancy` still copies three types. That a wrong value is refused is behaviour, which each component's tests and the lab show, and no static check decides | ⚠️ |
+| F24 | *(V4.10.0)* Author review, exact candidate checks and signed release | required before release; no signature or admission asserted | ⚠️ |
+| F25 | *(V4.10.0)* Implement §17.7 and verify the portal admission controls | reject wrong scope, missing or duplicate evidence, scanner failures and artifact substitution with real tests; DevKit implementation and full portal admission pending | ⚠️ |
 
-## Final verdict (V4.9.0)
+## Final verdict (V4.10.0 candidate)
+
+The new portal scope is a normative candidate, not proof of its implementation. Existing component controls and ARFA principles are unchanged. F24 and F25 remain open.
+
+## Historical verdict (V4.9.0)
 
 V4.9.0 closes a gap between two documents: the contract says what a component declares, and nothing said what it does when an application gets it wrong. Four components answered by running with another value, which is the one answer that hides the error (E37). The rule separates an absent setting from a wrong one, and keeps three kinds of evidence apart, because each was mistaken for the next: tests passed against a copy of a contract while the real pair did not load (B29). Still open: the author's review and the signed tag (F15), a second machine (F19), adoption (F21, F23) and the Devkit checks of the request path and of names (F22).
 
@@ -228,5 +236,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.9.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.9.0; index: `00-README.md`.*
+*KaririCode Specification **V4.10.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.10.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
