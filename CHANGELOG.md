@@ -2,10 +2,16 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-096`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-097`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.10.0] — Unreleased
+
+### Specification (erratum E-097)
+
+- **E-097:** §17.7 defines the owner-governed non-PHP documentation-portal profile, mandatory controls and exact-evidence admission. Existing PHP component controls and ARFA 1.3 are unchanged.
 
 ## [4.9.0] — 2026-12-21
 
