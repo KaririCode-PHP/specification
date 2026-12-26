@@ -90,7 +90,7 @@
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "8f5e2269fbdb2a95811de160c288f0e144abbe079d497f14ec95d03905b21b14"
+          "sha256": "74e83ffc222b4a4761ebf30f70a32b367eaeeaadd859b174ae0167f3c688734e"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
