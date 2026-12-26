@@ -1,12 +1,14 @@
-# KaririCode Specification V4.10.0 — Proof Checklist
+# KaririCode Specification V4.10.1 — Proof Checklist
 
-> **KaririCode Specification V4.10.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.10.1 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
 **Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
 ## Tools used for this version
+
+**V4.10.1 candidate.** E-099 uses the real 1.3.0 reference and a first-party candidate measured over 2,181 DevKit and Serializer methods and functions. The subsequent corrected candidates pass the respective cognitive checks, including the differential syntax fixtures and threshold controls (DevKit PR #116, Serializer PR #19). The normative document checks and ecosystem migration remain independently required.
 
 **V4.10.0 candidate.** The independently proposed portal controls are grounded in the reproduced root-detection limitation (issue [#47](https://github.com/KaririCode-PHP/specification/issues/47)). The portal-specific DevKit execution and attack controls are not yet implemented. No PHP example changes in this candidate. Structure, manifest extraction and the mandatory CI checks must be verified on the exact candidate; pending checks are not passed.
 
@@ -192,8 +194,13 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | F23 | *(V4.9.0)* The components adopt V4.9.0 (§33) and Devkit checks what it can | the corrections of `queue`, `template`, `observability`, `configurator` and `authenticator` and Devkit's check of a declaration (`kcode config:providers`) are in `main` and in no release; `console` still falls back, `logging` refuses a level with another family than §31.1 asks, and `tenancy` still copies three types. That a wrong value is refused is behaviour, which each component's tests and the lab show, and no static check decides | ⚠️ |
 | F24 | *(V4.10.0)* Author review, exact candidate checks and signed release | required before release; no signature or admission asserted | ⚠️ |
 | F25 | *(V4.10.0)* Implement §17.7 and verify the portal admission controls | reject wrong scope, missing or duplicate evidence, scanner failures and artifact substitution with real tests; DevKit implementation and full portal admission pending | ⚠️ |
+| F26 | *(V4.10.1)* Governed cognitive-reference migration | equivalent scores and 14/15/16 controls observed in the candidate DevKit; full toolchain admission and component migration still required | ⚠️ |
 
-## Final verdict (V4.10.0 candidate)
+## Final verdict (V4.10.1 candidate)
+
+The numerical reference is explicit, with no ceiling change. Candidate evidence is not release admission. F25 and F26 remain open; the exact specification candidate requires its own review, checks and signed release.
+
+## Historical verdict (V4.10.0 candidate)
 
 The new portal scope is a normative candidate, not proof of its implementation. Existing component controls and ARFA principles are unchanged. F24 and F25 remain open.
 
@@ -236,5 +243,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.10.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.10.0; index: `00-README.md`.*
+*KaririCode Specification **V4.10.1** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.10.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

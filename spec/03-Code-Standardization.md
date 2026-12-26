@@ -1,6 +1,6 @@
-# KaririCode Specification V4.10.0 — Part III — Code Standardization
+# KaririCode Specification V4.10.1 — Part III — Code Standardization
 
-> **KaririCode Specification V4.10.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.10.1 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -21,7 +21,11 @@ Enforced by static analysis in the quality gate (§29). Ceilings, not targets; l
 
 ### 13.1 How the budgets are measured  *(E-051)*
 
-Budgets are measured on the syntax tree of `src/`, never estimated. The reference measurement is KaririCode Devkit's `kcode complexity` together with PHPStan's cognitive-complexity rule (`tomasvotruba/cognitive-complexity`, limit 15 per function); another tool conforms when it counts the same way.
+Budgets are measured on the syntax tree of `src/`, never estimated. KaririCode Devkit's `kcode complexity` is the reference implementation of the architectural budgets. For cognitive complexity the numerical reference is `tomasvotruba/cognitive-complexity` version `1.3.0` (E-099), measured per method and named function with the ceiling of 15. An equivalent first-party DevKit scorer or another tool conforms only when its scores agree with that reference, including the boundary: 14 and 15 pass, 16 fails.
+
+The cognitive score treats a homogeneous Boolean-operator run as one increment; a change of operator or a negated group starts another run. An `elseif` or `else` contributes one without increasing nesting of its own, and its children inherit the enclosing `if` level in this metric. An explicit `break` or `continue` operand, including 1, contributes one; a bare jump does not. Nested closures and arrow functions increase the cognitive depth, anonymous-class method bodies are traversed in the enclosing function, and recursive calls have no special increment in the numerical reference. These choices specify the reference behavior, not a claim that every implementation of the original metric gives the same scores.
+
+A migration from an abandoned analyser requires reproducible differential evidence (representative syntax and actual component code), positive and negative threshold controls and mandatory execution in the applicable quality workflow. Existing independently applicable class and dependency-tree checks remain until equivalent controls are verified; the migration introduces no new baseline or suppression. The separate nesting budget below is unchanged.
 
 - **Cyclomatic:** 1, plus one for each `if`, `elseif`, `for`, `foreach`, `while`, `do`, `catch`, each `case` and `default` of a `switch`, each ternary, `??`, `&&`, `||`, `and`, `or` and `xor`, and **one for each `match` expression, whatever its number of arms**.
 - **Nesting:** one level for each `if`, loop, `switch`, `try` or `match` body, counted from the method body (depth 0); `elseif` and `else` add none.
@@ -358,5 +362,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.10.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.10.0; index: `00-README.md`.*
+*KaririCode Specification **V4.10.1** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.10.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

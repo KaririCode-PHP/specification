@@ -2,12 +2,18 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-098`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-099`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
 
-## [4.10.0] — Unreleased
+## [4.10.1] — Unreleased
+
+### Specification (erratum E-099)
+
+- **E-099:** §13.1 fixes the numerical cognitive-complexity reference at 1.3.0 and requires differential evidence before migrating the abandoned analyser; the ceiling of 15, separate nesting budget and existing independent checks are preserved.
+
+## [4.10.0] — 2026-12-26
 
 ### Specification (errata E-097, E-098)
 
