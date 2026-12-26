@@ -238,6 +238,35 @@ def performance(x: Extractor, standards: str, process: str) -> dict:
     }
 
 
+def asvs_minimums(x: Extractor, security: str) -> dict:
+    """§22: mandatory minima, excluding aspirational targets."""
+    text = section(security, "## 22. ", "## 23. ")
+    levels = re.findall(r"^\| \*\*L(\d)\*\* \| [^|]+ \| ([^|]+) \|$", text, re.M)
+    if [int(level) for level, _ in levels] != [1, 2, 3]:
+        x.problems.append("manifest: §22 ASVS levels missing, duplicated or reordered")
+    default = None
+    components = {}
+    for number, requirement in levels:
+        level = int(number)
+        if requirement == "**Minimum** for every component":
+            if default is not None:
+                x.problems.append("manifest: §22 duplicate ASVS default minimum")
+            default = level
+        elif requirement.startswith("**Required** for "):
+            names = requirement.removeprefix("**Required** for ").split(", ")
+            for name in names:
+                package = name.lower()
+                if not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", name) or package in components:
+                    x.problems.append("manifest: §22 invalid or duplicated ASVS component " + name)
+                else:
+                    components[package] = level
+        elif level != 3 or not requirement.startswith("Target for "):
+            x.problems.append("manifest: §22 unrecognized ASVS requirement " + requirement)
+    if default is None or not components or any(level <= default for level in components.values()):
+        x.problems.append("manifest: §22 missing or inconsistent ASVS minima")
+    return {"default": default, "components": dict(sorted(components.items()))}
+
+
 def rules(x: Extractor) -> dict:
     foundations = read("spec/01-Foundations.md")
     standards = read("spec/03-Code-Standardization.md")
@@ -282,6 +311,7 @@ def rules(x: Extractor) -> dict:
             "exitStatus": {result: x.one("§24.1 " + result, r"^\| `" + result + r"` \|.*\| (\d) \|$", security, int)
                            for result in ("passed", "failed", "incomplete")},
             "asvsLevels": [int(n) for n in re.findall(r"^\| \*\*L(\d)\*\* \|", security, re.M)],
+            "asvsMinimums": asvs_minimums(x, security),
         },
         "documentation": documentation(x, standards),
         "compatibility": compatibility(x, process),

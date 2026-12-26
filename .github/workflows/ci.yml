@@ -27,6 +27,8 @@ jobs:
         run: python3 tools/verify.py
       - name: Portal profile extraction and negative controls
         run: python3 tools/test_portal_profile.py
+      - name: ASVS minima extraction and negative controls
+        run: python3 tools/test_asvs_minimums.py
 
   php-examples:
     name: PHP examples (PHP ${{ matrix.php }})
