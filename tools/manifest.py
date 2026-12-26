@@ -267,6 +267,14 @@ def asvs_minimums(x: Extractor, security: str) -> dict:
     return {"default": default, "components": dict(sorted(components.items()))}
 
 
+def cognitive_reference(x: Extractor, standards: str) -> str | None:
+    references = re.findall(r"numerical reference is `tomasvotruba/cognitive-complexity` version `([^`]+)`", standards)
+    if len(references) != 1 or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", references[0]):
+        x.problems.append("manifest: missing, malformed or duplicated §13.1 cognitive reference")
+        return None
+    return references[0]
+
+
 def rules(x: Extractor) -> dict:
     foundations = read("spec/01-Foundations.md")
     standards = read("spec/03-Code-Standardization.md")
@@ -283,6 +291,7 @@ def rules(x: Extractor) -> dict:
         "complexity": {
             "cyclomatic": x.one("§13 cyclomatic", r"^\| Cyclomatic complexity / method " + budget, standards, int),
             "cognitive": x.one("§13 cognitive", r"^\| Cognitive complexity / method " + budget, standards, int),
+            "cognitiveReference": cognitive_reference(x, standards),
             "nesting": x.one("§13 nesting", r"^\| Nesting depth " + budget, standards, int),
             "parameters": x.one("§13 parameters", r"^\| Parameters / method " + budget, standards, int),
             "publicMethods": x.one("§13 public methods", r"^\| Public methods / class " + budget, standards, int),
