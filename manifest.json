@@ -285,7 +285,19 @@
         1,
         2,
         3
-      ]
+      ],
+      "asvsMinimums": {
+        "default": 1,
+        "components": {
+          "authenticator": 2,
+          "authorization": 2,
+          "database": 2,
+          "http": 2,
+          "nosql": 2,
+          "orm": 2,
+          "tenancy": 2
+        }
+      }
     },
     "documentation": {
       "docblockLabels": [
