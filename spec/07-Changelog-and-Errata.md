@@ -463,7 +463,6 @@ The portal in §17.5 is an Astro/Node project without a Composer package manifes
 
 **Resolution.** §17.7 defines a separate owner-governed portal scope, mandatory evidence, applicability and verification of the exact published artifact. The existing PHP component and security gates remain binding. §29.3 and §33 distinguish the scopes. The DevKit implementation is a subsequent admission requirement.
 
-
 ### E-098 [HIGH] — Valid PHP syntax can leave a rule scan incomplete
 
 The Semgrep 1.188.0 and 1.190.0 PHP parsers report partial parsing for a valid PHP 8.4 constructor-promoted property with asymmetric visibility. OpenGrep 2.2.0 scans the same syntax and matches the 128 labels and 66 expected findings of the existing DevKit corpus, including exact locations and classification. Its signed release was verified against the upstream release workflow; this evidence is bounded to these versions and the tested corpus. A suppression marker can leave a returned finding marked ignored while the process exits zero. An exit code alone is therefore not a verdict.
