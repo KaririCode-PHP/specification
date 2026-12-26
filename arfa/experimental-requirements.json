@@ -1,0 +1,416 @@
+{
+  "schemaVersion": "0.1",
+  "status": "experimental-partial",
+  "source": {
+    "path": "arfa/ARFA-1.3-SPECIFICATION.md",
+    "sha256": "b048bddb900a719b422057007f5d440aedbe632eed280409ebf2d09c4dae8114",
+    "version": "1.3"
+  },
+  "requirements": [
+    {
+      "id": "ARFA-1.3-I1",
+      "section": "4.2.2",
+      "capability": "payload-state",
+      "obligation": "immutable fields",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Execute a transformation and check old fields, nested values, caller aliases, and getter-returned values remain unchanged."
+    },
+    {
+      "id": "ARFA-1.3-I2",
+      "section": "4.2.2",
+      "capability": "payload-state",
+      "obligation": "transform increments version exactly once; versions are never reused after revert",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Check sequential, identity, and revert transformations increment version once; a version is never reused and the source state stays unchanged."
+    },
+    {
+      "id": "ARFA-1.3-I3",
+      "section": "4.2.2",
+      "capability": "payload-state",
+      "obligation": "history is bounded by retention and version, equals version minus one in Full mode, and the active policy and auditability are documented",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Check the bound against version, actual retention behavior, and equality in Full mode. Review documentation of the active retention policy and auditability."
+    },
+    {
+      "id": "ARFA-1.3-I4",
+      "section": "4.2.2",
+      "capability": "payload-state",
+      "obligation": "hash equals SHA256 of serialized data",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Use a fixed serialized payload and known SHA-256 result. Verify that error/metadata changes leave the data hash unchanged and data changes use the new serialized bytes."
+    },
+    {
+      "id": "ARFA-1.3-A1",
+      "section": "4.1.1",
+      "capability": "payload-state",
+      "obligation": "transformation returns a distinct immutable state without modifying its input",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Run identity and data-changing transformations with the reference implementation. Check returned identity and immutability, preserve the input and its observable data, and verify the language or runtime immutability mechanism."
+    },
+    {
+      "id": "ARFA-1.3-A2",
+      "section": "4.1.2",
+      "capability": "pipeline",
+      "obligation": "composition associativity verified by integration tests",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Execute both groupings of the same ordered processors and compare resulting data, history, and errors. Repeat through the Future path for a Reactive claim."
+    },
+    {
+      "id": "ARFA-1.3-A3",
+      "section": "4.1.3",
+      "capability": "payload-state",
+      "obligation": "error accumulation appends errors without changing data, prior errors, version or hash",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Append multiple errors, preserve previous errors and their ordering, and verify that source state, data, version, hash, and unrelated metadata remain unchanged."
+    },
+    {
+      "id": "ARFA-1.3-ERROR-COMPLETENESS",
+      "section": "4.3.3",
+      "capability": "error-strategy",
+      "obligation": "every error invokes exactly one handler, including a default for unmatched errors",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Instrument the real strategy and dispatch matched and unmatched errors. Assert exactly one handler per error, the default only for unmatched cases, and a recovered state or terminal error. Check the FailFast, Accumulate, and Custom strategy paths separately."
+    },
+    {
+      "id": "ARFA-1.3-L1-DPO",
+      "section": "6.2",
+      "capability": "dpo",
+      "obligation": "DPO pattern implemented",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Execute the full sanitize → validate → transform path, and prove typed outcomes, accumulated validation errors, no transform on failure, and DPO-to-PayloadState integration."
+    },
+    {
+      "id": "ARFA-1.3-L1-SYNC",
+      "section": "6.2",
+      "capability": "pipeline",
+      "obligation": "synchronous execution",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Exercise Algorithm 1 with empty, single-stage, and multistage pipelines, verifying predecessor state, error behavior, order, and final state."
+    },
+    {
+      "id": "ARFA-1.3-L1-PROTOCOL",
+      "section": "6.2",
+      "capability": "protocol",
+      "obligation": "request-response protocol abstraction",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Compare the same operation and error contract through supported HTTP, CLI, unary gRPC, and GraphQL query/mutation adapters without protocol dependencies in the operation."
+    },
+    {
+      "id": "ARFA-1.3-L2-FUTURE",
+      "section": "6.3",
+      "capability": "async",
+      "obligation": "future resolution composition and error propagation",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Verify resolution, composition, rejected Futures, and failure propagation using the supported asynchronous implementation."
+    },
+    {
+      "id": "ARFA-1.3-L2-LOOP",
+      "section": "6.3",
+      "capability": "async",
+      "obligation": "non-blocking event loop",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Observe the real event loop continuing to run independent scheduled work while an operation is waiting."
+    },
+    {
+      "id": "ARFA-1.3-L2-PIPELINE",
+      "section": "6.3",
+      "capability": "async",
+      "obligation": "concurrent pipeline execution",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Exercise Algorithm 2 and show independent work can overlap without changing dependent-stage order, state, or errors."
+    },
+    {
+      "id": "ARFA-1.3-L2-IO",
+      "section": "6.3",
+      "capability": "async",
+      "obligation": "non-blocking external communication",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Exercise each declared external I/O boundary with real configured drivers while progress is observable, including DB, HTTP, filesystem, and Redis where present."
+    },
+    {
+      "id": "ARFA-1.3-L2-DOC",
+      "section": "6.3",
+      "capability": "async",
+      "obligation": "document blocking functions and event loop dependency",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Review version-pinned docs for the required event-loop dependency and forbidden blocking calls; confirm the guidance matches supported runtimes."
+    },
+    {
+      "id": "ARFA-1.3-L2-DETECT",
+      "section": "6.3",
+      "capability": "async",
+      "obligation": "detect accidental blocking calls",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Produce an observable diagnostic with a controlled blocking operation and verify its absence in the non-blocking control."
+    },
+    {
+      "id": "ARFA-1.3-L3-WORKER",
+      "section": "6.4",
+      "capability": "worker",
+      "obligation": "long-lived worker runtime",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Run multiple requests in the same worker and verify state isolation, resource lifetime, and start/stop behavior."
+    },
+    {
+      "id": "ARFA-1.3-L3-STREAM",
+      "section": "6.4",
+      "capability": "protocol",
+      "obligation": "WebSocket SSE and bidirectional streaming",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Exercise real WebSocket, SSE, and bidirectional stream clients end to end and reconcile the protocol matrix in §6.5."
+    },
+    {
+      "id": "ARFA-1.3-L3-METRICS",
+      "section": "6.4",
+      "capability": "adaptive-control",
+      "obligation": "cross-request metric persistence",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Show that measurements from one request persist and are available to a later request through the configured store."
+    },
+    {
+      "id": "ARFA-1.3-L3-ADAPT",
+      "section": "6.4",
+      "capability": "adaptive-control",
+      "obligation": "cross-request reconfiguration",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Seed earlier requests and demonstrate a later reconfiguration caused by the collected metrics; a control sequence must not trigger the change."
+    },
+    {
+      "id": "ARFA-1.3-D01",
+      "section": "Appendix D",
+      "capability": "payload-state",
+      "obligation": "PayloadState is immutable (verified by attempting mutation in tests)",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Attempt direct, nested and alias writes and compare state before and after."
+    },
+    {
+      "id": "ARFA-1.3-D02",
+      "section": "Appendix D",
+      "capability": "payload-state",
+      "obligation": "PayloadState.transform() returns a new instance",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Compare source and result identity and verify original values."
+    },
+    {
+      "id": "ARFA-1.3-D03",
+      "section": "Appendix D",
+      "capability": "payload-state",
+      "obligation": "PayloadState.version increments monotonically",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Record versions across three changes including a revert."
+    },
+    {
+      "id": "ARFA-1.3-D04",
+      "section": "Appendix D",
+      "capability": "payload-state",
+      "obligation": "PayloadState.hash matches SHA-256 of serialized data",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Compare a fixed payload with a known digest of its serialized data."
+    },
+    {
+      "id": "ARFA-1.3-D05",
+      "section": "Appendix D",
+      "capability": "payload-state",
+      "obligation": "Hash chain is valid under Full retention policy",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Verify every link under Full retention and reject a tampered link."
+    },
+    {
+      "id": "ARFA-1.3-D06",
+      "section": "Appendix D",
+      "capability": "dpo",
+      "obligation": "DPO rejects invalid input before PayloadState creation",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Trace invalid inputs and assert zero state constructions."
+    },
+    {
+      "id": "ARFA-1.3-D07",
+      "section": "Appendix D",
+      "capability": "dpo",
+      "obligation": "DPO sanitize → validate → transform ordering is enforced",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Trace all three phases and verify that invalid data never reaches transformation."
+    },
+    {
+      "id": "ARFA-1.3-D08",
+      "section": "Appendix D",
+      "capability": "pipeline",
+      "obligation": "Pipeline executes processors in declared order",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Record processor identities and order on a noncommutative fixture."
+    },
+    {
+      "id": "ARFA-1.3-D09",
+      "section": "Appendix D",
+      "capability": "error-strategy",
+      "obligation": "Error accumulation preserves all errors under Accumulate strategy",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Trigger two distinct errors and retain both plus prior errors."
+    },
+    {
+      "id": "ARFA-1.3-D10",
+      "section": "Appendix D",
+      "capability": "error-strategy",
+      "obligation": "FailFast strategy halts on first error",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Trigger a failure and assert the next processor was never invoked."
+    },
+    {
+      "id": "ARFA-1.3-D11",
+      "section": "Appendix D",
+      "capability": "error-strategy",
+      "obligation": "Custom ErrorStrategy delegates to handler; all ErrorAction variants respected",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Exercise each ErrorAction and verify delegation, continuation and termination."
+    },
+    {
+      "id": "ARFA-1.3-D12",
+      "section": "Appendix D",
+      "capability": "protocol",
+      "obligation": "Protocol adapter decode/encode round-trips correctly",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Round-trip each claimed protocol using its real adapter and compare decoded fields."
+    },
+    {
+      "id": "ARFA-1.3-D13",
+      "section": "Appendix D",
+      "capability": "observability",
+      "obligation": "Observability metrics are collected per pipeline execution",
+      "minimumArchitectureLevel": 1,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Correlate success and failure traces with per-execution metrics. Resolve the §6.2 recommendation before promotion."
+    },
+    {
+      "id": "ARFA-1.3-D14",
+      "section": "Appendix D",
+      "capability": "event-loop",
+      "obligation": "Non-blocking event loop is operational",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Run a heartbeat during pending I/O and record progress."
+    },
+    {
+      "id": "ARFA-1.3-D15",
+      "section": "Appendix D",
+      "capability": "future",
+      "obligation": "Future/Promise composition is associative",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Compare both parenthesizations on resolved and rejected futures."
+    },
+    {
+      "id": "ARFA-1.3-D16",
+      "section": "Appendix D",
+      "capability": "pipeline",
+      "obligation": "No blocking I/O calls in the pipeline path",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Trace driver calls on all pipeline paths with a blocking-call negative control."
+    },
+    {
+      "id": "ARFA-1.3-D17",
+      "section": "Appendix D",
+      "capability": "pipeline",
+      "obligation": "Concurrent pipeline execution produces correct results",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Interleave isolated payloads and compare outputs against sequential execution."
+    },
+    {
+      "id": "ARFA-1.3-D18",
+      "section": "Appendix D",
+      "capability": "future",
+      "obligation": "Error propagation through Future chain is correct",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Reject an intermediate future and verify cause and downstream callbacks."
+    },
+    {
+      "id": "ARFA-1.3-D19",
+      "section": "Appendix D",
+      "capability": "runtime",
+      "obligation": "Runtime dependency (event loop library) is documented",
+      "minimumArchitectureLevel": 2,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Check published setup instructions against the installed event loop and version."
+    },
+    {
+      "id": "ARFA-1.3-D20",
+      "section": "Appendix D",
+      "capability": "worker",
+      "obligation": "Worker-mode runtime persists metrics across requests",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Send two requests through the same worker and inspect persisted metrics."
+    },
+    {
+      "id": "ARFA-1.3-D21",
+      "section": "Appendix D",
+      "capability": "adaptive-control",
+      "obligation": "Adaptive Control evaluates threshold rules correctly",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Measure actions below, at and above each configured threshold."
+    },
+    {
+      "id": "ARFA-1.3-D22",
+      "section": "Appendix D",
+      "capability": "adaptive-control",
+      "obligation": "Adaptive Control reconfigures pipeline for subsequent executions",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Compare current and subsequent pipeline plans with an unchanged control."
+    },
+    {
+      "id": "ARFA-1.3-D23",
+      "section": "Appendix D",
+      "capability": "streaming",
+      "obligation": "WebSocket/SSE connections are maintained across messages",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Exchange multiple messages on each live connection and record connection identities."
+    },
+    {
+      "id": "ARFA-1.3-D24",
+      "section": "Appendix D",
+      "capability": "worker",
+      "obligation": "Memory does not grow unbounded over time (leak test)",
+      "minimumArchitectureLevel": 3,
+      "verificationStatus": "unmapped",
+      "evidenceRequired": "Measure retained memory after warmup over repeated batches against a predeclared bound."
+    }
+  ]
+}
