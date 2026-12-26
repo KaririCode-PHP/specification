@@ -62,7 +62,7 @@
       "documents": [
         {
           "path": "spec/00-README.md",
-          "sha256": "b1d2c99129f469ea4d908d4f7bc118a83a5a094535ee328f7317e6c5ff8e1b4b"
+          "sha256": "b9261ae5cdf2670cd31e7c4d4f6253fa1fd8555a4fbbbd6314dc6a5f08ad9b37"
         },
         {
           "path": "spec/01-Foundations.md",
@@ -78,7 +78,7 @@
         },
         {
           "path": "spec/04-Security.md",
-          "sha256": "95584a8faff2d63ef689849f5fd56e601a5abc3a0cdde7b964d28fda7cc5ebcd"
+          "sha256": "d52fdbeac66581ab916d2e8e865369380db123835c71e6e5fb78a1f4edbddc65"
         },
         {
           "path": "spec/05-Aesthetics.md",
@@ -90,7 +90,7 @@
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "db180e62a2a128c85b3d253fb2f587ef4ad0826b5ed433f06dc9dbffe9faa0c5"
+          "sha256": "8f5e2269fbdb2a95811de160c288f0e144abbe079d497f14ec95d03905b21b14"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
