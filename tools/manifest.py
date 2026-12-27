@@ -275,6 +275,67 @@ def cognitive_reference(x: Extractor, standards: str) -> str | None:
     return references[0]
 
 
+def legacy_cognitive_transport(x: Extractor, standards: str) -> dict:
+    """Extract the closed, historic E-100 transport (not a generic whitelist)."""
+    marker = "**One-time transport of existing cognitive exceptions (E-100).**"
+    if standards.count(marker) != 1:
+        x.problems.append("manifest: missing or duplicated E-100 transport")
+        return {}
+    paragraph = standards.split(marker, 1)[1].split("The fingerprint covers", 1)
+    if len(paragraph) != 2:
+        x.problems.append("manifest: incomplete E-100 transport")
+        return {}
+    expected = {
+        r"KaririCode\Parser\Core\Lexer\PhpLexer::scanPhp": "src/Core/Lexer/PhpLexer.php",
+        r"KaririCode\Parser\Core\Lexer\NativeTokenStream::project": "src/Core/Lexer/NativeTokenStream.php",
+        r"KaririCode\Parser\Core\Token\TokenCursor::join": "src/Core/Token/TokenCursor.php",
+        r"KaririCode\Parser\Core\Parser\Pratt\ExpressionParser::parse": "src/Core/Parser/Pratt/ExpressionParser.php",
+    }
+    table = [line for line in paragraph[0].splitlines() if line.startswith("| `")]
+    entries = {}
+    pattern = r"\| `([^`]+)` \| `([^`]+)` \| (\d+) \| (\d+) \| `([0-9a-f]{64})` \| `(parser-nikic/opcache)` \|"
+    for line in table:
+        match = re.fullmatch(pattern, line)
+        if not match:
+            x.problems.append("manifest: malformed E-100 row")
+            continue
+        method, path, old, ceiling, digest, lane = match.groups()
+        if method in entries or expected.get(method) != path or min(int(old), int(ceiling)) <= 15:
+            x.problems.append("manifest: unexpected, duplicate or stale E-100 row " + method)
+            continue
+        entries[method] = {"path": path, "historicalScore": int(old), "referenceCeiling": int(ceiling),
+                           "methodSha256": digest, "lane": lane}
+    if set(entries) != set(expected) or len(table) != len(expected):
+        x.problems.append("manifest: incomplete E-100 method set")
+    def exact(label, pattern, content):
+        matches = re.findall(pattern, content)
+        if len(matches) != 1:
+            x.problems.append("manifest: missing or duplicate E-100 " + label)
+            return None
+        return matches[0]
+    metadata = paragraph[0]
+    fingerprint = paragraph[1].split("The first-party scorer", 1)[0]
+    return {
+        "package": exact("package", r"in `(kariricode/parser)` at", metadata),
+        "tag": exact("tag", r"signed tag `(v5\.0\.0)`", metadata),
+        "tagObject": exact("tag object", r"signed tag object is `([0-9a-f]{40})`", metadata),
+        "sourceRevision": exact("source revision", r"source revision `([0-9a-f]{40})`", metadata),
+        "historicalAnalyser": exact("historical analyser", r"from the historical (1\.2\.0) analyser", metadata),
+        "historicalAnalyserRevision": exact("historical analyser revision", r"analyser source `([0-9a-f]{40})`", metadata),
+        "referenceRevision": exact("reference revision", r"reference source is `([0-9a-f]{40})`", metadata),
+        "count": x.one("E-100 count", r"with count (1) and reason", fingerprint, int),
+        "reason": exact("reason", r"reason `(hot-path:parser-nikic/opcache)`", fingerprint),
+        "workload": exact("workload", r"workload `(tools/quality/devkit-instructions\.php)`", fingerprint),
+        "workloadSha256": exact("workload hash", r"workload [^\n]+? has SHA-256 `([0-9a-f]{64})`", fingerprint),
+        "baseline": exact("baseline", r"baseline `(tools/quality/devkit-instructions\.json)`", fingerprint),
+        "baselineSha256": exact("baseline hash", r"baseline `tools/quality/devkit-instructions\.json` has SHA-256 `([0-9a-f]{64})`", fingerprint),
+        "php": exact("PHP", r"lane retains PHP (8\.4\.28)", fingerprint),
+        "instructions": x.one("E-100 instructions", r"its (487750447) instruction reference", fingerprint, int),
+        "tolerancePercent": x.one("E-100 tolerance", r"the (1)% tolerance", fingerprint, int),
+        "methods": entries,
+    }
+
+
 def rules(x: Extractor) -> dict:
     foundations = read("spec/01-Foundations.md")
     standards = read("spec/03-Code-Standardization.md")
@@ -292,6 +353,7 @@ def rules(x: Extractor) -> dict:
             "cyclomatic": x.one("§13 cyclomatic", r"^\| Cyclomatic complexity / method " + budget, standards, int),
             "cognitive": x.one("§13 cognitive", r"^\| Cognitive complexity / method " + budget, standards, int),
             "cognitiveReference": cognitive_reference(x, standards),
+            "legacyCognitiveTransport": legacy_cognitive_transport(x, standards),
             "nesting": x.one("§13 nesting", r"^\| Nesting depth " + budget, standards, int),
             "parameters": x.one("§13 parameters", r"^\| Parameters / method " + budget, standards, int),
             "publicMethods": x.one("§13 public methods", r"^\| Public methods / class " + budget, standards, int),

@@ -2,12 +2,18 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-099`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-100`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
 
-## [4.10.1] — Unreleased
+## [4.10.2] — Unreleased
+
+### Specification (erratum E-100)
+
+- **E-100:** define the one-time, signed-source-bound transport of four existing Parser cognitive exceptions, retaining all numerical, performance and admission rules.
+
+## [4.10.1] — 2026-12-26
 
 ### Specification (erratum E-099)
 
