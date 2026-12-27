@@ -1,6 +1,6 @@
-# KaririCode Specification V4.10.1 — Part III — Code Standardization
+# KaririCode Specification V4.10.2 — Part III — Code Standardization
 
-> **KaririCode Specification V4.10.1 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.10.2 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -25,7 +25,7 @@ Budgets are measured on the syntax tree of `src/`, never estimated. KaririCode D
 
 The cognitive score treats a homogeneous Boolean-operator run as one increment; a change of operator or a negated group starts another run. An `elseif` or `else` contributes one without increasing nesting of its own, and its children inherit the enclosing `if` level in this metric. An explicit `break` or `continue` operand, including 1, contributes one; a bare jump does not. Nested closures and arrow functions increase the cognitive depth, anonymous-class method bodies are traversed in the enclosing function, and recursive calls have no special increment in the numerical reference. These choices specify the reference behavior, not a claim that every implementation of the original metric gives the same scores.
 
-A migration from an abandoned analyser requires reproducible differential evidence (representative syntax and actual component code), positive and negative threshold controls and mandatory execution in the applicable quality workflow. Existing independently applicable class and dependency-tree checks remain until equivalent controls are verified; the migration introduces no new baseline or suppression. The separate nesting budget below is unchanged.
+A migration from an abandoned analyser requires reproducible differential evidence (representative syntax and actual component code), positive and negative threshold controls and mandatory execution in the applicable quality workflow. Existing independently applicable class and dependency-tree checks remain until equivalent controls are verified; the migration introduces no new baseline or suppression. The separate nesting budget below is unchanged. Transport of the four already recorded cognitive exceptions in §13.2 is governed exclusively by E-100; no other cognitive baseline or suppression is authorised.
 
 - **Cyclomatic:** 1, plus one for each `if`, `elseif`, `for`, `foreach`, `while`, `do`, `catch`, each `case` and `default` of a `switch`, each ternary, `??`, `&&`, `||`, `and`, `or` and `xor`, and **one for each `match` expression, whatever its number of arms**.
 - **Nesting:** one level for each `if`, loop, `switch`, `try` or `match` body, counted from the method body (depth 0); `elseif` and `else` add none.
@@ -37,6 +37,19 @@ Counting a `match` once departs from McCabe on purpose: counted arm by arm, the 
 ### 13.2 Legacy breaches
 
 New and modified code meets the budgets at once. A breach in existing code may be listed in a committed baseline (`tools/complexity-baseline.json`), per metric, each entry with its reason. The baseline only shrinks: an unlisted breach fails, and so does an entry that no longer breaches. Raising a budget, or listing new code, is not a fix (§19.7).
+
+**One-time transport of existing cognitive exceptions (E-100).** The ceiling remains 15. Only the four entries below, recorded as `complexity.functionLike` with count 1 in `kariricode/parser` at its verified signed tag `v5.0.0`, may be transported from the historical 1.2.0 analyser to the 1.3.0 numerical reference. The signed tag object is `34d089316f3c3fd7f576185fbe954e7f1ab5bb82`, naming source revision `aced41a78baa3545e7ca0b36a4ce6a9572e2bfe3`; the historical lock pins analyser source `b95cac90113161b6063919bcb5aa3a51ce2aedcf`. The 1.3.0 reference source is `3315ff25b2011ef1065277521744eba28769af09`.
+
+| Fully qualified method | Path | Historical score | Reference ceiling | SHA-256 of method source | Lane |
+| --- | --- | ---: | ---: | --- | --- |
+| `KaririCode\Parser\Core\Lexer\PhpLexer::scanPhp` | `src/Core/Lexer/PhpLexer.php` | 55 | 71 | `3afc1a59e6a452fc3f306aed47056506de3ec90b5d45b04f552405c341bb7e8e` | `parser-nikic/opcache` |
+| `KaririCode\Parser\Core\Lexer\NativeTokenStream::project` | `src/Core/Lexer/NativeTokenStream.php` | 46 | 62 | `f1f5fac6b584a12079c1885b00eb01a1193f0316cfa937a7032dc537ed83b924` | `parser-nikic/opcache` |
+| `KaririCode\Parser\Core\Token\TokenCursor::join` | `src/Core/Token/TokenCursor.php` | 32 | 31 | `00db08b9156d923cc495fa03590509264fed92143d907a7d02a221a383ff3b3d` | `parser-nikic/opcache` |
+| `KaririCode\Parser\Core\Parser\Pratt\ExpressionParser::parse` | `src/Core/Parser/Pratt/ExpressionParser.php` | 41 | 67 | `c18f0b3f33ba46a79badb7e828e4bd042d1245a7fc17b3ed3413a5a2215d04da` | `parser-nikic/opcache` |
+
+The fingerprint covers the exact source bytes from the method declaration's first byte to its closing byte, inclusive, as reported by the PHP AST. The component's committed, per-metric baseline may activate only an exact row from this signed specification, with count 1 and reason `hot-path:parser-nikic/opcache`, citing Parser ADR-021 and the historical rationale. The unchanged workload `tools/quality/devkit-instructions.php` has SHA-256 `da45de9c0d48e5fa4326f3c68d62c57cbc35cb434c47c896125cad48a7056f9f`; its recorded instruction baseline `tools/quality/devkit-instructions.json` has SHA-256 `7b3a159bfc0feb6ce27fec93a1c2443c4f5292e74a06e5f8c4c73eb17386e68c`. The lane retains PHP 8.4.28, its 487750447 instruction reference, and the 1% tolerance. Demonstrated reach of each method and a passing formal lane for the exact candidate are required for admission; separate instrumented or timing diagnostics cannot replace it.
+
+The first-party scorer reports the measured score and migrated exception distinctly, never as an unmeasured pass. Unknown or duplicate entries, an ambiguous or changed method identity, changed source fingerprint, increased score, missing lane or provenance, stale entry at or below 15, and an unlisted breach fail closed. A corrected method removes its entry; the set only shrinks. No file-wide ignore, newly listed method, change in the measured code, increase in a ceiling, change in benchmark or threshold, or removal of another applicable check is authorised. A component cannot activate the transport until an admitted DevKit release enforces it with positive and negative conformance controls and attested evidence of the exact revision.
 
 ### 13.3 Algorithmic cost  *(E-067)*
 
@@ -362,5 +375,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.10.1** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.10.1; index: `00-README.md`.*
+*KaririCode Specification **V4.10.2** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.10.2; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
