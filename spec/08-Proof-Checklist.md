@@ -1,6 +1,6 @@
-# KaririCode Specification V4.10.2 — Proof Checklist
+# KaririCode Specification V4.10.3 — Proof Checklist
 
-> **KaririCode Specification V4.10.2 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.10.3 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
@@ -8,7 +8,7 @@
 
 ## Tools used for this version
 
-**V4.10.2 candidate.** E-100 records the verified signed Parser v5.0.0, exact historical analyser and four method fingerprints and scores. The unchanged formal lane passes in the selected local candidate; all four methods were reached in separate instrumented execution. No component or DevKit admission is asserted.
+**V4.10.3 candidate.** E-100 records the verified signed Parser v5.0.0, exact historical analyser and four method fingerprints and scores. The unchanged formal lane passes in the selected local candidate; all four methods were reached in separate instrumented execution. No component or DevKit admission is asserted.
 
 **V4.10.1 candidate.** E-099 uses the real 1.3.0 reference and a first-party candidate measured over 2,181 DevKit and Serializer methods and functions. The subsequent corrected candidates pass the respective cognitive checks, including the differential syntax fixtures and threshold controls (DevKit PR #116, Serializer PR #19). The normative document checks and ecosystem migration remain independently required.
 
@@ -200,7 +200,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 
 | F27 | *(V4.10.2)* Verify the four transported exceptions | signed historical mapping and measuring lane reproduced; first-party enforcement, exact component CI, all gates and signed releases pending | ⚠️ |
 
-## Final verdict (V4.10.2 candidate)
+## Final verdict (V4.10.3 candidate)
 
 E-100 admits only the documented transport once implemented and independently verified. No new exception or raised budget is authorised. F27 remains open.
 
@@ -251,5 +251,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.10.2** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.10.2; index: `00-README.md`.*
+*KaririCode Specification **V4.10.3** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.10.3; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

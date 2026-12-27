@@ -1,13 +1,13 @@
 # KaririCode Framework — Code Quality Specification
 
-## **V4.10.2** · ARFA 1.3 — Adaptive Reactive Flow Architecture · *Master Index*
+## **V4.10.3** · ARFA 1.3 — Adaptive Reactive Flow Architecture · *Master Index*
 
-This is the **index** for the KaririCode Specification. The standard is split into focused modules; **every module carries the same version — V4.10.2 (ARFA 1.3)** — so you only need to remember one number. Section numbers (`§N`) are **global** across all modules; this index maps each one to its file.
+This is the **index** for the KaririCode Specification. The standard is split into focused modules; **every module carries the same version — V4.10.3 (ARFA 1.3)** — so you only need to remember one number. Section numbers (`§N`) are **global** across all modules; this index maps each one to its file.
 
 | Field | Value |
 | --- | --- |
-| **Version (all modules)** | **4.10.2 (ARFA 1.3)** |
-| **Status** | Release candidate: final once the author has reviewed it and signed the `v4.10.2` tag (proof checklist F24) |
+| **Version (all modules)** | **4.10.3 (ARFA 1.3)** |
+| **Status** | Release candidate: final once the author has reviewed it and signed the `v4.10.3` tag (proof checklist F24) |
 | **Date** | December 2026 |
 | **Author** | Walmir Silva |
 | **Supersedes** | V4.9.0, V4.8.1, V4.8.0, V4.7.0, V4.6.2, V4.6.1, V4.6.0, V4.5.0, V4.4.0, V4.3.3, V4.3.2, V4.3.1, V4.3, V4.2, V4.1, V4.0, V3.2 (ARFA 1.2) and all prior |
@@ -49,7 +49,7 @@ This is the **index** for the KaririCode Specification. The standard is split in
 
 ## How to cite
 
-Cite by version + global section, e.g. **"KaririCode Spec V4.10.2 §8.2"** (error model) or **"V4.10.2 §9.2"** (reconstitution). Errata as **"E-035"**. Because section numbers are global, a citation is unambiguous regardless of which module file it physically lives in.
+Cite by version + global section, e.g. **"KaririCode Spec V4.10.3 §8.2"** (error model) or **"V4.10.3 §9.2"** (reconstitution). Errata as **"E-035"**. Because section numbers are global, a citation is unambiguous regardless of which module file it physically lives in.
 
 ## The one-paragraph summary
 
@@ -57,5 +57,5 @@ KaririCode code follows **ARFA 1.3** (P1 immutable state · P2 reactive flow · 
 
 ---
 
-*KaririCode Specification **V4.10.2** — ARFA 1.3. Master index.*
+*KaririCode Specification **V4.10.3** — ARFA 1.3. Master index.*
 *© 2025–2026 Walmir Silva. Licensed under MIT.*

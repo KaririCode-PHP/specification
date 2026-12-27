@@ -7,7 +7,15 @@ correction, `E-001 … E-100`) live in [`spec/07-Changelog-and-Errata.md`](spec/
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
 
-## [4.10.2] — Unreleased
+## [4.10.3] — 2026-12-27
+
+### Repository
+
+- Package the experimental ARFA requirements and evidence crosswalk introduced by PR #43, including fail-closed catalog validation. The catalog is not normative and makes no conformance claims.
+- Update the pinned setup-php action to 2.41.0 in the specification and fluency workflows (PR #46).
+- No change to normative requirements, ARFA 1.3 or E-100.
+
+## [4.10.2] — 2026-12-27
 
 ### Specification (erratum E-100)
 

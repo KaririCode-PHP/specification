@@ -5,7 +5,7 @@
 
 **The code-quality standard for the KaririCode Framework ecosystem.**
 
-`Version 4.10.2` · `ARFA 1.3` · `PHP 8.4+` · `MIT`
+`Version 4.10.3` · `ARFA 1.3` · `PHP 8.4+` · `MIT`
 
 [Read the spec →](spec/00-README.md) · [Read online](https://spec.kariricode.org) · [Changelog & Errata](spec/07-Changelog-and-Errata.md) · [Proof Checklist](spec/08-Proof-Checklist.md) · [Contributing](CONTRIBUTING.md)
 
@@ -17,7 +17,7 @@
 
 This repository is the **single normative reference** for how code is written across the KaririCode ecosystem (40+ PHP 8.4+ components). It holds the architecture (**ARFA 1.3**, Adaptive Reactive Flow Architecture, in [`arfa/`](arfa/)) and the standard that applies it, including governed documentation portals: the type system, the error model, security, code standardization, aesthetics, and the quality gate every component must pass.
 
-It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.10.2`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
+It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.10.3`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
 
 The [fluent composition experiment](proposals/fluency/README.md) contains proposed decisions and reproducible evidence. It is outside the released standard.
 
@@ -50,7 +50,7 @@ KaririCode code follows **ARFA 1.3** (P1 immutable state · P2 reactive flow · 
 
 ## How to cite
 
-Cite by version + global section: **"KaririCode Spec v4.10.2 §8.2"** (error model), **"v4.10.2 §9.2"** (reconstitution), errata as **"E-054"**. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
+Cite by version + global section: **"KaririCode Spec v4.10.3 §8.2"** (error model), **"v4.10.3 §9.2"** (reconstitution), errata as **"E-054"**. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Using it in a component
 
@@ -62,7 +62,7 @@ Declare conformance in the component's `composer.json` (§4):
     "kariricode": {
       "arfa": { "version": "1.3", "level": 1 },
       "asvs": { "version": "5.0", "level": 2 },
-      "spec": "4.10.2"
+      "spec": "4.10.3"
     }
   }
 }
@@ -72,7 +72,7 @@ Declare conformance in the component's `composer.json` (§4):
 
 ## Versioning
 
-The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.10.2**. Releases are **signed** git tags (`git tag -s v4.10.2`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
+The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.10.3**. Releases are **signed** git tags (`git tag -s v4.10.3`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
 
 ## Verified on every push
 
