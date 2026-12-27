@@ -228,6 +228,8 @@ def check_arfa_catalog(errors: list) -> None:
         errors.append("experimental ARFA catalog source does not match the released text")
         return
 
+    if set(data) != {"schemaVersion", "status", "source", "requirements"}:
+        errors.append("experimental ARFA catalog contains missing or unknown fields")
     if (data.get("schemaVersion"), data.get("status")) != ("0.1", "experimental-partial"):
         errors.append("experimental ARFA catalog has an unexpected schema or status")
 
@@ -242,6 +244,20 @@ def check_arfa_catalog(errors: list) -> None:
             errors.append("experimental ARFA catalog has a malformed requirement")
             continue
         rid = row["id"]
+        if set(row) != {"id", "section", "capability", "obligation", "minimumArchitectureLevel",
+                        "verificationStatus", "evidenceRequired"}:
+            errors.append("experimental ARFA catalog has missing or unknown fields for " + rid)
+        if not re.fullmatch(r"ARFA-1\.3-[A-Z0-9-]+", rid):
+            errors.append("experimental ARFA catalog has an invalid requirement ID " + rid)
+        if any(not isinstance(row.get(field), str) or not row[field].strip()
+               for field in ("capability", "obligation", "evidenceRequired")):
+            errors.append("experimental ARFA catalog has an empty predicate for " + rid)
+        section = row.get("section")
+        if not isinstance(section, str) or not re.fullmatch(r"Appendix D|[0-9]+(?:\.[0-9]+)+", section):
+            errors.append("experimental ARFA catalog has an invalid section for " + rid)
+        elif section != "Appendix D" and not re.search(
+                r"^(?:#+ |\*\*Axiom )" + re.escape(section) + r"(?: |$)", text, re.M):
+            errors.append("experimental ARFA catalog cites an absent section for " + rid)
         if rid in ids:
             errors.append("experimental ARFA catalog repeats requirement " + rid)
         ids.add(rid)

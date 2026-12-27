@@ -34,6 +34,7 @@ These are the same checks CI runs (Python ≥ 3.9; PHP ≥ 8.4 for the second):
 
 ```bash
 python3 tools/verify.py            # versions, sections, § and E-NNN refs, fences, dogfooding
+python3 tools/test_portal_profile.py # portal profile extraction and negative controls
 python3 tools/php_snippets.py      # every PHP example compiles, links and loads
 npx markdownlint-cli2@0.23.2 "**/*.md"
 ```

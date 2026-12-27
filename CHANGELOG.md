@@ -2,10 +2,41 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-094`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-100`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.10.2] — Unreleased
+
+### Specification (erratum E-100)
+
+- **E-100:** define the one-time, signed-source-bound transport of four existing Parser cognitive exceptions, retaining all numerical, performance and admission rules.
+
+## [4.10.1] — 2026-12-26
+
+### Specification (erratum E-099)
+
+- **E-099:** §13.1 fixes the numerical cognitive-complexity reference at 1.3.0 and requires differential evidence before migrating the abandoned analyser; the ceiling of 15, separate nesting budget and existing independent checks are preserved.
+
+## [4.10.0] — 2026-12-26
+
+### Specification (errata E-097, E-098)
+
+- **E-097:** §17.7 defines the owner-governed non-PHP documentation-portal profile, mandatory controls and exact-evidence admission. Existing PHP component controls and ARFA 1.3 are unchanged.
+- **E-098:** §24.2 permits an explicitly owner-selected, separately admitted OpenGrep backend for the same code and configuration controls; no implicit substitution, dropped findings or reduced scope.
+
+## [4.9.0] — 2026-12-21
+
+### Specification (errata E-095, E-096)
+
+- **E-095:** §31.1, component configuration: who declares it, one owner for each namespace, one source for each default, a wrong value refused and an absent one defaulted, no value in the refusal, no default for a secret, and three kinds of evidence (declaration, composition, infrastructure) that do not stand for each other.
+- **E-096:** §19.2, a test never declares a type that another KaririCode component publishes.
+- Grounded in a review of the integrations with `kariricode/configurator` over the 39 packages Packagist serves (proof checklist B29, E37, E38). ARFA remains at 1.3.
+
+### Repository
+
+- SECURITY.md: private vulnerability reports go to `security@kariricode.org`, and a "Policy boundaries" section states what the policy covers. The tag v4.8.2 (2026-12-20) carried only this change and has no package: its `VERSION` stayed 4.8.1, which the release workflow refuses.
 
 ## [4.8.1] — 2026-12-17
 

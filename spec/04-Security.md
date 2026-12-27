@@ -1,6 +1,6 @@
-# KaririCode Specification V4.8.1 — Part IV — Security
+# KaririCode Specification V4.10.2 — Part IV — Security
 
-> **KaririCode Specification V4.8.1 · ARFA 1.3** — §20–§24: Security Philosophy, OWASP Top 10:2025 & ASVS 5.0 maps, Controls, the fail-closed Security Gate, `SECURITY.md`, Vulnerability Handling. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.10.2 · ARFA 1.3** — §20–§24: Security Philosophy, OWASP Top 10:2025 & ASVS 5.0 maps, Controls, the fail-closed Security Gate, `SECURITY.md`, Vulnerability Handling. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -89,10 +89,14 @@ A security check ends in exactly one of three results, and only one of them ship
 | --- | --- | --- |
 | Dependency audit | published advisories for the packages of `composer.lock` **and** of the toolchain lock `devkit.lock` (§19.6) | `composer audit --locked`, also with `--working-dir=.kcode`; providers `composer-audit` and `composer-audit-toolchain` |
 | Taint analysis | untrusted data that reaches a SQL, HTML, shell, file, include or other sink | Psalm `--taint-analysis` (provider `psalm-taint`) |
-| Code rules | the constructs of §23.1, §23.3, §23.4 and §23.8 that a pattern can match | Semgrep with Devkit's eight PHP rules (provider `semgrep`) |
-| Configuration rules | the settings §23.9 and §32.1 forbid | Semgrep with Devkit's twelve configuration rules (provider `semgrep-config`) |
+| Code rules | the constructs of §23.1, §23.3, §23.4 and §23.8 that a pattern can match | Devkit's eight PHP rules: Semgrep (`semgrep`) or admitted OpenGrep (`opengrep`) |
+| Configuration rules | the settings §23.9 and §32.1 forbid | Devkit's twelve configuration rules: Semgrep (`semgrep-config`) or admitted OpenGrep (`opengrep-config`) |
 | Secret scanning | credentials committed to the tree | `kcode secret:scan --self-test`, `kcode secret:scan` and Gitleaks (provider `gitleaks`) |
 | Fail-closed suite | security paths that fail open | the PHPUnit tests grouped as `fail-closed`: faults injected into a security path must end in deny or reject |
+
+**Alternative rule engine (E-098).** The owner explicitly selects a separately admitted provider for each of the code and configuration checks. Semgrep remains supported; OpenGrep is optional, not an automatic fallback. Both checks remain mandatory along with all other checks in the table. If the owner requires both engines for a check, every required provider must complete and each blocking finding blocks. No missing engine is inferred from the other.
+
+Admission of a new engine or version requires the verified executable provenance and hash, unchanged shipped rule bytes, and a reproducible differential test against the complete labeled DevKit code and configuration corpus: exact rules, locations, severity and classification, including the known misses and false alarms. Additional controls exercise supported PHP syntax, actual malformed syntax and configuration, explicit file inventory, suppression markers, ignore files, malformed or missing report fields, unsupported versions, timeouts and tampered evidence. A parser error, skipped rule, missing file, or report identity mismatch makes the check incomplete even when the process exits zero. Every reported finding is evaluated, including one marked ignored by the engine; an exit status cannot waive a blocking finding. The evidence names the actual provider, version and executable digest, not an alias. These bounded tests establish conformance to the governed rules, not general equivalence of scanners.
 
 Each tool has documented blind spots: taint sources it does not model, rules that read one file at a time, low-entropy secrets. The checks reduce specific risks; they replace neither the threat model (§24.5) nor review (G3).
 
@@ -145,5 +149,5 @@ Maintainers handle a report in this order, after ISO/IEC 30111 (handling) and IS
 
 ---
 
-*KaririCode Specification **V4.8.1** — ARFA 1.3. Module: Part IV — Security. Part of the KaririCode Specification V4.8.1; index: `00-README.md`.*
+*KaririCode Specification **V4.10.2** — ARFA 1.3. Module: Part IV — Security. Part of the KaririCode Specification V4.10.2; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

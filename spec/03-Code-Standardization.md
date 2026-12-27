@@ -1,6 +1,6 @@
-# KaririCode Specification V4.8.1 — Part III — Code Standardization
+# KaririCode Specification V4.10.2 — Part III — Code Standardization
 
-> **KaririCode Specification V4.8.1 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.10.2 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -21,7 +21,11 @@ Enforced by static analysis in the quality gate (§29). Ceilings, not targets; l
 
 ### 13.1 How the budgets are measured  *(E-051)*
 
-Budgets are measured on the syntax tree of `src/`, never estimated. The reference measurement is KaririCode Devkit's `kcode complexity` together with PHPStan's cognitive-complexity rule (`tomasvotruba/cognitive-complexity`, limit 15 per function); another tool conforms when it counts the same way.
+Budgets are measured on the syntax tree of `src/`, never estimated. KaririCode Devkit's `kcode complexity` is the reference implementation of the architectural budgets. For cognitive complexity the numerical reference is `tomasvotruba/cognitive-complexity` version `1.3.0` (E-099), measured per method and named function with the ceiling of 15. An equivalent first-party DevKit scorer or another tool conforms only when its scores agree with that reference, including the boundary: 14 and 15 pass, 16 fails.
+
+The cognitive score treats a homogeneous Boolean-operator run as one increment; a change of operator or a negated group starts another run. An `elseif` or `else` contributes one without increasing nesting of its own, and its children inherit the enclosing `if` level in this metric. An explicit `break` or `continue` operand, including 1, contributes one; a bare jump does not. Nested closures and arrow functions increase the cognitive depth, anonymous-class method bodies are traversed in the enclosing function, and recursive calls have no special increment in the numerical reference. These choices specify the reference behavior, not a claim that every implementation of the original metric gives the same scores.
+
+A migration from an abandoned analyser requires reproducible differential evidence (representative syntax and actual component code), positive and negative threshold controls and mandatory execution in the applicable quality workflow. Existing independently applicable class and dependency-tree checks remain until equivalent controls are verified; the migration introduces no new baseline or suppression. The separate nesting budget below is unchanged. Transport of the four already recorded cognitive exceptions in §13.2 is governed exclusively by E-100; no other cognitive baseline or suppression is authorised.
 
 - **Cyclomatic:** 1, plus one for each `if`, `elseif`, `for`, `foreach`, `while`, `do`, `catch`, each `case` and `default` of a `switch`, each ternary, `??`, `&&`, `||`, `and`, `or` and `xor`, and **one for each `match` expression, whatever its number of arms**.
 - **Nesting:** one level for each `if`, loop, `switch`, `try` or `match` body, counted from the method body (depth 0); `elseif` and `else` add none.
@@ -33,6 +37,19 @@ Counting a `match` once departs from McCabe on purpose: counted arm by arm, the 
 ### 13.2 Legacy breaches
 
 New and modified code meets the budgets at once. A breach in existing code may be listed in a committed baseline (`tools/complexity-baseline.json`), per metric, each entry with its reason. The baseline only shrinks: an unlisted breach fails, and so does an entry that no longer breaches. Raising a budget, or listing new code, is not a fix (§19.7).
+
+**One-time transport of existing cognitive exceptions (E-100).** The ceiling remains 15. Only the four entries below, recorded as `complexity.functionLike` with count 1 in `kariricode/parser` at its verified signed tag `v5.0.0`, may be transported from the historical 1.2.0 analyser to the 1.3.0 numerical reference. The signed tag object is `34d089316f3c3fd7f576185fbe954e7f1ab5bb82`, naming source revision `aced41a78baa3545e7ca0b36a4ce6a9572e2bfe3`; the historical lock pins analyser source `b95cac90113161b6063919bcb5aa3a51ce2aedcf`. The 1.3.0 reference source is `3315ff25b2011ef1065277521744eba28769af09`.
+
+| Fully qualified method | Path | Historical score | Reference ceiling | SHA-256 of method source | Lane |
+| --- | --- | ---: | ---: | --- | --- |
+| `KaririCode\Parser\Core\Lexer\PhpLexer::scanPhp` | `src/Core/Lexer/PhpLexer.php` | 55 | 71 | `3afc1a59e6a452fc3f306aed47056506de3ec90b5d45b04f552405c341bb7e8e` | `parser-nikic/opcache` |
+| `KaririCode\Parser\Core\Lexer\NativeTokenStream::project` | `src/Core/Lexer/NativeTokenStream.php` | 46 | 62 | `f1f5fac6b584a12079c1885b00eb01a1193f0316cfa937a7032dc537ed83b924` | `parser-nikic/opcache` |
+| `KaririCode\Parser\Core\Token\TokenCursor::join` | `src/Core/Token/TokenCursor.php` | 32 | 31 | `00db08b9156d923cc495fa03590509264fed92143d907a7d02a221a383ff3b3d` | `parser-nikic/opcache` |
+| `KaririCode\Parser\Core\Parser\Pratt\ExpressionParser::parse` | `src/Core/Parser/Pratt/ExpressionParser.php` | 41 | 67 | `c18f0b3f33ba46a79badb7e828e4bd042d1245a7fc17b3ed3413a5a2215d04da` | `parser-nikic/opcache` |
+
+The fingerprint covers the exact source bytes from the method declaration's first byte to its closing byte, inclusive, as reported by the PHP AST. The component's committed, per-metric baseline may activate only an exact row from this signed specification, with count 1 and reason `hot-path:parser-nikic/opcache`, citing Parser ADR-021 and the historical rationale. The unchanged workload `tools/quality/devkit-instructions.php` has SHA-256 `da45de9c0d48e5fa4326f3c68d62c57cbc35cb434c47c896125cad48a7056f9f`; its recorded instruction baseline `tools/quality/devkit-instructions.json` has SHA-256 `7b3a159bfc0feb6ce27fec93a1c2443c4f5292e74a06e5f8c4c73eb17386e68c`. The lane retains PHP 8.4.28, its 487750447 instruction reference, and the 1% tolerance. Demonstrated reach of each method and a passing formal lane for the exact candidate are required for admission; separate instrumented or timing diagnostics cannot replace it.
+
+The first-party scorer reports the measured score and migrated exception distinctly, never as an unmeasured pass. Unknown or duplicate entries, an ambiguous or changed method identity, changed source fingerprint, increased score, missing lane or provenance, stale entry at or below 15, and an unlisted breach fail closed. A corrected method removes its entry; the set only shrinks. No file-wide ignore, newly listed method, change in the measured code, increase in a ceiling, change in benchmark or threshold, or removal of another applicable check is authorised. A component cannot activate the transport until an admitted DevKit release enforces it with positive and negative conformance controls and attested evidence of the exact revision.
 
 ### 13.3 Algorithmic cost  *(E-067)*
 
@@ -258,6 +275,29 @@ Tools check what is mechanical; a reviewer judges C1–C5, the README sections a
 
 `kcode docs:quality` aggregates the first five. Gate G2 (§29.3) stays *Partial*: its automated part fails on a missing document, a broken link or anchor, or an example that does not parse or does not run.
 
+### 17.7 Admission of a non-PHP documentation portal  *(E-097)*
+
+The publisher in §17.5 is subject to this standard even when its build is not a PHP component. Its owner may select the `documentation-portal` profile. It is an additive scope, not a substitute for a component profile. A repository with PHP components keeps their component checks; a portal profile does not remove them. The profile confers no ARFA or ASVS level. The security requirements applicable to the portal are determined and recorded under §4 and §24.
+
+**Scope and authority.** The owner's versioned policy names the profile and repository, the project root relative to the repository, the package manifest and dependency lock, the source formats, the generated output, and the trusted toolchain and required controls. Resolve paths within the declared boundary, reject ambiguous or conflicting roots and symlink escapes, and refuse an unknown profile or unrecognized source format. The scanned tree alone cannot authorize a profile or relax a control (§24.3). Absence of `composer.json` never selects a profile. No fictitious package identity is introduced.
+
+**Mandatory controls.** In addition to application-specific controls set by the owner, every portal admission has these control identities:
+
+| Control | Required evidence |
+| --- | --- |
+| `scope` | Verified repository, profile, source and output inventory, policy and toolchain digests; the actual candidate revision. |
+| `content` | Documentation quality and reference checks (§17.2, §17.4, §17.5), local links, anchors, navigation and all published capability/version claims traced to their pinned source revisions. Supported formats and examined paths are recorded. |
+| `examples` | Executed examples and claimed commands under their actual pinned runtime or component context; fragments distinguish themselves with a visible reason. PHP examples retain §17.3; an artificial Composer project is not evidence. |
+| `dependencies` | Complete dependency resolution from the committed lock without silently executing dependency code (§32.1), version-pinned tools, dependency vulnerability audit and a CycloneDX SBOM of the dependency scopes (§32.2). |
+| `security` | Threat model, applicable ASVS controls, owner policy and independent evidence, including secret scanning over the declared repository scope and applicable source, configuration, dependency and fail-closed checks (§24). Scan coverage and exclusions are recorded. |
+| `build` | Successful real build from verified inputs, not fixture data; independent repeat from the same pinned inputs with identical published file inventory and byte digests. |
+| `browser` | Rendered output checked in a real browser: applicable WCAG 2.2 AA checks (§27), keyboard access, navigation and representative functional routes, with a reviewed inventory, actual tool results and documented limits. Static checks alone are insufficient. |
+| `publication` | Candidate-bound record (§29.4), exact artifact inventory and digests, release provenance verified under §32.2, and a promotion mechanism bound to the admitted artifact digest; after publication, verification that the admitted bytes are the bytes published. |
+
+**Applicability.** Record each PHP-specific requirement that has no subject in this portal scope, with the reason and owner-approved applicability decision. Such a result is `not-applicable`, not a passing check. Every control in the table still requires evidence; a format that the portal actually publishes, PHP example that it claims, or security surface it exposes cannot be omitted. Manual content and security review remain required where automation cannot decide them. The portal must not report component conformance merely because its own profile passes.
+
+**Decision.** Each mandatory control must have exactly one current, independently verifiable record for its expected source and artifact subject. Verify the records, expected control set, policy identity, tool identity, source and artifact digests and terminal outcomes, and recompute the verdict (§24.1, §24.4). Missing, duplicate, stale, malformed, contradictory, failed or unverified evidence never admits publication. The candidate policy cannot replace the owner's independently supplied policy. Before promotion, verify all pre-publication evidence including the expected artifact digest and the controlled promotion mechanism. After promotion, independently verify the published inventory and digests before declaring release admission complete. A difference or absent post-publication evidence blocks completion; a later rebuild cannot substitute for the admitted artifact. The presence of a passing fixture, a passing build or documentation-only CI does not admit the real publication. The profile is implemented by the reference engineering toolchain; until its applicable controls can be verified, the portal remains unadmitted.
+
 ## 18. Prohibited Antipatterns
 
 Zero tolerance; validated by conformance tests (§29.2).
@@ -305,6 +345,8 @@ Quality is verified, not asserted (E-006). Testing is itself specified.
 
 Prefer real objects. Use a double only to cross an I/O or non-deterministic boundary (clock, network, DB, randomness). Mock **interfaces, never concrete classes**; no partial mocks of the class under test. `Clock` and `RandomBytes` abstractions in `Contract` make time and randomness injectable, hence testable (these abstractions are listed in §31).
 
+**No copy of a published type.** A test never declares an interface or a class that another KaririCode component publishes. It requires the component as a development dependency (§19.6) and uses the real type: a copy keeps passing after the original changes, and hides that the two no longer fit (E-096).
+
 ### 19.3 Property-based testing (pairs with §6)
 
 Where a value object claims an invariant ("a `Percentage` is always 0–100"), assert it with property-based tests over generated inputs, not only examples. This directly validates *make illegal states unrepresentable*.
@@ -333,5 +375,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.8.1** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.8.1; index: `00-README.md`.*
+*KaririCode Specification **V4.10.2** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.10.2; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

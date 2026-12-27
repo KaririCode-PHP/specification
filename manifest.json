@@ -54,47 +54,47 @@
     },
     "kariricode": {
       "title": "KaririCode Specification",
-      "version": "4.8.1",
+      "version": "4.10.2",
       "status": "release-candidate",
-      "date": "2026-12-17",
+      "date": "2026-12-27",
       "arfa": "1.3",
       "license": "MIT",
       "documents": [
         {
           "path": "spec/00-README.md",
-          "sha256": "b68c9421d9d71cb2530144c5c1caabc89b832274540ae14909039c82eed08aee"
+          "sha256": "72347ce71753867a98f997c268f1cd2e9437f4d92f5329e247f44f29525d9d51"
         },
         {
           "path": "spec/01-Foundations.md",
-          "sha256": "da42075426925a8558ddb72939d1e4e812972002be15ddc6eda8ebcd9a42b1a7"
+          "sha256": "20322b5f584795cde82327bd1e1cdadb719383fbd770da966f431fa21e4ec5c1"
         },
         {
           "path": "spec/02-Type-System-and-Domain-Modeling.md",
-          "sha256": "53152f01f85ae6f732642b44f78503995e7fac330ad047ed77f151b7ec7544c9"
+          "sha256": "43b69605104f18aba83a1984d9c6934d33b6245d15708fa50ae8aec0d418a9f1"
         },
         {
           "path": "spec/03-Code-Standardization.md",
-          "sha256": "343987fe2c6d4f2b1c194a34e4d014a05830bbc25ebb3460a4124529c60efb66"
+          "sha256": "265e482b8db5293325c2e25b93a02bfc0c7d22229e47467ea7d9e01333d19cb6"
         },
         {
           "path": "spec/04-Security.md",
-          "sha256": "ac1e69b1714cfb01ff5d5e356c8be3ab55dcb99c84b9005bf2e4c00ec02a119c"
+          "sha256": "e75cb2442c71e76e69faffdc59b44816643b59280df051a1a6d4f02da8285470"
         },
         {
           "path": "spec/05-Aesthetics.md",
-          "sha256": "e5d61a5d44c05ab83de4c504111c9bf007dbd57abd004a96bdf3e40c484e5f52"
+          "sha256": "4d9b4aa34a8717640ed7ac0ca0cf6fda3f95b238a5d4c736dfd3f6142717b164"
         },
         {
           "path": "spec/06-Process-and-Governance.md",
-          "sha256": "e060524c29ec84a7fbba249824e09d0b248ea07257548df2feb7025c5b7c6c78"
+          "sha256": "ae892ea4ee9a96cb856c5a5268218a466139c9d56d85ef4358637ee2d1d60341"
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "7c0f94964704736c93f39359712aa93584ef3bba25f6e120b3f390cb862e95b3"
+          "sha256": "d680ce3bd7a3a34868631a62231639ffab75519d1a347dcd3bf627e712c8d8f7"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
-          "sha256": "8e298dd2af68519bf3ed189d8a52e4e906cdd9b28ffc4b879930284c63a9cf40"
+          "sha256": "129c144362f646da95a2f6af0934dfac674b67e7beeed75d5aeec28914e04c0c"
         }
       ]
     }
@@ -139,6 +139,55 @@
     "complexity": {
       "cyclomatic": 10,
       "cognitive": 15,
+      "cognitiveReference": "1.3.0",
+      "legacyCognitiveTransport": {
+        "package": "kariricode/parser",
+        "tag": "v5.0.0",
+        "tagObject": "34d089316f3c3fd7f576185fbe954e7f1ab5bb82",
+        "sourceRevision": "aced41a78baa3545e7ca0b36a4ce6a9572e2bfe3",
+        "historicalAnalyser": "1.2.0",
+        "historicalAnalyserRevision": "b95cac90113161b6063919bcb5aa3a51ce2aedcf",
+        "referenceRevision": "3315ff25b2011ef1065277521744eba28769af09",
+        "count": 1,
+        "reason": "hot-path:parser-nikic/opcache",
+        "workload": "tools/quality/devkit-instructions.php",
+        "workloadSha256": "da45de9c0d48e5fa4326f3c68d62c57cbc35cb434c47c896125cad48a7056f9f",
+        "baseline": "tools/quality/devkit-instructions.json",
+        "baselineSha256": "7b3a159bfc0feb6ce27fec93a1c2443c4f5292e74a06e5f8c4c73eb17386e68c",
+        "php": "8.4.28",
+        "instructions": 487750447,
+        "tolerancePercent": 1,
+        "methods": {
+          "KaririCode\\Parser\\Core\\Lexer\\PhpLexer::scanPhp": {
+            "path": "src/Core/Lexer/PhpLexer.php",
+            "historicalScore": 55,
+            "referenceCeiling": 71,
+            "methodSha256": "3afc1a59e6a452fc3f306aed47056506de3ec90b5d45b04f552405c341bb7e8e",
+            "lane": "parser-nikic/opcache"
+          },
+          "KaririCode\\Parser\\Core\\Lexer\\NativeTokenStream::project": {
+            "path": "src/Core/Lexer/NativeTokenStream.php",
+            "historicalScore": 46,
+            "referenceCeiling": 62,
+            "methodSha256": "f1f5fac6b584a12079c1885b00eb01a1193f0316cfa937a7032dc537ed83b924",
+            "lane": "parser-nikic/opcache"
+          },
+          "KaririCode\\Parser\\Core\\Token\\TokenCursor::join": {
+            "path": "src/Core/Token/TokenCursor.php",
+            "historicalScore": 32,
+            "referenceCeiling": 31,
+            "methodSha256": "00db08b9156d923cc495fa03590509264fed92143d907a7d02a221a383ff3b3d",
+            "lane": "parser-nikic/opcache"
+          },
+          "KaririCode\\Parser\\Core\\Parser\\Pratt\\ExpressionParser::parse": {
+            "path": "src/Core/Parser/Pratt/ExpressionParser.php",
+            "historicalScore": 41,
+            "referenceCeiling": 67,
+            "methodSha256": "c18f0b3f33ba46a79badb7e828e4bd042d1245a7fc17b3ed3413a5a2215d04da",
+            "lane": "parser-nikic/opcache"
+          }
+        }
+      },
       "nesting": 3,
       "parameters": 4,
       "publicMethods": 10,
@@ -285,7 +334,19 @@
         1,
         2,
         3
-      ]
+      ],
+      "asvsMinimums": {
+        "default": 1,
+        "components": {
+          "authenticator": 2,
+          "authorization": 2,
+          "database": 2,
+          "http": 2,
+          "nosql": 2,
+          "orm": 2,
+          "tenancy": 2
+        }
+      }
     },
     "documentation": {
       "docblockLabels": [
@@ -357,6 +418,21 @@
         "Compatibility",
         "Security"
       ],
+      "portalProfile": {
+        "id": "documentation-portal",
+        "requiredControls": [
+          "scope",
+          "content",
+          "examples",
+          "dependencies",
+          "security",
+          "build",
+          "browser",
+          "publication"
+        ],
+        "nonApplicableVerdict": "not-applicable",
+        "ownerPolicyRequired": true
+      },
       "examples": {
         "sources": [
           "README.md",
