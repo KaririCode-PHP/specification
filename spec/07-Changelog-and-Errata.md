@@ -1,6 +1,6 @@
-# KaririCode Specification V4.10.2 — Changelog & Errata
+# KaririCode Specification V4.10.3 — Changelog & Errata
 
-> **KaririCode Specification V4.10.2 · ARFA 1.3** — E-001 … E-100: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.10.3 · ARFA 1.3** — E-001 … E-100: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -483,5 +483,5 @@ In Parser's signed v5.0.0, the 1.2.0 analyser's four path-specific count-1 excep
 
 ---
 
-*KaririCode Specification **V4.10.2** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.10.2; index: `00-README.md`.*
+*KaririCode Specification **V4.10.3** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.10.3; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
