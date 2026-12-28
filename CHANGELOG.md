@@ -2,10 +2,17 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-100`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-101`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.11.0] — 2026-12-28
+
+### Specification (erratum E-101)
+
+- **E-101:** §17.2 requires capability-first READMEs for implemented libraries: a short introduction, *Overview* and *Features*, with concrete use cases, verified public API examples, integration boundaries, and links to guides and reference instead of their text. It says what an implemented library is, and what the README of a placeholder and of unreleased code needs. §29.3 makes these rules part of G2, a manual review, and §29.4 keeps the reviewer's decision in the quality record. §33 has the migration steps. No gate is withdrawn, no threshold changes, and ARFA stays 1.3.
+- `manifest.json` lists the two sections apart, in `rules.documentation.readmeSectionsOfImplementedLibraries`; `readmeSections` keeps the ones that the README of every released component has.
 
 ## [4.10.3] — 2026-12-27
 
