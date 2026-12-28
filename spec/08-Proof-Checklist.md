@@ -174,7 +174,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | # | Item | Why it is open | Verdict |
 | --- | --- | --- | --- |
 | F1 | CI had not yet run on GitHub | closed: the first push ran `spec-ci` green (C11) | ✅ |
-| F2 | The `v4.3.3`, `v4.4.0` and `v4.5.0` tags must be signed | `v4.4.0` and `v4.5.0` are signed tags, which GitHub verified before the `release` workflow published them (2026-12-11, E-069); V4.3.3 (`3533941`) and V4.3.2 (`3501d73`) have no tag; only the author's key can sign one | ⚠️ |
+| F2 | The `v4.3.3`, `v4.4.0` and `v4.5.0` tags must be signed | closed: `v4.4.0` and `v4.5.0` are signed tags, which GitHub verified before the `release` workflow published them (2026-12-11, E-069); `v4.3.2` (`3501d73`) and `v4.3.3` (`3533941`) are signed tags since 2026-12-18, which GitHub verifies | ✅ |
 | F3 | Naming convention for `kariricode/contract` | closed by E-088: practice chose no suffix (E31); `LoggerExtendedInterface` is renamed in the contract's next major | ✅ |
 | F4 | Copyright holder: personal name or the brand owner | author decision | ⚠️ |
 | F5 | PHPStan at level max over the examples | the examples reference domain types they do not define, by design; compile and load is the gate | ⚖️ |

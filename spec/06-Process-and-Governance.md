@@ -59,7 +59,7 @@ Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V4110` for thi
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
 - **Gates:** one row per §29.1 check with the command, the budget, the measured value and the result; accepted baselines are listed with their reasons. The instruction counts give each lane its count, its mode and the PHP version (§13.4).
 - **Reproduction:** the CI run, or the evidence, that repeats the measurement.
-- **Not automated:** what still needs a reviewer (the content criteria of G2, which are C1–C5 of §17.1 and the README rules of §17.2, and G3), named as open until a reviewer decides, then with the decision, the reviewer, the date and the revision reviewed, and never scored (E-006).
+- **Not automated:** what still needs a reviewer (the content criteria of G2, which are C1–C5 of §17.1, the README rules of §17.2 and whether each document serves its kind, §17.6; and G3), named as open until a reviewer decides, then with the decision, the reviewer, the date and the revision reviewed, and never scored (E-006). That revision is earlier than the commit that records it; a later change to what the reviewer judged needs a new decision.
 
 For the separate portal profile of §17.7, the quality record lists the mandatory portal controls, their exact evidence and the explicitly approved applicability decisions instead of reporting non-existent PHP component gates or levels as passing. The record distinguishes readiness for artifact promotion from completed publication verification.
 
@@ -141,7 +141,7 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ## 33. Migration from V4.10.x
 
-*V4.11.0 is a minor: it makes the README of an implemented library show what the library can do before how to install it (§17.2), grounded in two revisions of the README of `kariricode/nosql` that document the same runtime (E-101). No rule is withdrawn and no threshold changes; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+*V4.11.0 is a minor: it makes the README of an implemented library show what the library can do before how to install it (§17.2), grounded in two revisions of the README of `kariricode/nosql` that document the same runtime (E-101). No gate is withdrawn and no threshold changes; a placeholder and an unreleased library owe less than V4.10.3 asked of them (§17.2). ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
 1. **README (E-101).** An implemented library writes the introduction, *Overview* and *Features* that §17.2 describes, from its public types and commands, its supported integrations and its guides, in the README and in its translation where there is one, before it declares `"spec": "4.11.0"`. On 2026-12-28, of the 60 implemented libraries whose repositories are not archived, 2 had both sections, 31 only *Overview*, 17 only *Features* and 10 neither (proof checklist F28).
 2. **First screen (E-101).** Move release notes, gate results and links to quality records out of the introduction and *Status*, to *Conformance* or the CHANGELOG.

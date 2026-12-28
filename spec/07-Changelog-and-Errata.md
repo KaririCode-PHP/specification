@@ -495,8 +495,10 @@ Both revisions were unreleased when this erratum was written.
 
 **Resolution.** §17.2 requires an adoption-oriented introduction, Overview
 and Features for implemented libraries, concrete scenarios, evidence and
-appropriate integration context while retaining the required runnable Usage
-and all existing limits and gates. §29.3 makes the content of the README
+appropriate integration context. The runnable Usage and all existing limits
+and gates stay, with two new exceptions: a placeholder needs only the title,
+the tagline, Status and the license, and an unreleased library may leave
+Usage out until its API settles. §29.3 makes the content of the README
 part of G2, §29.4 keeps the reviewer's decision, which judges content
 rather than length, and §33 gives the migration steps. The change adds a
 documentation requirement, not an ARFA principle or an automated admission
