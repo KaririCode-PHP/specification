@@ -62,7 +62,7 @@
       "documents": [
         {
           "path": "spec/00-README.md",
-          "sha256": "1c0a05a6f2f67c9e4a0bfc7ea13950bf9dafcea4252a1abc2b6ef82e40d14860"
+          "sha256": "be30976d2a20b3718825b5f0ba1f239089b51d0828929099486de0fff6dccb4b"
         },
         {
           "path": "spec/01-Foundations.md",
@@ -74,7 +74,7 @@
         },
         {
           "path": "spec/03-Code-Standardization.md",
-          "sha256": "9a223f081d9d1bee5c04b93fec5d7c9159e7f7f60c7af5eb0505ee655c568a65"
+          "sha256": "8f7665daefb0b5993387d66719144eaa3412b21e28454f22718f4c65167860a9"
         },
         {
           "path": "spec/04-Security.md",
@@ -86,15 +86,15 @@
         },
         {
           "path": "spec/06-Process-and-Governance.md",
-          "sha256": "bd199d752ea41bbfffb20fad0d8a30028f0436401615e3406943e322dce9b2df"
+          "sha256": "83d89ad21ce1a1ae4eab76ff3a506900de455962e0308e0227d17d9d54cdf8ed"
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "0351ce741fdffa2618279271a7f2398d5455d742b0d1eb8307fb5098c206b718"
+          "sha256": "ff9d266d478ca04c16a64cb5e6f3b8cca0c805251d28024dcb8e14f12426ca10"
         },
         {
           "path": "spec/08-Proof-Checklist.md",
-          "sha256": "19bf40fc6e934f8af617c32cf3f1f08ab2cebd1124859099b44a2a1f408dd880"
+          "sha256": "f01d006225e0013b211ebf812b19d58c5b5bde79056c588450cc8ca171b8732d"
         }
       ]
     }
@@ -412,13 +412,15 @@
         }
       ],
       "readmeSections": [
-        "Overview",
-        "Features",
         "Usage",
         "Limits",
         "Conformance",
         "Compatibility",
         "Security"
+      ],
+      "readmeSectionsOfImplementedLibraries": [
+        "Overview",
+        "Features"
       ],
       "portalProfile": {
         "id": "documentation-portal",

@@ -43,7 +43,7 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 | Gate | Criteria | Automated |
 | --- | --- | --- |
 | G1 | All §29.1 checks pass | Yes |
-| G2 | Docblocks meet C1–C5 (§17.1); the required documents and README sections exist (§17.2); examples run (§17.3) | Partial (documents, links, anchors and examples automated; content reviewed) |
+| G2 | Docblocks meet C1–C5 (§17.1); the required documents and README sections exist, and the README of an implemented library meets the rules of §17.2; examples run (§17.3) | Partial (documents, links, anchors and examples automated; content reviewed) |
 | G3 | No P0 in manual review | No |
 | G4 | `arfa.level` **and** `asvs.level` declared | Yes |
 | G5 | Zero known antipatterns (§18) | Yes |
@@ -53,13 +53,13 @@ A non-PHP documentation portal is admitted under §17.7; the component gates abo
 
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V4100` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V4110` for this version), written from measured runs:
 
 - **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
 - **Gates:** one row per §29.1 check with the command, the budget, the measured value and the result; accepted baselines are listed with their reasons. The instruction counts give each lane its count, its mode and the PHP version (§13.4).
 - **Reproduction:** the CI run, or the evidence, that repeats the measurement.
-- **Not automated:** what still needs a reviewer (the content criteria of G2, and G3), named as open and never scored (E-006).
+- **Not automated:** what still needs a reviewer (the content criteria of G2, which are C1–C5 of §17.1 and the README rules of §17.2, and G3), named as open until a reviewer decides, then with the decision, the reviewer, the date and the revision reviewed, and never scored (E-006).
 
 For the separate portal profile of §17.7, the quality record lists the mandatory portal controls, their exact evidence and the explicitly approved applicability decisions instead of reporting non-existent PHP component gates or levels as passing. The record distinguishes readiness for artifact promotion from completed publication verification.
 
@@ -139,7 +139,15 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.9.0
+## 33. Migration from V4.10.x
+
+*V4.11.0 is a minor: it makes the README of an implemented library show what the library can do before how to install it (§17.2), grounded in two revisions of the README of `kariricode/nosql` that document the same runtime (E-101). No rule is withdrawn and no threshold changes; ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **README (E-101).** An implemented library writes the introduction, *Overview* and *Features* that §17.2 describes, from its public types and commands, its supported integrations and its guides, in the README and in its translation where there is one, before it declares `"spec": "4.11.0"`. On 2026-12-28, of the 60 implemented libraries whose repositories are not archived, 2 had both sections, 31 only *Overview*, 17 only *Features* and 10 neither (proof checklist F28).
+2. **First screen (E-101).** Move release notes, gate results and links to quality records out of the introduction and *Status*, to *Conformance* or the CHANGELOG.
+3. **Quality record.** Write `docs/quality/QD-V4110-COMPLIANCE.md` for the next release, with the reviewer's decision on the README under *Not automated* (§29.4).
+
+### Migration from V4.9.0 (carried forward)
 
 *V4.10.0 adds the documentation-portal profile (§17.7, E-097); no PHP component control is withdrawn and ARFA remains 1.3.*
 

@@ -126,6 +126,9 @@ def documentation(x: Extractor, standards: str) -> dict:
     if [k["kind"] for k in kinds] != ["tutorial", "how-to guide", "reference", "explanation"]:
         x.problems.append("manifest: §17.2 kinds not found")
     readme = x.one("§17.2 README sections", r"with these sections: (.+?); `SECURITY\.md`", kinds_text) or ""
+    implemented = re.findall(r"\*([A-Z]\w+)\*", x.one(
+        "§17.2 README sections of implemented libraries",
+        r"^(\*[A-Z]\w+\* and \*[A-Z]\w+\*) for implemented libraries, ", readme) or "")
     marker = x.one("§17.3 fragment marker", r"opens with the line `([^`]+)`", examples)
     prelude = x.one("§17.3 prelude", r"when the package has one, `([^`]+)`", examples)
     settings = re.findall(r"`([\w.]+)=(\d)`", examples)
@@ -144,7 +147,8 @@ def documentation(x: Extractor, standards: str) -> dict:
     return {
         "docblockLabels": labels,
         "kinds": kinds,
-        "readmeSections": re.findall(r"\*([A-Z]\w+)\*", readme),
+        "readmeSections": [name for name in re.findall(r"\*([A-Z]\w+)\*", readme) if name not in implemented],
+        "readmeSectionsOfImplementedLibraries": implemented,
         "portalProfile": {
             "id": profile,
             "requiredControls": controls,

@@ -10,7 +10,7 @@ This is the **index** for the KaririCode Specification. The standard is split in
 | **Status** | Release candidate: final once the author has reviewed it and signed the `v4.11.0` tag (proof checklist F24) |
 | **Date** | December 2026 |
 | **Author** | Walmir Silva |
-| **Supersedes** | V4.10.3, V4.9.0, V4.8.1, V4.8.0, V4.7.0, V4.6.2, V4.6.1, V4.6.0, V4.5.0, V4.4.0, V4.3.3, V4.3.2, V4.3.1, V4.3, V4.2, V4.1, V4.0, V3.2 (ARFA 1.2) and all prior |
+| **Supersedes** | V4.10.3, V4.10.2, V4.10.1, V4.10.0, V4.9.0, V4.8.1, V4.8.0, V4.7.0, V4.6.2, V4.6.1, V4.6.0, V4.5.0, V4.4.0, V4.3.3, V4.3.2, V4.3.1, V4.3, V4.2, V4.1, V4.0, V3.2 (ARFA 1.2) and all prior |
 | **Security baseline** | OWASP ASVS 5.0 (May 2025) · OWASP Top 10:2025 · NIST SP 800-63-4 · MITRE CWE |
 | **Supply chain & evidence** | CycloneDX 1.5 SBOM · SARIF 2.1.0 · build-provenance attestations (SLSA format) · ISO/IEC 30111 and 29147 for vulnerability handling |
 | **Reference toolchain** | KaririCode Devkit (`kcode`) 1.9.0 |
