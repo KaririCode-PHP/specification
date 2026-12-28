@@ -1,6 +1,6 @@
-# KaririCode Specification V4.10.3 — Part III — Code Standardization
+# KaririCode Specification V4.11.0 — Part III — Code Standardization
 
-> **KaririCode Specification V4.10.3 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.11.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -232,7 +232,17 @@ A reader comes to learn, to get a task done, to look a fact up, or to understand
 | **Reference** | facts: every public type and member | the docblocks (§17.1), published by the portal | always |
 | **Explanation** | understanding: why it is built this way | ADRs (`docs/adr/`), specifications (`docs/spec/`), `docs/explanation/` | an ADR for each consequential decision |
 
-**Required documents.** A `README.md` in the layout of KaririCode Devkit's README standard, with these sections: *Usage* (the first example a reader can paste and run), *Limits* (§17.4), *Conformance* (the Spec version and the ARFA and ASVS levels declared per §4, with links to the ASVS map in `SECURITY.md` and to the quality record), *Compatibility* (§32.3) and *Security* (§24.5); `SECURITY.md` (§24.5); `LICENSE`; the quality record of the release (§29.4).
+**Required documents.** A `README.md` in the layout of KaririCode Devkit's README standard, with these sections: *Overview* and *Features* for implemented libraries, *Usage* (the first example a reader can paste and run), *Limits* (§17.4), *Conformance* (the Spec version and the ARFA and ASVS levels declared per §4, with links to the ASVS map in `SECURITY.md` and to the quality record), *Compatibility* (§32.3) and *Security* (§24.5); `SECURITY.md` (§24.5); `LICENSE`; the quality record of the release (§29.4).
+
+**Capability-first READMEs (E-101).** A reader must understand the library's value before installing it. For a library with an implemented public API:
+
+- The opening description states the problem, the library's scope and the kinds of applications or tasks it enables. The tagline remains concise; the short description adds concrete context rather than adjectives.
+- *Overview* explains the approach and the principal capabilities in terms of developer needs. *Features* covers each material functional family, supported integrations and meaningful distinctions; map capabilities to representative use cases. A small focused library may do this in a few lines; a broad library should use grouped bullets or a capability matrix.
+- *Usage* delivers a complete first working result with the actual public API and prerequisites (§17.3). Representative additional scenarios may follow, with service-dependent examples identified; link to guides and the reference for exhaustive details. Explain relevant integration boundaries and whether a framework is required.
+- Describe only capabilities established by the documented source revision. Distinguish implemented, experimental, planned and admitted functionality; a working example does not itself establish admission. Comparative or quantitative claims require §17.4 evidence. Do not imply that interchangeable drivers make different storage models or protocols interchangeable.
+- Keep the established layout, one H1, scannable headings and the limits and conformance sections. Neither a catalog of every method nor an installation-only README is adequate. No minimum line count, number of features or arbitrary target length applies. Where relevant, a diagram or table should make a relationship or choice clearer than prose.
+
+A placeholder with no implementation states its reserved purpose and existing alternatives, not fictitious features. An unreleased or experimental library describes only the actual current capabilities, with their status; §17.3 still applies to runnable examples. Manual G2 review records whether the opening, capability coverage, practical examples, scope boundaries and evidence match the exact candidate. The DevKit README standard supplies editorial layout and examples; its mechanical checks complement rather than replace this review.
 
 ### 17.3 Examples run  *(E-063)*
 
@@ -375,5 +385,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.10.3** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.10.3; index: `00-README.md`.*
+*KaririCode Specification **V4.11.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.11.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

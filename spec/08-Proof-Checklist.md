@@ -1,12 +1,14 @@
-# KaririCode Specification V4.10.3 — Proof Checklist
+# KaririCode Specification V4.11.0 — Proof Checklist
 
-> **KaririCode Specification V4.10.3 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.11.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
 **Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
 ## Tools used for this version
+
+**V4.11.0 candidate.** E-101 is grounded in the two source-bound NoSQL README revisions identified in the erratum. The latter passed the DevKit v1.14.2 documentation checks with nine executable examples; three added live-service examples were syntax-checked only. The editorial change adds no PHP examples or runtime rules to this specification. Implementation of the editorial standard and candidate-specific G2 review across the ecosystem remain distinct from admission of this specification.
 
 **V4.10.3 candidate.** E-100 records the verified signed Parser v5.0.0, exact historical analyser and four method fingerprints and scores. The unchanged formal lane passes in the selected local candidate; all four methods were reached in separate instrumented execution. No component or DevKit admission is asserted.
 
@@ -200,7 +202,13 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 
 | F27 | *(V4.10.2)* Verify the four transported exceptions | signed historical mapping and measuring lane reproduced; first-party enforcement, exact component CI, all gates and signed releases pending | ⚠️ |
 
-## Final verdict (V4.10.3 candidate)
+| F28 | *(V4.11.0)* Capability-first README standard | synchronize DevKit editorial guidance and review the material capabilities, use cases and source evidence of each library on its exact revision; mechanical checks alone do not decide G2 | ⚠️ |
+
+## Final verdict (V4.11.0 candidate)
+
+The README requirement is additive. The exact specification candidate requires its own checks and signed release; F28 tracks adoption and no component admission is asserted.
+
+## Historical verdict (V4.10.3 candidate)
 
 E-100 admits only the documented transport once implemented and independently verified. No new exception or raised budget is authorised. F27 remains open.
 
@@ -251,5 +259,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.10.3** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.10.3; index: `00-README.md`.*
+*KaririCode Specification **V4.11.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.11.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

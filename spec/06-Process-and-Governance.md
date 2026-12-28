@@ -1,6 +1,6 @@
-# KaririCode Specification V4.10.3 — Part VI — Process & Governance
+# KaririCode Specification V4.11.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.10.3 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.11.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -254,5 +254,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.10.3** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.10.3; index: `00-README.md`.*
+*KaririCode Specification **V4.11.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.11.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

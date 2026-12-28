@@ -2,10 +2,16 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-100`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-101`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.11.0] — 2026-12-28
+
+### Specification (erratum E-101)
+
+- **E-101:** §17.2 requires capability-first READMEs for implemented libraries, with concrete use cases, verified public API examples, integration boundaries, and concise navigation to reference material. Semantic completeness remains a manual G2 review; all existing gates and ARFA 1.3 are unchanged.
 
 ## [4.10.3] — 2026-12-27
 
