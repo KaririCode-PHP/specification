@@ -1,6 +1,6 @@
-# KaririCode Specification V4.11.0 — Part III — Code Standardization
+# KaririCode Specification V4.11.1 — Part III — Code Standardization
 
-> **KaririCode Specification V4.11.0 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.11.1 · ARFA 1.3** — §13–§19: Complexity Budgets and Algorithmic Cost, Method Design, Connascence, Naming, Documentation, Antipatterns, Testing. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -199,7 +199,7 @@ A method either **does** (command, returns `void`/`Result`) or **answers** (quer
 
 > **Carve-out (E-035, E-043).** A *base/marker contract* that exists only to be extended or type-checked **may** carry the `Interface` suffix when no clean unsuffixed noun exists and the bare word collides with a language or core type. KaririCode's own `Contract\Exception\ExceptionInterface` is the sanctioned case: `Exception` is taken by PHP core, so the base contract keeps the suffix. This carve-out is narrow: it covers root contracts only, never ordinary capability interfaces (`Cache`, not `CacheInterface`). PHP-FIG's naming bylaw, which suffixes *every* interface, binds only code released by PHP-FIG: KaririCode diverges on purpose for its own interfaces, while the `Psr\*` interfaces it implements keep their names and are ignored by the naming check.
 >
-> **Settled (E-088).** `kariricode/contract` follows the rule too. On 2026-12-17, 90 of its 92 interfaces carry no suffix, and none of the 351 interfaces of the components does (proof checklist E31). `ExceptionInterface` is the sanctioned root contract; `LoggerExtendedInterface` is renamed in the contract's next major release, with its old name deprecated in a minor release before it (§32.3). The naming check fails any other suffixed interface.
+> **Settled (E-088).** `kariricode/contract` follows the rule too. On 2026-12-17, 90 of its 92 interfaces carry no suffix, and none of the 351 interfaces of the components does (proof checklist E31). `ExceptionInterface` is the sanctioned root contract; `LoggerExtendedInterface` is retired in Contract 3.0 under the closed transition of §32.4 (E-102), rather than renamed. The naming check fails any other suffixed interface.
 
 ## 17. Documentation Standard  *(resolves E-005, E-018, E-062)*
 
@@ -365,6 +365,23 @@ Where a value object claims an invariant ("a `Percentage` is always 0–100"), a
 
 Coverage measures lines executed, not assertions that matter. A mutation-testing gate (Infection, run as `kcode run infection`) guards against vacuous tests. **MSI ≥ 80% and covered-code MSI ≥ 80%** (mutation score indicator; Infection's `minMsi` and `minCoveredMsi`) on core domain code. Never narrow the mutated source, drop mutators or lower a threshold to raise the score: an escaped mutant is killed by a new test, or recorded as equivalent with its reason.
 
+**Contract 3.0 declaration-only applicability (E-102).** This case is
+limited to `kariricode/contract` 3.0.0, whose approved retirement removes
+its last concrete implementation. An empty Infection campaign is not a
+pass. The candidate must demonstrate, through an independently verified
+complete inventory of the exact committed production and autoload scope,
+that every PHP file parses as interface declarations with no executable
+body, embedded implementation, executable top-level statement or
+autoloaded executable file. Bind the proof to the candidate tree, source
+paths and content digests, the trusted admitted DevKit and the exact
+configuration. Retain the actual analyzer and coverage output and the
+Infection result; no score is computed for an empty denominator. The
+quality record identifies mutation as **not applicable** only after the
+proof succeeds (§29.1). An executable body, missing file, unknown syntax,
+incomplete scope, stale identity or failing proof invalidates this
+disposition and the normal gate applies. This does not change any
+threshold, any scanner, or the scope of any other package or release.
+
 ### 19.5 Coverage
 
 Line/branch coverage is a **floor** (≥ 90% domain, ≥ 80% overall), never the goal; MSI and conformance carry the real weight. The floor is checked by the coverage row of §29.1 and reported in the quality record (§29.4).
@@ -385,5 +402,5 @@ A test method carries PHPUnit's `#[Test]` attribute and is named, in lower camel
 
 ---
 
-*KaririCode Specification **V4.11.0** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.11.0; index: `00-README.md`.*
+*KaririCode Specification **V4.11.1** — ARFA 1.3. Module: Part III — Code Standardization. Part of the KaririCode Specification V4.11.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

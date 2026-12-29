@@ -1,12 +1,20 @@
-# KaririCode Specification V4.11.0 — Proof Checklist
+# KaririCode Specification V4.11.1 — Proof Checklist
 
-> **KaririCode Specification V4.11.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.11.1 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
 **Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
 ## Tools used for this version
+
+**V4.11.1 candidate.** E-102 is grounded in the two exact Contract
+candidates and owner decision recorded in the erratum. The ordinary
+static and functional checks of the major candidate passed, while its
+mutation run failed because Infection found no executed production code.
+The independent structural proof and all release admission evidence are
+still required. This document does not assert that either component is
+admitted.
 
 **V4.11.0 candidate.** E-101 is grounded in the two source-bound NoSQL README revisions identified in the erratum. The latter passed the DevKit v1.14.2 documentation checks with nine executable examples; three added live-service examples were syntax-checked only. The editorial change adds no PHP examples or runtime rules to this specification, which `tools/verify.py` and `tools/manifest.py` (Python 3.12), `tools/php_snippets.py` (PHP 8.4.21 locally, PHP 8.4 and 8.5 in CI) and markdownlint-cli2 0.23.2 checked. Implementation of the editorial standard and candidate-specific G2 review across the ecosystem remain distinct from admission of this specification.
 
@@ -175,7 +183,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | --- | --- | --- | --- |
 | F1 | CI had not yet run on GitHub | closed: the first push ran `spec-ci` green (C11) | ✅ |
 | F2 | The `v4.3.3`, `v4.4.0` and `v4.5.0` tags must be signed | closed: `v4.4.0` and `v4.5.0` are signed tags, which GitHub verified before the `release` workflow published them (2026-12-11, E-069); `v4.3.2` (`3501d73`) and `v4.3.3` (`3533941`) are signed tags since 2026-12-18, which GitHub verifies | ✅ |
-| F3 | Naming convention for `kariricode/contract` | closed by E-088: practice chose no suffix (E31); `LoggerExtendedInterface` is renamed in the contract's next major | ✅ |
+| F3 | Naming convention for `kariricode/contract` | closed by E-088: practice chose no suffix (E31); `LoggerExtendedInterface` is retired in Contract 3.0 under E-102 | ✅ |
 | F4 | Copyright holder: personal name or the brand owner | author decision | ⚠️ |
 | F5 | PHPStan at level max over the examples | the examples reference domain types they do not define, by design; compile and load is the gate | ⚖️ |
 | F6 | Devkit's generated defaults are below §29.1, and Devkit has no command that checks a coverage floor | still so in Devkit 1.7.0: PHPStan 9, Psalm 3, `@PSR12`, PHPUnit not failing on risky tests or warnings; no component is affected, since all 20 commit root configs (E-049), as Devkit itself does since 1.7.0 (its ADR-026); a Devkit follow-up | ⚠️ |
@@ -196,13 +204,18 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | F21 | *(V4.8.0)* The components adopt V4.8.0 (§33) | from E29 to E36: 36 `KC-PERF-007` and 3 `KC-PERF-004` findings, 21 names that contradict their declarations, `LoggerExtendedInterface`, the test files of 28 repositories, and the request-path components' instruction lanes | ⚠️ |
 | F22 | *(V4.8.1)* Devkit checks the rest of V4.8.0 | Devkit 1.9.0 does not know which components are on the request path, since no declaration names them, and has no check of the names of §18, of the contract's suffix or of test names, which each component's conformance tests check today (§29.2); the lab's scanners (`spec-experiments/harness/inventory.php`, `SE-15`, `SE-22`) are the starting point; a Devkit follow-up, as F6, F14 and F18 are | ⚠️ |
 | F23 | *(V4.9.0)* The components adopt V4.9.0 (§33) and Devkit checks what it can | the corrections of `queue`, `template`, `observability`, `configurator` and `authenticator` and Devkit's check of a declaration (`kcode config:providers`) are in `main` and in no release; `console` still falls back, `logging` refuses a level with another family than §31.1 asks, and `tenancy` still copies three types. That a wrong value is refused is behaviour, which each component's tests and the lab show, and no static check decides | ⚠️ |
-| F24 | V4.11.0 is a release candidate | the author's review, the checks of the exact candidate and the signed `v4.11.0` tag come before it is final; `v4.10.0` to `v4.10.3` are signed tags, which GitHub verifies (2026-12-28) | ⚠️ |
+| F24 | V4.11.1 is a release candidate | the author's review, the checks of the exact candidate and the signed `v4.11.1` tag come before it is final; `v4.10.0` to `v4.10.3` are signed tags, which GitHub verifies (2026-12-28) | ⚠️ |
 | F25 | *(V4.10.0)* Implement §17.7 and verify the portal admission controls | reject wrong scope, missing or duplicate evidence, scanner failures and artifact substitution with real tests; DevKit implementation and full portal admission pending | ⚠️ |
 | F26 | *(V4.10.1)* Governed cognitive-reference migration | equivalent scores and 14/15/16 controls observed in the candidate DevKit; full toolchain admission and component migration still required | ⚠️ |
 | F27 | *(V4.10.2)* Verify the four transported exceptions | signed historical mapping and measuring lane reproduced; first-party enforcement, exact component CI, all gates and signed releases pending | ⚠️ |
 | F28 | *(V4.11.0)* The components adopt V4.11.0 (§33) | on 2026-12-28, by the level-2 headings of `README.md` on `main`, of the 60 implemented libraries whose repositories are not archived, 2 have both *Overview* and *Features* (`kariricode/property-inspector` and `kariricode/redis`), 31 only *Overview*, 17 only *Features* and 10 neither; a heading does not show that its content meets §17.2, which a reviewer decides on the exact revision (G2) | ⚠️ |
+| F29 | *(V4.11.1)* Close the Contract 3.0 transition | verify the exact retired-type set and consumer dispositions, full declaration-only proof, unchanged applicable gates and signed release; candidate tests do not establish admission | ⚠️ |
 
-## Final verdict (V4.11.0 candidate)
+## Final verdict (V4.11.1 candidate)
+
+E-102 is confined to the named Contract 3.0 transition. The structural proof is an admission prerequisite, not an admitted result.
+
+## Historical verdict (V4.11.0 candidate)
 
 The README requirement is additive. The exact specification candidate requires its own checks and signed release; F28 tracks adoption and no component admission is asserted.
 
@@ -257,5 +270,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.11.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.11.0; index: `00-README.md`.*
+*KaririCode Specification **V4.11.1** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.11.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

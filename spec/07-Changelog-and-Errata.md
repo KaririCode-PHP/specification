@@ -1,10 +1,10 @@
-# KaririCode Specification V4.11.0 — Changelog & Errata
+# KaririCode Specification V4.11.1 — Changelog & Errata
 
-> **KaririCode Specification V4.11.0 · ARFA 1.3** — E-001 … E-101: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.11.1 · ARFA 1.3** — E-001 … E-102: every correction, with method and resolution. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
-Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 added E-048 … E-061, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories; E-060 and E-061 align the Specification with the ARFA 1.3 text, now kept next to it. V4.5.0 adds E-062 … E-066, which turn §17 into the documentation standard and state what a version number promises (§32.3), grounded in a survey of how the twenty components document their code. V4.6.0 adds E-067 … E-069: a rule for algorithmic cost and a method for performance numbers, each proved by measurement and implemented by KaririCode Devkit 1.7.0, and a reference toolchain brought up to that release. V4.6.1 added E-070, which names the Devkit release that checks against V4.6.0 and records the signed `v4.6.0` tag, and E-071, which stated the timestamp precision a PHP implementation of ARFA can meet. V4.6.2 added E-072, which corrected the DPO examples. V4.7.0 adds E-073 … E-077: the shape of an exception class, where it is built and the family it takes, grounded in `kariricode/exception`, `kariricode/contract`, ADR-001 and a survey of 26 component repositories, and an inline override of an analyser counted as a suppression. V4.8.0 adds E-078 … E-092, grounded in 23 experiments of `KaririCode-PHP/examples` (`spec-experiments/`), each with its hypothesis committed before it was measured, and in the `src/` of 58 repositories: instruction lanes for the request path, measured hot paths and five more rules of algorithmic cost; the measured price of types, immutability, exceptions, accessors and callbacks; how to choose a name, the names that contradict their declarations, the suffix of `kariricode/contract`, the abbreviations and the test names in use; and the shape of a condition. V4.8.1 adds E-093, which names the Devkit release that reports and proves the rules of V4.8.0 and records the signed `v4.7.0` and `v4.8.0` tags, and E-094, which asks a proof workload to read what its form builds. V4.9.0 adds E-095 and E-096: what a component owes its configuration, and that a test does not copy a published type, grounded in a review of the ecosystem's integrations with `kariricode/configurator`. V4.10.0 adds E-097, the separate governed admission scope for the documentation portal, and E-098, explicit admission of an alternative rule engine. V4.10.1 adds E-099, clarifying the cognitive-complexity reference. V4.10.2 adds E-100, transporting four verified historical cognitive exceptions without adding any new ones. V4.11.0 adds E-101, which requires the README of an implemented library to show what the library can do, grounded in two revisions of the README of `kariricode/nosql`.
+Errata E-001 … E-012 (resolved in V4.0) and E-013 … E-022 (resolved in V4.1) remain resolved and are carried forward. V4.2 added E-023 … E-031 from an adversarial self-review; V4.3 added E-032 … E-034, resolving the two open architectural decisions by grounding them in the actual ecosystem; V4.3.1 added E-035 … E-037, closing the three gaps the V4.3 proof-checklist found; V4.3.2 added E-038 … E-039, making the ARFA 1.3 errata binding; V4.3.3 added E-040 … E-047, found by the first review that compiled every example with real PHP (8.4.23 and 8.5.8) and audited the repository with specialized tools; V4.4.0 added E-048 … E-061, grounded in KaririCode Devkit 1.5.0 and in a survey of the twenty component repositories; E-060 and E-061 align the Specification with the ARFA 1.3 text, now kept next to it. V4.5.0 adds E-062 … E-066, which turn §17 into the documentation standard and state what a version number promises (§32.3), grounded in a survey of how the twenty components document their code. V4.6.0 adds E-067 … E-069: a rule for algorithmic cost and a method for performance numbers, each proved by measurement and implemented by KaririCode Devkit 1.7.0, and a reference toolchain brought up to that release. V4.6.1 added E-070, which names the Devkit release that checks against V4.6.0 and records the signed `v4.6.0` tag, and E-071, which stated the timestamp precision a PHP implementation of ARFA can meet. V4.6.2 added E-072, which corrected the DPO examples. V4.7.0 adds E-073 … E-077: the shape of an exception class, where it is built and the family it takes, grounded in `kariricode/exception`, `kariricode/contract`, ADR-001 and a survey of 26 component repositories, and an inline override of an analyser counted as a suppression. V4.8.0 adds E-078 … E-092, grounded in 23 experiments of `KaririCode-PHP/examples` (`spec-experiments/`), each with its hypothesis committed before it was measured, and in the `src/` of 58 repositories: instruction lanes for the request path, measured hot paths and five more rules of algorithmic cost; the measured price of types, immutability, exceptions, accessors and callbacks; how to choose a name, the names that contradict their declarations, the suffix of `kariricode/contract`, the abbreviations and the test names in use; and the shape of a condition. V4.8.1 adds E-093, which names the Devkit release that reports and proves the rules of V4.8.0 and records the signed `v4.7.0` and `v4.8.0` tags, and E-094, which asks a proof workload to read what its form builds. V4.9.0 adds E-095 and E-096: what a component owes its configuration, and that a test does not copy a published type, grounded in a review of the ecosystem's integrations with `kariricode/configurator`. V4.10.0 adds E-097, the separate governed admission scope for the documentation portal, and E-098, explicit admission of an alternative rule engine. V4.10.1 adds E-099, clarifying the cognitive-complexity reference. V4.10.2 adds E-100, transporting four verified historical cognitive exceptions without adding any new ones. V4.11.0 adds E-101, which requires the README of an implemented library to show what the library can do, grounded in two revisions of the README of `kariricode/nosql`. V4.11.1 adds E-102, the closed Contract 3.0 retirement.
 
 > **Carried-forward summary.** E-001 jsonSerialize≡toArray (use `SerializableData` + native encode) · E-002 hooks+readonly compile error (taxonomy) · E-003 backed-enum ban too strict (external-boundary rule) · E-004 named-constructor ban too broad (allowed on VOs) · E-005 doc line-count metric (content criteria) · E-006 score inflation (automated gate) · E-007 hook misuse (computed/validation only) · E-008 DPO/VO/Entity confusion (matrix) · E-009 P2/P3 vs PHP-FPM (conformance levels) · E-010 version drift (single canonical) · E-011 history paradox (HistoryPolicy) · E-012 adaptive CPU (BudgetedAdaptiveContext) · E-013 "DPO" jargon · E-014 fail-fast unsafe for security · E-015 expected vs exceptional failures · E-016 vague coupling · E-017 no complexity budgets · E-018 Clean Code vs APoSD · E-019 zero-dep vs crypto · E-020 missing aggregates · E-021 stale observability pillars · E-022 no aesthetics standard.
 
@@ -407,7 +407,7 @@ E-037 replaced an unbenchmarked figure with "small, workload-dependent". Measure
 
 E-043 left to the author whether `kariricode/contract` suffixes its interfaces, after the contract had added suffixed names (Configurator ADR-007), and the naming check reported them without failing (proof checklist F3). On 2026-12-17, 2 of the contract's 92 interfaces carry the suffix, `ExceptionInterface`, the sanctioned root contract, and `LoggerExtendedInterface`; none of the 351 interfaces of the components does (E31).
 
-**Resolution.** §16.3: the rule governs `kariricode/contract` too. `ExceptionInterface` stays the sanctioned root contract; `LoggerExtendedInterface` is renamed in the contract's next major release, after a minor release that deprecates it; the naming check fails any other suffixed interface (§29.2). F3 is closed.
+**Resolution.** §16.3: the rule governs `kariricode/contract` too. `ExceptionInterface` stays the sanctioned root contract; `LoggerExtendedInterface` is renamed in the contract's next major release, after a minor release that deprecates it; the naming check fails any other suffixed interface (§29.2). F3 is closed. The rename disposition is superseded by the closed retirement in E-102.
 
 ### E-089 [MEDIUM] — Names that contradict their declarations
 
@@ -505,7 +505,35 @@ documentation requirement, not an ARFA principle or an automated admission
 claim. Tracked in
 [#55](https://github.com/KaririCode-PHP/specification/issues/55).
 
+### E-102 [MEDIUM] — Contract 3.0 retirement and declaration-only mutation
+
+The owner approved Contract ADR-015 and ADR-016 on 2026-12-29 and then
+authorized the narrowly scoped normative correction. Contract
+[#63](https://github.com/KaririCode-PHP/contract/pull/63), commit
+`59c6106648163be97e4ac171f3a6ea11a0d0b061`, retained the original
+signatures; its CI reported fifteen Psalm `DeprecatedInterface`
+diagnostics solely on members of the retired families. Contract
+[#62](https://github.com/KaririCode-PHP/contract/pull/62), commit
+`4a53cd99d4c9418063d6f06fea718ba712d6aeda`, tree
+`a35a6e142cfc799ea911e24c9317ed9961fa6ad3`, removes the 21
+types in addition to the previously deprecated four DI types. The
+candidate passed 284 tests, 4,049 assertions and 85 executable
+documentation examples. Its 68 interface source files leave no
+implementation for Infection; the hosted mutation run reported
+`No source code was executed by the test framework` and failed.
+Neither run constitutes release admission.
+
+**Resolution.** §32.4 defines the closed, one-time list of retired types
+and requires verified consumer dispositions, the exact API delta and
+upgrade guidance; the collection transition and ordinary compatibility
+promise remain unchanged. §16.3 retires the suffixed logger rather than
+introducing a duplicate abstraction. §§19.4 and 29.1 require exact
+declaration-only structural proof before mutation is not applicable;
+the empty campaign remains visible, is not given a score and is not
+accepted on exit status alone. No other gate, threshold, source scope or
+security control changes.
+
 ---
 
-*KaririCode Specification **V4.11.0** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.11.0; index: `00-README.md`.*
+*KaririCode Specification **V4.11.1** — ARFA 1.3. Module: Changelog & Errata. Part of the KaririCode Specification V4.11.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
