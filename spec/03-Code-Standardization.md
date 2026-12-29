@@ -199,7 +199,7 @@ A method either **does** (command, returns `void`/`Result`) or **answers** (quer
 
 > **Carve-out (E-035, E-043).** A *base/marker contract* that exists only to be extended or type-checked **may** carry the `Interface` suffix when no clean unsuffixed noun exists and the bare word collides with a language or core type. KaririCode's own `Contract\Exception\ExceptionInterface` is the sanctioned case: `Exception` is taken by PHP core, so the base contract keeps the suffix. This carve-out is narrow: it covers root contracts only, never ordinary capability interfaces (`Cache`, not `CacheInterface`). PHP-FIG's naming bylaw, which suffixes *every* interface, binds only code released by PHP-FIG: KaririCode diverges on purpose for its own interfaces, while the `Psr\*` interfaces it implements keep their names and are ignored by the naming check.
 >
-> **Settled (E-088).** `kariricode/contract` follows the rule too. On 2026-12-17, 90 of its 92 interfaces carry no suffix, and none of the 351 interfaces of the components does (proof checklist E31). `ExceptionInterface` is the sanctioned root contract; `LoggerExtendedInterface` is retired in Contract 3.0 under the closed transition of §32.3 (E-102), rather than renamed. The naming check fails any other suffixed interface.
+> **Settled (E-088).** `kariricode/contract` follows the rule too. On 2026-12-17, 90 of its 92 interfaces carry no suffix, and none of the 351 interfaces of the components does (proof checklist E31). `ExceptionInterface` is the sanctioned root contract; `LoggerExtendedInterface` is retired in Contract 3.0 under the closed transition of §32.4 (E-102), rather than renamed. The naming check fails any other suffixed interface.
 
 ## 17. Documentation Standard  *(resolves E-005, E-018, E-062)*
 
