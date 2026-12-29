@@ -1,6 +1,6 @@
-# KaririCode Specification V4.11.0 — Part VI — Process & Governance
+# KaririCode Specification V4.11.1 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.11.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.11.1 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -29,7 +29,7 @@ Each check keeps its Composer script name, so CI and a local run call the same t
 | Instruction counts | `composer perf-cachegrind` → `kcode perf:cachegrind` | every lane within the tolerance of its baseline (§13.4); required when the component states a performance number (§17.4) or is on the request path (§13.4) |
 | Unit tests | `composer test` → `kcode test` | every suite passes with no failure, error, warning, notice, deprecation or risky test (`failOnRisky`, `failOnWarning`, `failOnNotice` and `failOnDeprecation` set in `phpunit.xml.dist`) |
 | Coverage | `kcode test --coverage` (PCOV or Xdebug) | the floors of §19.5, read from the coverage report |
-| Mutation | `composer mutation` → `kcode run infection` | MSI ≥ 80% and covered-code MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace |
+| Mutation | `composer mutation` → `kcode run infection` | MSI ≥ 80% and covered-code MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace; the closed Contract 3.0 declaration-only proof in §19.4 (E-102) establishes non-applicability, not a passing MSI |
 | Conformance | `composer test-conformance` → `kcode test --testsuite=conformance` | all rules pass (§29.2) |
 | Type coverage | `composer psalm` → `kcode run psalm` | `errorLevel="1"`, zero errors, no baseline; an issue type is suppressed in `psalm.xml`, or a finding inline (`@psalm-suppress`, `@var` on an expression), only for a documented tool limitation |
 | Security | `composer security` → `kcode security:scan` and `kcode secret:scan` | the gate of §24 ends `passed` (§24.1) |
@@ -139,11 +139,72 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 `kariricode/parser` ADR-019 is the model: three tiers on every type, the exclusions, deprecation, and a conformance test that every type has one tier and that stable signatures expose only `@api` types.
 
-## 33. Migration from V4.10.x
+### 32.4 Closed Contract 3.0 retirement (E-102)
+
+The maintainer authorizes the removal of the following exact 21 types in
+`kariricode/contract` 3.0.0, **without requiring a further minor release
+solely to mark these types deprecated**. The owner reports no external
+users. That report is not proof of universal non-use. Contract ADR-015
+and ADR-016 record the alternatives actually implemented in the ecosystem.
+E-088's planned logger rename is superseded by retirement, not an alias.
+No other package, type, member, version or compatibility promise is
+covered by this one-time decision.
+
+| Fully qualified retired type | Decision |
+| --- | --- |
+| `KaririCode\Contract\Logging\Behavioral\Configurable` | ADR-015 |
+| `KaririCode\Contract\Logging\Behavioral\Loggable` | ADR-015 |
+| `KaririCode\Contract\Logging\Behavioral\LoggerConfigurable` | ADR-015 |
+| `KaririCode\Contract\Logging\LogFormatter` | ADR-015 |
+| `KaririCode\Contract\Logging\LogHandler` | ADR-015 |
+| `KaririCode\Contract\Logging\LogLevel` | ADR-015 |
+| `KaririCode\Contract\Logging\LogProcessor` | ADR-015 |
+| `KaririCode\Contract\Logging\LogRotator` | ADR-015 |
+| `KaririCode\Contract\Logging\Logger` | ADR-015 |
+| `KaririCode\Contract\Logging\LoggerExtendedInterface` | ADR-015 |
+| `KaririCode\Contract\Logging\LoggingManager` | ADR-015 |
+| `KaririCode\Contract\Logging\Structural\ContextAware` | ADR-015 |
+| `KaririCode\Contract\Logging\Structural\FormatterAware` | ADR-015 |
+| `KaririCode\Contract\Logging\Structural\HandlerAware` | ADR-015 |
+| `KaririCode\Contract\Logging\Structural\LoggerAware` | ADR-015 |
+| `KaririCode\Contract\Logging\Structural\ProcessorAware` | ADR-015 |
+| `KaririCode\Contract\Processor\Attribute\BaseProcessorAttribute` | ADR-016 |
+| `KaririCode\Contract\Processor\Attribute\CustomizableMessageAttribute` | ADR-016 |
+| `KaririCode\Contract\Processor\Attribute\ProcessableAttribute` | ADR-016 |
+| `KaririCode\Contract\Processor\ProcessingResult` | ADR-016 |
+| `KaririCode\Contract\Processor\ValidatableProcessor` | ADR-016 |
+
+Admission still requires the latest consumer inventory (source, tests,
+examples, configuration and dependency constraints), explicit disposition
+of every identified consumer, a review of any dynamic references that
+cannot be resolved statically, an exact public API delta against immutable
+previous-release snapshots, and upgrade guidance and CHANGELOG entries.
+An unidentified or unreviewed reference blocks admission; the absence of
+a search hit alone is insufficient. The separately deprecated DI
+contracts and collection member migration remain governed by §32.3.
+The former 2.x releases and their evidence remain immutable. All G1–G6
+requirements remain applicable, with the closed §19.4 proof determining
+mutation applicability only if the entire production scope is
+declaration-only.
+
+
+## 33. Migration from V4.11.0
+
+*V4.11.1 records only the Contract 3.0 retirement and declaration-only
+proof (E-102). ARFA stays 1.3; no general compatibility or quality
+threshold changes.*
+
+1. Apply the closed retirement in §32.4, including the consumer inventory
+   and historical-snapshot comparison.
+2. Before assigning mutation applicability, prove the exact declaration-only
+   production scope under §19.4 and retain raw results in the quality record.
+3. Complete the unchanged general admission requirements.
+
+### Migration from V4.10.x (carried forward)
 
 *V4.11.0 is a minor: it makes the README of an implemented library show what the library can do before how to install it (§17.2), grounded in two revisions of the README of `kariricode/nosql` that document the same runtime (E-101). No gate is withdrawn and no threshold changes; a placeholder and an unreleased library owe less than V4.10.3 asked of them (§17.2). ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
-1. **README (E-101).** An implemented library writes the introduction, *Overview* and *Features* that §17.2 describes, from its public types and commands, its supported integrations and its guides, in the README and in its translation where there is one, before it declares `"spec": "4.11.0"`. On 2026-12-28, of the 60 implemented libraries whose repositories are not archived, 2 had both sections, 31 only *Overview*, 17 only *Features* and 10 neither (proof checklist F28).
+1. **README (E-101).** An implemented library writes the introduction, *Overview* and *Features* that §17.2 describes, from its public types and commands, its supported integrations and its guides, in the README and in its translation where there is one, before it declares `"spec": "4.11.1"`. On 2026-12-28, of the 60 implemented libraries whose repositories are not archived, 2 had both sections, 31 only *Overview*, 17 only *Features* and 10 neither (proof checklist F28).
 2. **First screen (E-101).** Move release notes, gate results and links to quality records out of the introduction and *Status*, to *Conformance* or the CHANGELOG.
 3. **Quality record.** Write `docs/quality/QD-V4110-COMPLIANCE.md` for the next release, with the reviewer's decision on the README under *Not automated* (§29.4).
 
@@ -177,7 +238,7 @@ Semantic Versioning promises nothing until a component says what its public API 
 1. **The request path (E-078).** A component on the request path adds benchmark lanes for its hot operations to `devkit.php` under `performance.benchmarks`, commits their baseline and runs `composer perf-cachegrind`, by its next minor release.
 2. **Quadratic loops (E-080).** Fix each finding of `KC-PERF-004` to `KC-PERF-008`, or list it in the audit baseline with its reason. On 2026-12-17 the `src/` of the 58 repositories held 36 findings of `KC-PERF-007` in 11 of them and 3 of `KC-PERF-004` in 2 (proof checklist E29); `perf:audit` reports them since Devkit 1.9.0 (E-093).
 3. **Hot paths (E-079).** A method kept above a budget for a hot path cites the lane in its ADR and gives its complexity-baseline entry the reason `hot-path:<lane>`; the other forms of §13.5 need no entry.
-4. **Names (E-087 to E-089).** New names follow §16.0. Rename the 21 names that contradict their declarations and that nothing outside the component imposes, in the next major release when they belong to an `@api` type (§32.3) and at once otherwise; record beside the 16 imposed ones the interface, protocol or specification that imposes them (E32). `kariricode/contract` renames `LoggerExtendedInterface` in its next major release and deprecates the name in a minor release before it (E-088).
+4. **Names (E-087 to E-089).** New names follow §16.0. Rename the 21 names that contradict their declarations and that nothing outside the component imposes, in the next major release when they belong to an `@api` type (§32.3) and at once otherwise; record beside the 16 imposed ones the interface, protocol or specification that imposes them (E32). `kariricode/contract` retires `LoggerExtendedInterface` in 3.0 under the closed decision of E-102, superseding the rename in E-088.
 5. **Abbreviations (E-090).** New names use only the forms of §31; `ct`, `tx` and `sw`, which no repository uses, leave the list.
 6. **Tests (E-091).** New test methods carry `#[Test]` and no `test` prefix; a test file is converted when it is next changed. 28 repositories lead with the prefix and 30 with the attribute (E35).
 7. **Quality record.** Write `docs/quality/QD-V480-COMPLIANCE.md` for the next release.
@@ -262,5 +323,5 @@ Semantic Versioning promises nothing until a component says what its public API 
 
 ---
 
-*KaririCode Specification **V4.11.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.11.0; index: `00-README.md`.*
+*KaririCode Specification **V4.11.1** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.11.1; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

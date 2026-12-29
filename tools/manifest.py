@@ -181,6 +181,43 @@ def compatibility(x: Extractor, process: str) -> dict:
     }
 
 
+def contract_retirement(x: Extractor, process: str, standards: str) -> dict:
+    """E-102 records a closed decision, never an executable admission verdict."""
+    text = section(process, "### 32.4 ", "## 33. ")
+    rows = re.findall(
+        r"^\| `(KaririCode\\Contract\\[^ `]+)` \| (ADR-01[56]) \|$", text, re.M
+    )
+    expected = {
+        "Logging\\Behavioral\\Configurable", "Logging\\Behavioral\\Loggable",
+        "Logging\\Behavioral\\LoggerConfigurable", "Logging\\LogFormatter",
+        "Logging\\LogHandler", "Logging\\LogLevel", "Logging\\LogProcessor",
+        "Logging\\LogRotator", "Logging\\Logger", "Logging\\LoggerExtendedInterface",
+        "Logging\\LoggingManager", "Logging\\Structural\\ContextAware",
+        "Logging\\Structural\\FormatterAware", "Logging\\Structural\\HandlerAware",
+        "Logging\\Structural\\LoggerAware", "Logging\\Structural\\ProcessorAware",
+        "Processor\\Attribute\\BaseProcessorAttribute",
+        "Processor\\Attribute\\CustomizableMessageAttribute",
+        "Processor\\Attribute\\ProcessableAttribute", "Processor\\ProcessingResult",
+        "Processor\\ValidatableProcessor",
+    }
+    expected_rows = {
+        ("KaririCode\\Contract\\" + name, "ADR-015" if name.startswith("Logging") else "ADR-016")
+        for name in expected
+    }
+    if len(rows) != len(expected_rows) or set(rows) != expected_rows:
+        x.problems.append("manifest: E-102 exact retirement set or decision mismatch")
+    x.present("E-102 package and release", "`kariricode/contract` 3.0.0", text)
+    x.present("E-102 collection scope", "collection member migration remain governed by §32.3", text)
+    x.present("E-102 complete proof", "complete inventory of the exact committed production and autoload scope", standards)
+    return {
+        "package": "kariricode/contract",
+        "release": "3.0.0",
+        "erratum": "E-102",
+        "retiredTypes": [{"type": name, "decision": decision} for name, decision in rows],
+        "mutationApplicability": "requires-independently-verified-declaration-only-proof",
+    }
+
+
 def performance(x: Extractor, standards: str, process: str) -> dict:
     """§13.3 and §13.4: the rules of algorithmic cost, their proof, and the instruction gate."""
     cost = section(standards, "### 13.3 ", "### 13.4 ")
@@ -390,6 +427,7 @@ def rules(x: Extractor) -> dict:
         },
         "documentation": documentation(x, standards),
         "compatibility": compatibility(x, process),
+        "contract30Retirement": contract_retirement(x, process, standards),
         "declarations": {
             "composerKey": "extra.kariricode",
             "required": ["arfa.level", "asvs.level"] if x.present("§29.3 G4", "| G4 | `arfa.level` **and** `asvs.level` declared |", process) else None,

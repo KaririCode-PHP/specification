@@ -2,10 +2,23 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-101`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-102`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.11.1] — 2026-12-29
+
+### Specification (erratum E-102)
+
+- **E-102:** resolve the closed, owner-authorized Contract 3.0 retirement
+  of the 21 named legacy logging and processor declarations; E-088 names
+  the retirement instead of a new logger alias. The ordinary compatibility
+  promise and collection transition remain unchanged.
+- For the Contract 3.0 declaration-only candidate, require proof of a complete
+  production source inventory with no executable implementation before mutation
+  is declared not applicable. No mutation score is invented, no executable
+  code is excluded and all other admission controls remain.
 
 ## [4.11.0] — 2026-12-28
 

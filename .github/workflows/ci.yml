@@ -31,6 +31,8 @@ jobs:
         run: python3 tools/test_asvs_minimums.py
       - name: Cognitive reference extraction
         run: python3 tools/test_cognitive_reference.py
+      - name: Closed Contract 3.0 retirement extraction
+        run: python3 tools/test_contract_retirement.py
 
   php-examples:
     name: PHP examples (PHP ${{ matrix.php }})
