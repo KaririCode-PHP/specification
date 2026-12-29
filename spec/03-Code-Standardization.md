@@ -382,7 +382,6 @@ incomplete scope, stale identity or failing proof invalidates this
 disposition and the normal gate applies. This does not change any
 threshold, any scanner, or the scope of any other package or release.
 
-
 ### 19.5 Coverage
 
 Line/branch coverage is a **floor** (≥ 90% domain, ≥ 80% overall), never the goal; MSI and conformance carry the real weight. The floor is checked by the coverage row of §29.1 and reported in the quality record (§29.4).

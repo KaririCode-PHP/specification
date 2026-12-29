@@ -187,7 +187,6 @@ requirements remain applicable, with the closed §19.4 proof determining
 mutation applicability only if the entire production scope is
 declaration-only.
 
-
 ## 33. Migration from V4.11.0
 
 *V4.11.1 records only the Contract 3.0 retirement and declaration-only

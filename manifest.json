@@ -74,7 +74,7 @@
         },
         {
           "path": "spec/03-Code-Standardization.md",
-          "sha256": "1f394523f9c7e556e040c54d5dad7ef8f5e0068946600ddf5c7e9f9e531dbbe4"
+          "sha256": "0e64c53bfcc3499b50cd2e942a3f0712ee377985a0c9251afd0a606f0d8ddbe8"
         },
         {
           "path": "spec/04-Security.md",
@@ -86,11 +86,11 @@
         },
         {
           "path": "spec/06-Process-and-Governance.md",
-          "sha256": "43fbe47c770e07421be15520ac27148421cfc103fc167fd6e5a17468a595b50a"
+          "sha256": "51bdd08820be27656fdd52828a91fed9f42bfd7ee23ed23612d99b41fd01573e"
         },
         {
           "path": "spec/07-Changelog-and-Errata.md",
-          "sha256": "230d324a01d5b8f33ae27882a410da409060f99400f73b6b5befbe37262fb4ca"
+          "sha256": "e5e87d4a78a7183031dc2023e330b1963f592096f9a3d32a21d2b5287c986281"
         },
         {
           "path": "spec/08-Proof-Checklist.md",

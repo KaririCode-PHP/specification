@@ -505,7 +505,6 @@ documentation requirement, not an ARFA principle or an automated admission
 claim. Tracked in
 [#55](https://github.com/KaririCode-PHP/specification/issues/55).
 
-
 ### E-102 [MEDIUM] — Contract 3.0 retirement and declaration-only mutation
 
 The owner approved Contract ADR-015 and ADR-016 on 2026-12-29 and then
