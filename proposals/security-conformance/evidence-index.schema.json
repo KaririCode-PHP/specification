@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kariricode:proposal:security-evidence-index:0.1",
+  "title": "Portable security evidence index (non-normative proposal)",
+  "description": "Shape of an artifact index only. Validation of this schema never constitutes an admission decision.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1"
+    },
+    "component": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "sourceArchiveSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dirty": {
+          "const": false
+        }
+      },
+      "required": [
+        "repository",
+        "revision",
+        "tree",
+        "sourceArchiveSha256",
+        "dirty"
+      ],
+      "additionalProperties": false
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "runtimeLockSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "toolchainLockSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "configurationSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policySha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "runtimeLockSha256",
+        "toolchainLockSha256",
+        "configurationSha256",
+        "policySha256"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "executorIdentity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "runId",
+        "executorIdentity"
+      ],
+      "additionalProperties": false
+    },
+    "reports": {
+      "type": "object",
+      "properties": {
+        "runtimeDependencyAudit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "toolchainDependencyAudit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "taintAnalysis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "codeRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "configurationRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "credentialScanning": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "secretScanSelfTest": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "secretScan": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "failClosedTests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/providerReport"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "runtimeDependencyAudit",
+        "toolchainDependencyAudit",
+        "taintAnalysis",
+        "codeRules",
+        "configurationRules",
+        "credentialScanning",
+        "secretScanSelfTest",
+        "secretScan",
+        "failClosedTests"
+      ],
+      "additionalProperties": false
+    },
+    "supportingEvidence": {
+      "type": "object",
+      "properties": {
+        "sbom": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "threatModel": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "requirementsMapping": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "normalizedFindings": {
+          "$ref": "#/$defs/artifactReference"
+        },
+        "sarif": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactReference"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "sbom",
+        "threatModel",
+        "requirementsMapping",
+        "normalizedFindings",
+        "sarif"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "component",
+    "inputs",
+    "execution",
+    "reports",
+    "supportingEvidence"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "artifact",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "providerReport": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "executableSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "report": {
+          "$ref": "#/$defs/artifactReference"
+        }
+      },
+      "required": [
+        "provider",
+        "version",
+        "executableSha256",
+        "report"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
