@@ -25,7 +25,7 @@ Open the matching **issue template** first. Discussion happens on the issue befo
    - adds the next `E-NNN` entry to `spec/07-Changelog-and-Errata.md`, written as **Problem → Resolution**;
    - bumps `VERSION`, the module headers and footers, `CITATION.cff`, `CHANGELOG.md` and the `"spec"` keys, per the rule below;
    - rewrites `manifest.json` with `python3 tools/manifest.py`;
-   - passes the three local checks.
+   - passes the local checks below.
 3. A maintainer reviews against the principles above and merges.
 
 ## Local checks
@@ -35,6 +35,10 @@ These are the same checks CI runs (Python ≥ 3.9; PHP ≥ 8.4 for the second):
 ```bash
 python3 tools/verify.py            # versions, sections, § and E-NNN refs, fences, dogfooding
 python3 tools/test_portal_profile.py # portal profile extraction and negative controls
+python3 tools/test_asvs_minimums.py # ASVS minima extraction and negative controls
+python3 tools/test_cognitive_reference.py # cognitive reference extraction
+python3 tools/test_contract_retirement.py # closed Contract 3.0 retirement
+python3 tools/test_security_receipt.py # security receipt verifier (§24.7), needs git
 python3 tools/php_snippets.py      # every PHP example compiles, links and loads
 npx markdownlint-cli2@0.23.2 "**/*.md"
 ```

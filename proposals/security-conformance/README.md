@@ -1,11 +1,14 @@
 # Tool-independent security conformance
 
-Status: architecture direction approved by the maintainer; implementation proposal.
+Status: adopted. Specification 4.12.0 makes it normative in §24.7 (erratum
+E-103), and only that text binds. This directory keeps the proposal and its
+experiments as they were written.
 Tracking: [Specification issue 58](https://github.com/KaririCode-PHP/specification/issues/58).
 
-This document is outside the released standard. It changes neither mandatory
-controls nor the current admission mechanism. Existing normative requirements
-remain binding until a separately reviewed and tested replacement is released.
+The standard leaves one part of the proposal out, the artifact index of
+[`evidence-index.md`](evidence-index.md): `SHA256SUMS` already lists the files
+of a receipt. [`tools/verify_security_receipt.py`](../../tools/verify_security_receipt.py)
+decides the gate; the programs of this directory decide nothing.
 
 ## Decision
 

@@ -1,12 +1,14 @@
-# KaririCode Specification V4.11.1 — Proof Checklist
+# KaririCode Specification V4.12.0 — Proof Checklist
 
-> **KaririCode Specification V4.11.1 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
+> **KaririCode Specification V4.12.0 · ARFA 1.3** — Module 08: how this version was verified, with which tool, and what remains open. An all-green badge would itself be suspect (§29, E-006), so the residual is stated plainly.
 
 ---
 
 **Legend:** ✅ PROVEN (tool run, recorded here) · 🔎 VERIFIED-EXT (authoritative source) · 🧩 GROUNDED (KaririCode's real code) · ⚖️ JUDGMENT (literature-backed stance) · ⚠️ OPEN (honest residual).
 
 ## Tools used for this version
+
+**V4.12.0 candidate.** `tools/verify.py`, `tools/manifest.py` and `tools/test_security_receipt.py` on Python 3.12.3, the last one also on 3.9, 3.10, 3.11 and 3.13; `tools/php_snippets.py` on PHP 8.4.21, and on PHP 8.4 and 8.5 in CI; markdownlint-cli2 0.23.2. Rows C16 to C18 come from the 63 receipts kept from the pilot of December 2026, from KaririCode Devkit 1.15.0 (`kcode.phar`, SHA-256 `27d68088e0d467b7c1f2a3349dab10608198415d88ef086192c7b56169a1bc9a`, as its release publishes it) and from runs on the owner's machine (Linux 6.18, PHP 8.4.21). No PHP example changed.
 
 **V4.11.1 candidate.** E-102 is grounded in the two exact Contract
 candidates and owner decision recorded in the erratum. The ordinary
@@ -42,7 +44,7 @@ admitted.
 
 **V4.3.3, carried forward.** PHP **8.4.23** and **8.5.8** (`php -l` plus execution, through `tools/php_snippets.py`); PHP-CS-Fixer 3.95.27 (`@PER-CS`); markdownlint-cli2 0.23.2, the version bundled by the pinned CI action; actionlint 1.7.12; zizmor 1.30.1; cffconvert 2.0.0; the EditorConfig cores for Python and JavaScript (3.0.2); Python 3.9 to 3.13 (through uv) for `tools/verify.py`.
 
-Sections A to E record what V4.3.3 verified; the historical byte comparison in A0 ends at V4.6.1. E-072 changes one PHP example in the specification and adds two companion examples for ARFA; E-073 changes six. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)*, *(V4.6.1)*, *(V4.7.0)*, *(V4.8.0)*, *(V4.8.1)* or *(V4.9.0)* were added by that version.
+Sections A to E record what V4.3.3 verified; the historical byte comparison in A0 ends at V4.6.1. E-072 changes one PHP example in the specification and adds two companion examples for ARFA; E-073 changes six. Rows marked *(V4.4.0)*, *(V4.5.0)*, *(V4.6.0)*, *(V4.6.1)*, *(V4.7.0)*, *(V4.8.0)*, *(V4.8.1)*, *(V4.9.0)* or *(V4.12.0)* were added by that version.
 
 ## A. PHP examples: compiled, not just read
 
@@ -108,6 +110,9 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | C11 | *(V4.4.0)* CI runs on GitHub: on the first push, all four jobs of `spec-ci` passed, PHP 8.4 and 8.5 included | run 48697575668 at `0d04c08` (2026-12-11) | ✅ |
 | C14 | *(V4.5.0)* `manifest.json` carries the documentation rules of §17 and the tiers of §32.3, read from the text, and `tools/verify.py` fails when they drift | controlled mutations: the `// illustrative` marker changed in §17.3; a tier renamed in §32.3; both caught | ✅ |
 | C15 | *(V4.6.0)* `manifest.json` carries the rules, the proof thresholds and the gate of §13.3 and §13.4 and the two checks of §29.1, read from the text, and `tools/verify.py` fails when they drift | controlled mutations: the flagged exponent of §13.3 lowered to 1.7; a rule renamed; the tolerance of §13.4 raised to 2%; its default modes changed; its benchmarks setting renamed; the §29.1 row of the instruction counts renamed. Each makes `tools/verify.py` reject the committed manifest; regenerated, the manifest carries the changed value, and the renamed row stops the extraction | ✅ |
+| C16 | *(V4.12.0)* A program that shares no code with the executor gives the same decision on every receipt of the pilot (§24.7, E-103) | `tools/verify_security_receipt.py` on the 63 receipts that Devkit 1.15.0 wrote for 55 repositories, each against a clone of its repository at the revision it names: 63 passed, as Devkit had decided. The evidence document of each one has the SHA-256 that its hosted job printed before the candidate's tests ran | ✅ |
+| C17 | *(V4.12.0)* The verifier reads the evidence document as the program that defined it | 20,000 random documents written and decided by the classes of Devkit 1.15.0 (`tools/fixtures/security-evidence-1.0.php`, seed 1): 4,139 passed, 10,948 did not, 4,913 were refused, and no decision or reason differs; CI repeats 40 others (seed 407), which cover every kind of reason | ✅ |
+| C18 | *(V4.12.0)* The gate runs with no commit, pull request or release in another repository (§24.7) | 2026-12-30, on the owner's machine, with a private `/tmp`, the owner's home directory hidden, and the configuration, policy and executables approved for the pilot. The 2.17.4 candidate of `kariricode/contract` (`8d522b5`), in about 30 seconds: `passed`, with the six reports of its hosted run (52357825156). A fixture commit that evaluates a request value: `failed`, found by OpenGrep and by Psalm. The first receipt decided for another revision, and the second after a finding was softened or taken out: `incomplete`. A fixture whose fail-closed test tries to rewrite the evidence, the configuration and the tools changed none of them; with write access, as in the pilot, it changed the first two | ✅ |
 
 ## D. External sources
 
@@ -176,6 +181,7 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | E36 | *(V4.8.0)* The shape of the ecosystem's conditions (§25, E-092) | SE-22 over 13,901 conditions of 57 repositories: 21.65% compound, 2.19% hard (176 with four or more operands, 177 mixing `&&` with `\|\|`, 25 negated groups); 98.3% of the 297 methods holding one are within both budgets; no double negation; 6 statements use logic as control flow | 🧩 |
 | E37 | *(V4.9.0)* What components do with a wrong configuration (§31.1, E-095) | read and run at the published releases on both PHP versions: `queue` replaced a driver of another type by `MemoryDriver`, `template` skipped a cache, a dispatcher and a logger of another type, `observability` read an unknown level as `Debug`, `configurator` 6.0.1 accepted two providers of a namespace, and the bridge of `console` reads `debug: 'false'` as true and drops a scan path that is no string; `logging`, `i18n` and `tenancy` refuse, though `logging` refuses an unknown level with a `Validation` failure. Three components implement `ConfigProvider`: `logging`, `observability` and `console` | 🧩 |
 | E38 | *(V4.9.0)* Tests that copy a published type (§19.2, E-096) | `authenticator` 7.1.1 copied the interceptor contract of `grpc`; `tenancy` copies `RequestSandbox`, `Sandboxable` and `SandboxSnapshot` of `runtime` under `tests/Fixture/Runtime` | 🧩 |
+| E39 | *(V4.12.0)* What a release publishes with its receipt (§24.7) | on 2026-12-30 the latest release of 55 repositories of the organization has the receipt as an asset, 53 of them with the SBOM and a review that names the executor and its SHA-256, the candidate, its tree and the merge commit | 🧩 |
 
 ## F. Still open
 
@@ -204,14 +210,19 @@ Sections A to E record what V4.3.3 verified; the historical byte comparison in A
 | F21 | *(V4.8.0)* The components adopt V4.8.0 (§33) | from E29 to E36: 36 `KC-PERF-007` and 3 `KC-PERF-004` findings, 21 names that contradict their declarations, `LoggerExtendedInterface`, the test files of 28 repositories, and the request-path components' instruction lanes | ⚠️ |
 | F22 | *(V4.8.1)* Devkit checks the rest of V4.8.0 | Devkit 1.9.0 does not know which components are on the request path, since no declaration names them, and has no check of the names of §18, of the contract's suffix or of test names, which each component's conformance tests check today (§29.2); the lab's scanners (`spec-experiments/harness/inventory.php`, `SE-15`, `SE-22`) are the starting point; a Devkit follow-up, as F6, F14 and F18 are | ⚠️ |
 | F23 | *(V4.9.0)* The components adopt V4.9.0 (§33) and Devkit checks what it can | the corrections of `queue`, `template`, `observability`, `configurator` and `authenticator` and Devkit's check of a declaration (`kcode config:providers`) are in `main` and in no release; `console` still falls back, `logging` refuses a level with another family than §31.1 asks, and `tenancy` still copies three types. That a wrong value is refused is behaviour, which each component's tests and the lab show, and no static check decides | ⚠️ |
-| F24 | V4.11.1 is a release candidate | the author's review, the checks of the exact candidate and the signed `v4.11.1` tag come before it is final; `v4.10.0` to `v4.10.3` are signed tags, which GitHub verifies (2026-12-28) | ⚠️ |
+| F24 | V4.12.0 is a release candidate | the author's review, the checks of the exact candidate and the signed `v4.12.0` tag come before it is final; `v4.10.0` to `v4.11.1` are signed tags, which GitHub verifies (2026-12-30) | ⚠️ |
 | F25 | *(V4.10.0)* Implement §17.7 and verify the portal admission controls | reject wrong scope, missing or duplicate evidence, scanner failures and artifact substitution with real tests; DevKit implementation and full portal admission pending | ⚠️ |
 | F26 | *(V4.10.1)* Governed cognitive-reference migration | equivalent scores and 14/15/16 controls observed in the candidate DevKit; full toolchain admission and component migration still required | ⚠️ |
 | F27 | *(V4.10.2)* Verify the four transported exceptions | signed historical mapping and measuring lane reproduced; first-party enforcement, exact component CI, all gates and signed releases pending | ⚠️ |
 | F28 | *(V4.11.0)* The components adopt V4.11.0 (§33) | on 2026-12-28, by the level-2 headings of `README.md` on `main`, of the 60 implemented libraries whose repositories are not archived, 2 have both *Overview* and *Features* (`kariricode/property-inspector` and `kariricode/redis`), 31 only *Overview*, 17 only *Features* and 10 neither; a heading does not show that its content meets §17.2, which a reviewer decides on the exact revision (G2) | ⚠️ |
 | F29 | *(V4.11.1)* Close the Contract 3.0 transition | verify the exact retired-type set and consumer dispositions, full declaration-only proof, unchanged applicable gates and signed release; candidate tests do not establish admission | ⚠️ |
+| F30 | *(V4.12.0)* Leave the pilot and adopt §24.7 (§33) | the approved configuration, policy and scripts still live on the pilot's branch of `KaririCode-PHP/devkit`; the owner moves them before that branch is deleted. Each component adopts §24.7 with its next release; `kariricode/contract` is the first | ⚠️ |
 
-## Final verdict (V4.11.1 candidate)
+## Final verdict (V4.12.0 candidate)
+
+E-103 removes a dependency and no control. The program that decides the gate agrees with the one it replaces on every receipt and every random document tried (C16, C17), and the approved checks ran on one exact candidate without touching another repository (C18). A digest is still no signature (§24.4): whoever can replace a receipt and the digest announced for it can replace the result, so the owner takes that digest from the run. Still open: the signed tag (F24), the end of the pilot and adoption (F30).
+
+## Historical verdict (V4.11.1 candidate)
 
 E-102 is confined to the named Contract 3.0 transition. The structural proof is an admission prerequisite, not an admitted result.
 
@@ -270,5 +281,5 @@ V4.3.3 made the examples meet a compiler; V4.4.0 makes the gate itself trustwort
 
 ---
 
-*KaririCode Specification **V4.11.1** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.11.1; index: `00-README.md`.*
+*KaririCode Specification **V4.12.0** — ARFA 1.3. Module: Proof Checklist. Part of the KaririCode Specification V4.12.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*

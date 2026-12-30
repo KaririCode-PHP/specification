@@ -5,7 +5,7 @@
 
 **The code-quality standard for the KaririCode Framework ecosystem.**
 
-`Version 4.11.1` · `ARFA 1.3` · `PHP 8.4+` · `MIT`
+`Version 4.12.0` · `ARFA 1.3` · `PHP 8.4+` · `MIT`
 
 [Read the spec →](spec/00-README.md) · [Read online](https://spec.kariricode.org) · [Changelog & Errata](spec/07-Changelog-and-Errata.md) · [Proof Checklist](spec/08-Proof-Checklist.md) · [Contributing](CONTRIBUTING.md)
 
@@ -17,7 +17,7 @@
 
 This repository is the **single normative reference** for how code is written across the KaririCode ecosystem (40+ PHP 8.4+ components). It holds the architecture (**ARFA 1.3**, Adaptive Reactive Flow Architecture, in [`arfa/`](arfa/)) and the standard that applies it, including governed documentation portals: the type system, the error model, security, code standardization, aesthetics, and the quality gate every component must pass.
 
-It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.11.1`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
+It is **modular but single-versioned**: the standard is split into focused files under [`spec/`](spec/), and **every module carries the same version, `4.12.0`**, so there is only one number to remember. Section numbers (`§N`) are **global** across the whole specification; [`spec/00-README.md`](spec/00-README.md) maps each one to its module.
 
 The [fluent composition experiment](proposals/fluency/README.md) contains proposed decisions and reproducible evidence. It is outside the released standard.
 
@@ -29,10 +29,10 @@ The [fluent composition experiment](proposals/fluency/README.md) contains propos
 | [`spec/01-Foundations.md`](spec/01-Foundations.md) | Philosophy, literature map, the five ARFA principles, conformance levels | §1–§4 |
 | [`spec/02-Type-System-and-Domain-Modeling.md`](spec/02-Type-System-and-Domain-Modeling.md) | Type taxonomy, illegal states, aggregates, **error model**, **reconstitution**, enums, hooks, concurrency | §5–§12 |
 | [`spec/03-Code-Standardization.md`](spec/03-Code-Standardization.md) | Complexity budgets, algorithmic cost, measured performance and hot paths, method design, connascence, naming, the documentation standard, antipatterns, testing | §13–§19 |
-| [`spec/04-Security.md`](spec/04-Security.md) | OWASP Top 10:2025 & ASVS 5.0 maps, controls, fail-closed security gate, `SECURITY.md`, vulnerability handling | §20–§24 |
+| [`spec/04-Security.md`](spec/04-Security.md) | OWASP Top 10:2025 & ASVS 5.0 maps, controls, fail-closed security gate, `SECURITY.md`, vulnerability handling, who runs and who decides the gate | §20–§24 |
 | [`spec/05-Aesthetics.md`](spec/05-Aesthetics.md) | Code & output aesthetics, UI design tokens (WCAG 2.2 AA) | §25–§27 |
 | [`spec/06-Process-and-Governance.md`](spec/06-Process-and-Governance.md) | The 18 principles, quality gate and record, PHP 8.4+, ecosystem, versioning, CI hardening, release integrity, the compatibility promise, migration | §28–§33 |
-| [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md) | Every correction with method + resolution | E-001 … E-102 |
+| [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md) | Every correction with method + resolution | E-001 … E-103 |
 | [`spec/08-Proof-Checklist.md`](spec/08-Proof-Checklist.md) | Verification: what is proven, with which tool | — |
 
 ## Specifications in this repository
@@ -50,7 +50,7 @@ KaririCode code follows **ARFA 1.3** (P1 immutable state · P2 reactive flow · 
 
 ## How to cite
 
-Cite by version + global section: **"KaririCode Spec v4.11.1 §8.2"** (error model), **"v4.11.1 §9.2"** (reconstitution), errata as **"E-054"**. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
+Cite by version + global section: **"KaririCode Spec v4.12.0 §8.2"** (error model), **"v4.12.0 §9.2"** (reconstitution), errata as **"E-054"**. Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
 
 ## Using it in a component
 
@@ -62,7 +62,7 @@ Declare conformance in the component's `composer.json` (§4):
     "kariricode": {
       "arfa": { "version": "1.3", "level": 1 },
       "asvs": { "version": "5.0", "level": 2 },
-      "spec": "4.11.1"
+      "spec": "4.12.0"
     }
   }
 }
@@ -72,13 +72,13 @@ Declare conformance in the component's `composer.json` (§4):
 
 ## Versioning
 
-The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.11.1**. Releases are **signed** git tags (`git tag -s v4.11.1`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
+The specification follows **Semantic Versioning**. ARFA (the architecture) and the Spec (this standard) version **independently**: ARFA bumps only when a principle is added, removed or redefined; the Spec bumps for normative content. ARFA is **1.3**; the Spec is **4.12.0**. Releases are **signed** git tags (`git tag -s v4.12.0`), as §32.2 requires. Corrections are tracked as **errata** (`E-NNN`) and made binding in place, as PHP-FIG does for PSR errata.
 
 ## Verified on every push
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs three jobs, with every action pinned to a full commit SHA:
 
-1. **`verify`** runs [`tools/verify.py`](tools/verify.py): version consistency across all files, contiguous sections, every `§` and `E-NNN` reference, balanced fences, dogfooding (the spec's PHP obeys its own antipattern bans), and that `manifest.json` matches the text.
+1. **`verify`** runs [`tools/verify.py`](tools/verify.py): version consistency across all files, contiguous sections, every `§` and `E-NNN` reference, balanced fences, dogfooding (the spec's PHP obeys its own antipattern bans), and that `manifest.json` matches the text. It then runs the tests beside it, among them those of the program that decides the security gate.
 2. **`php-examples`** runs [`tools/php_snippets.py`](tools/php_snippets.py) on PHP 8.4 and 8.5: every PHP example in the spec must compile, link and load without a single warning.
 3. **`markdown`** lints every Markdown file with markdownlint.
 
@@ -87,13 +87,16 @@ Run them locally (Python ≥ 3.9; PHP ≥ 8.4 for `php_snippets.py`):
 ```bash
 python3 tools/manifest.py   # after editing the text: rewrites manifest.json
 python3 tools/verify.py
+python3 tools/test_security_receipt.py
 python3 tools/php_snippets.py
 npx markdownlint-cli2@0.23.2 "**/*.md"
 ```
 
 ## For tools: the manifest and releases
 
-[`manifest.json`](manifest.json) carries what tools need: the version and status of ARFA and of the Spec, every document with its SHA-256, and the rules read from the text (ARFA principles and levels, the §13 budgets, the §29.1 criteria, the §24 policy, the `extra.kariricode` declarations). `tools/manifest.py` writes it from the text and `tools/verify.py` fails when it is stale, so it cannot drift from the prose.
+[`manifest.json`](manifest.json) carries what tools need: the version and status of ARFA and of the Spec, every document with its SHA-256, and the rules read from the text (ARFA principles and levels, the §13 budgets, the §29.1 criteria, the §24 policy and the files of a security receipt, the `extra.kariricode` declarations). `tools/manifest.py` writes it from the text and `tools/verify.py` fails when it is stale, so it cannot drift from the prose.
+
+[`tools/verify_security_receipt.py`](tools/verify_security_receipt.py) decides gate G6 of a component from the receipt of one exact revision (§24.7), whatever tool ran the checks. It needs Python and git, and ends 0 (passed), 1 (failed) or 2 (incomplete).
 
 A signed tag `vX.Y.Z` runs [`release.yml`](.github/workflows/release.yml): it checks that GitHub verified the signature, builds the package, attests it with build provenance and publishes a GitHub Release with the package, `manifest.json` and `SHA256SUMS`. The sites (KaririCode-PHP/documentation) and KaririCode Devkit read the specifications from this repository, pinned by revision and hash, instead of keeping copies.
 

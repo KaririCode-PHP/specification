@@ -308,6 +308,15 @@ def asvs_minimums(x: Extractor, security: str) -> dict:
     return {"default": default, "components": dict(sorted(components.items()))}
 
 
+def receipt_files(x: Extractor, security: str) -> list:
+    """§24.7: the files of a security receipt, from the first cells of its table."""
+    table = section(security, "**The receipt** is one directory", "**The evidence document** ")
+    names = [name for cell in re.findall(r"^\| (`[^|]+) \|", table, re.M) for name in re.findall(r"`([^`]+)`", cell)]
+    if "SHA256SUMS" not in names or len(names) != len(set(names)):
+        x.problems.append("manifest: §24.7 files of the receipt not found")
+    return names
+
+
 def cognitive_reference(x: Extractor, standards: str) -> str | None:
     references = re.findall(r"numerical reference is `tomasvotruba/cognitive-complexity` version `([^`]+)`", standards)
     if len(references) != 1 or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", references[0]):
@@ -424,6 +433,7 @@ def rules(x: Extractor) -> dict:
                            for result in ("passed", "failed", "incomplete")},
             "asvsLevels": [int(n) for n in re.findall(r"^\| \*\*L(\d)\*\* \|", security, re.M)],
             "asvsMinimums": asvs_minimums(x, security),
+            "receiptFiles": receipt_files(x, security),
         },
         "documentation": documentation(x, standards),
         "compatibility": compatibility(x, process),

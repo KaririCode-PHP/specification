@@ -1,6 +1,6 @@
-# KaririCode Specification V4.11.1 — Part IV — Security
+# KaririCode Specification V4.12.0 — Part IV — Security
 
-> **KaririCode Specification V4.11.1 · ARFA 1.3** — §20–§24: Security Philosophy, OWASP Top 10:2025 & ASVS 5.0 maps, Controls, the fail-closed Security Gate, `SECURITY.md`, Vulnerability Handling. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.12.0 · ARFA 1.3** — §20–§24: Security Philosophy, OWASP Top 10:2025 & ASVS 5.0 maps, Controls, the fail-closed Security Gate, `SECURITY.md`, Vulnerability Handling, and who runs and who decides the gate. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -69,7 +69,7 @@ Each prohibition names the weakness it prevents (MITRE CWE), so a finding can be
 
 ## 24. Security Conformance Gate
 
-A component does not ship unless: its declared **ASVS level** requirements are documented and tested (§24.5); a **threat model** exists (§24.5); the **supply-chain** controls hold (§32.1, §32.2); the **fail-closed** suite passes (inject faults into security paths; assert deny/reject); and the **automated checks** of §24.2 end `passed` under §24.1–§24.4. Gate G6 (§29.3) is this gate. The reference implementation is KaririCode Devkit 1.5.0 (`kcode security:scan`, `kcode secret:scan`, `kcode assure`); another toolchain conforms when it meets the same rules.
+A component does not ship unless: its declared **ASVS level** requirements are documented and tested (§24.5); a **threat model** exists (§24.5); the **supply-chain** controls hold (§32.1, §32.2); the **fail-closed** suite passes (inject faults into security paths; assert deny/reject); and the **automated checks** of §24.2 end `passed` under §24.1–§24.4. Gate G6 (§29.3) is this gate. KaririCode Devkit (`kcode security:scan`, `kcode secret:scan`; since 1.5.0) is the reference executor of the automated checks; another toolchain conforms when it meets the same rules. No executor decides the gate, and no component waits for a release of one (§24.7).
 
 ### 24.1 Verdict: passed, failed or incomplete  *(E-054)*
 
@@ -114,7 +114,7 @@ A security run that gates a release leaves evidence another machine can check:
 
 - **Normalized findings.** Each finding records the tool, its version and SHA-256, the rule, the category, the subject (a relative path and line for source), the severity (`unknown`, `info`, `low`, `medium`, `high`, `critical`), the confidence, and the CWE or CVE when known. Its fingerprint is the SHA-256 of a canonical identity subset, so a finding keeps its id across runs.
 - **Bound context.** The record binds the revision, the SHA-256 of the source, whether the tree was dirty, the run id, and the digests of the configuration and of the policy; a record presented for another context is rejected.
-- **Recomputed decision.** Verification recomputes the decision from the recorded reports against a SHA-256 supplied apart from the record. A recorded verdict is never trusted, and a verified record can still hold a failed or incomplete run.
+- **Recomputed decision.** Verification recomputes the decision from the recorded reports against a SHA-256 supplied apart from the record, with a program that shares no code with the one that wrote it (§24.7). A recorded verdict is never trusted, and a verified record can still hold a failed or incomplete run.
 - **Formats.** One JSON record, plus SARIF 2.1.0 for code-scanning tools; raw tool output and secret values stay out.
 - **Limits.** A digest is a consistency check, not a signature: whoever can replace both the record and its digest can replace the result, so the digest travels apart from the files (for example, as a CI job output).
 
@@ -145,9 +145,52 @@ Maintainers handle a report in this order, after ISO/IEC 30111 (handling) and IS
 
 **Targets, not guarantees:** acknowledgement within 7 calendar days and triage within 14. Exploited vulnerabilities and exposed credentials come first.
 
----
+### 24.7 Who runs the gate, and who decides  *(E-103)*
+
+The gate belongs to this specification, not to a tool. Four parties take part, and none does the work of another:
+
+| Party | Its part | Its limit |
+| --- | --- | --- |
+| This specification | the checks (§24.2), the results (§24.1), the rules of the policy (§24.3), the receipt below and the program that verifies it | it approves no release |
+| The component | its threat model and ASVS map (§24.5), its fail-closed suite, its locks, its SBOM and the receipt it publishes | it supplies no policy, configuration or executable that judges it, and does not verify its own receipt |
+| The executor | runs every check on one exact revision and writes the receipt | it decides nothing: the verdict it states is compared, never trusted |
+| The owner | approves the policy, the configuration and the executor, each by its SHA-256; chooses where the run happens; verifies the receipt | the owner accepts no verdict that was not recomputed |
+
+**The executor can be replaced.** KaririCode Devkit is the reference executor and has no authority over a release. To obtain its evidence, a component never waits for a release, a branch or a pull request of an executor, or of any repository but its own. The owner admits another executor, or another version of one, by its version and SHA-256, once two things are shown. On a candidate that an admitted executor passed and on one that it failed, the new one reports the same decision and the same blocking findings. Its receipts are refused when a check was left out, when they name another revision and when a byte changed. A rule engine is admitted on its own (§24.2).
+
+**Where it runs.** The candidate cannot change the place that judges it: a machine of the owner, a workflow of another repository, or a workflow that runs from the protected default branch and follows §32.1. The run starts from a clean checkout of the exact revision and writes outside that checkout. The fail-closed suite is the candidate's own code, so it runs after every other check and cannot write to the receipt. A run that the candidate's own branch defines is a useful check before review, and never a receipt.
+
+**The receipt** is one directory, enough for another machine to decide without running a check again:
+
+| File | Holds |
+| --- | --- |
+| `target.txt` | the line `repository=OWNER/NAME` |
+| `source.txt` | the lines `revision=`, `tree=` and `source_sha256=`; the last is the SHA-256 of `git archive --format=tar` of the revision |
+| `locks.sha256` | the SHA-256 of `composer.lock`, of `devkit.lock` and, when the run installed the toolchain, of `.kcode/composer.lock`, as `sha256sum` writes them |
+| `security-config.json`, `security-policy.json` | the configuration and the policy the owner approved, byte for byte |
+| `security-evidence.json` | the evidence document, below |
+| `security-scan.exit`, `secret-scan.exit`, `secret-selftest.exit`, `fail-closed.exit` | the exit status of each run (§24.1), as one number |
+| `fail-closed.log` | the output of the fail-closed suite, whose summary shows that at least one test ran |
+| `SHA256SUMS` | the SHA-256 of every other file, as `sha256sum` writes them; the owner takes the digest of this file from the run, apart from the directory (§24.4) |
+
+**The evidence document** has version 1.0, which KaririCode Devkit introduced and this specification owns from now on. It is one JSON object without whitespace between its parts, its fields in the order given, non-ASCII characters escaped and slashes not, so the same facts always give the same bytes:
+
+| Field | Holds | Rule |
+| --- | --- | --- |
+| `context` | the version of the document, the revision, the SHA-256 of the source, whether the tree was dirty, the id of the run, and the SHA-256 of the configuration and of the policy in their normalized form | equals what the verifier measured, the id of the run aside; a dirty tree is refused |
+| `scope` | the SHA-256 of the context | every report carries it |
+| `reports` | for each provider: its id, version, SHA-256, scope, status and findings (§24.4) | each required provider appears once, with the approved version and SHA-256, and its status is `complete` |
+| `decision` | whether the run passed, and each reason against it | equals what the verifier computes |
+
+**The decision.** `tools/verify_security_receipt.py` of this specification decides, and states the grammar of every field. It takes the digests of `SHA256SUMS`, of the configuration and of the policy from its caller, measures the candidate in a checkout its caller made, applies §24.1 to §24.3 to the recorded reports, and ends `passed`, `failed` or `incomplete`. A receipt that states another verdict than the recomputed one is `incomplete`. Another verifier conforms when it gives the same result on every case of `tools/test_security_receipt.py`: passed, failed, incomplete, stale and tampered.
+
+**How long a receipt holds.** The verifier decides on the revision that the receipt names. The decision also holds for a merge commit with the tree it states, because both contain the same files. For another tree, lock, policy or configuration, which pins the executables, the receipt is stale, and that is `incomplete`. An exact receipt is reused as it is: a new release of an executor or of this specification asks for no second run, unless it changes a rule of §24.1 to §24.3. Advisories are published after a run, so the CI of the released revision still audits both locks (§32.1).
+
+**What a release publishes.** The receipt, next to the SBOM (§32.2), and a note that names the executor with its version and SHA-256, the release of this specification whose verifier decided, the SHA-256 of `SHA256SUMS`, and the merge commit when the candidate was another revision.
 
 ---
 
-*KaririCode Specification **V4.11.1** — ARFA 1.3. Module: Part IV — Security. Part of the KaririCode Specification V4.11.1; index: `00-README.md`.*
+---
+
+*KaririCode Specification **V4.12.0** — ARFA 1.3. Module: Part IV — Security. Part of the KaririCode Specification V4.12.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
