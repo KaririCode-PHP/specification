@@ -2,10 +2,22 @@
 
 All notable changes to the KaririCode Specification are recorded here at a high
 level. The **full, normative errata** (with method and resolution for every
-correction, `E-001 … E-102`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
+correction, `E-001 … E-103`) live in [`spec/07-Changelog-and-Errata.md`](spec/07-Changelog-and-Errata.md).
 
 This project adheres to [Semantic Versioning](https://semver.org). ARFA (the
 architecture) versions independently of the Spec; it is currently **1.3**.
+
+## [4.12.0] — 2026-12-30
+
+### Specification (erratum E-103)
+
+- **E-103:** §24.7 separates who runs the security gate from who decides it. KaririCode Devkit stays the reference executor and has no authority over a release: a component waits for evidence of its own revision, and never for a release, a branch or a pull request of an executor. The section defines the receipt a run leaves, version 1.0 of its evidence document, where a run may happen, how long a receipt holds and what a release publishes. The fail-closed suite, which is the candidate's own code, can no longer write to the receipt. No check, threshold, provider, pin or signature changes, and no released version is scanned again. ARFA stays 1.3.
+- `tools/verify_security_receipt.py` decides the gate from a receipt. It shares no code with an executor and trusts no verdict that a receipt states.
+
+### Repository
+
+- CI runs `tools/test_security_receipt.py`: evidence documents that Devkit 1.15.0 wrote and decided, and receipts that are passed, failed, incomplete, stale and tampered.
+- `manifest.json` lists the files of a receipt in `rules.security.receiptFiles`.
 
 ## [4.11.1] — 2026-12-29
 

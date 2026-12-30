@@ -1,6 +1,6 @@
-# KaririCode Specification V4.11.1 — Part VI — Process & Governance
+# KaririCode Specification V4.12.0 — Part VI — Process & Governance
 
-> **KaririCode Specification V4.11.1 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
+> **KaririCode Specification V4.12.0 · ARFA 1.3** — §28–§33: The 18 Principles, Quality Gate and Record, PHP 8.4+, Ecosystem, Versioning, CI Hardening, Release Integrity and the Compatibility Promise, Migration. Section numbers (§) are global across the whole specification; the index `00-README.md` maps every § to its module. Errata (E-0NN) live in `07-Changelog-and-Errata.md`.
 
 ---
 
@@ -32,7 +32,7 @@ Each check keeps its Composer script name, so CI and a local run call the same t
 | Mutation | `composer mutation` → `kcode run infection` | MSI ≥ 80% and covered-code MSI ≥ 80% on domain (§19.4); legacy per §19.7 grace; the closed Contract 3.0 declaration-only proof in §19.4 (E-102) establishes non-applicability, not a passing MSI |
 | Conformance | `composer test-conformance` → `kcode test --testsuite=conformance` | all rules pass (§29.2) |
 | Type coverage | `composer psalm` → `kcode run psalm` | `errorLevel="1"`, zero errors, no baseline; an issue type is suppressed in `psalm.xml`, or a finding inline (`@psalm-suppress`, `@var` on an expression), only for a documented tool limitation |
-| Security | `composer security` → `kcode security:scan` and `kcode secret:scan` | the gate of §24 ends `passed` (§24.1) |
+| Security | `composer security` → `kcode security:scan` and `kcode secret:scan` | the gate of §24 ends `passed` (§24.1); for a release, decided from its receipt (§24.7) |
 
 ### 29.2 Conformance test rules
 
@@ -47,15 +47,15 @@ No serialization methods on domain objects; no `fromArray()`/setters on domain o
 | G3 | No P0 in manual review | No |
 | G4 | `arfa.level` **and** `asvs.level` declared | Yes |
 | G5 | Zero known antipatterns (§18) | Yes |
-| G6 | Security gate (§24) ends `passed` (§24.1) | Yes |
+| G6 | Security gate (§24) ends `passed` (§24.1), decided from the receipt of the exact revision (§24.7) | Yes |
 
 A non-PHP documentation portal is admitted under §17.7; the component gates above remain binding on every PHP component. Its record includes the scope and applicability decision, not a fictitious PHP-component verdict.
 
 ### 29.4 Quality record  *(E-053)*
 
-Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V4110` for this version), written from measured runs:
+Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V4120` for this version), written from measured runs:
 
-- **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured.
+- **Status:** PASS or FAIL of the automated gates (G1, G4, G5, G6), the date, the component version and the revision measured. The record is part of the tree, so it cannot hold the receipt of its own revision: for G6 it says where the release publishes it (§24.7).
 - **Standards:** the Spec version and the ARFA and ASVS levels declared (§4).
 - **Gates:** one row per §29.1 check with the command, the budget, the measured value and the result; accepted baselines are listed with their reasons. The instruction counts give each lane its count, its mode and the PHP version (§13.4).
 - **Reproduction:** the CI run, or the evidence, that repeats the measurement.
@@ -63,7 +63,7 @@ Each release carries `docs/quality/QD-V<spec>-COMPLIANCE.md` (`QD-V4110` for thi
 
 For the separate portal profile of §17.7, the quality record lists the mandatory portal controls, their exact evidence and the explicitly approved applicability decisions instead of reporting non-existent PHP component gates or levels as passing. The record distinguishes readiness for artifact promotion from completed publication verification.
 
-Machine evidence is optional and complements the record for PHP components; the independent control evidence of §17.7 remains mandatory for the portal: `kcode assure --evidence=<dir>`, given the revision, the source SHA-256 and the state, writes a summary that `kcode assure --verify` checks against a digest carried apart from it. A verified summary is not an approval, since it can record a failed or incomplete run, and its digest is a consistency check, not a signature (§24.4).
+Machine evidence is optional and complements the record for PHP components; the independent control evidence of §17.7 remains mandatory for the portal: `kcode assure --evidence=<dir>`, given the revision, the source SHA-256 and the state, writes a summary that `kcode assure --verify` checks against a digest carried apart from it. A verified summary is not an approval, since it can record a failed or incomplete run, and its digest is a consistency check, not a signature (§24.4). That option does not cover the security receipt, which every release has (§24.7).
 
 ## 30. PHP 8.4+ Required Features
 
@@ -111,16 +111,17 @@ CI runs untrusted input (pull requests, dependencies, actions) next to the repos
 
 For the documentation-portal profile (§17.7), the dependency installation and audit in item 7 and the toolchain identity in item 8 refer to its actual declared lock and pinned tools. The remaining workflow controls are unchanged; a PHP component still follows the Composer requirements.
 
-Where the gates run, in CI or in a local pre-push hook, is the project's choice; a release is admitted only on a passing run of the exact revision it publishes (§32.2).
+Where the gates run, in CI or in a local pre-push hook, is the project's choice, except for the security gate of a release (§24.7); a release is admitted only on a passing run of the exact revision it publishes (§32.2).
 
 ### 32.2 Release integrity  *(E-057)*
 
 - **Tags.** A release is a signed tag (`git tag -s`) on the revision whose gates passed. A library is installed from its tag through Composer, so the signed tag is its release artifact.
 - **Built artifacts** (a PHAR, an archive, an image) are published with a `sha256sum` checksum written by the job that built them, and with a build-provenance attestation: on GitHub, an artifact attestation, a SLSA provenance statement signed through Sigstore. Before publication the attestation is verified for these bytes and for the expected repository, revision, ref and workflow. A mismatch rejects the release; an input that cannot be verified leaves it unadmitted (`incomplete`, §24.1).
 - **SBOM.** Every release has a CycloneDX 1.5 (or later) document generated from the locks (`kcode sbom`), with each component's scope (runtime, development, toolchain), the dependency graph and the licenses. A requirement that the locks do not resolve blocks the release.
+- **Security receipt.** Every release publishes the receipt that decided its security gate (§24.7).
 - **Limits.** A checksum shows that the bytes did not change after the build, not who built them; an attestation names the workflow run that built them from which revision, not that the source or the build is free of defects. This specification claims no SLSA level; GitHub documents that its artifact attestations alone provide SLSA v1.0 Build Level 2.
 
-The reference implementation is `kcode security:release` of the reference toolchain (§29.1), which admits a built artifact on five controls: its checksum, its attestation, the `security:scan` evidence of its revision, the SBOM and the license review.
+The reference implementation is `kcode security:release` of the reference toolchain (§29.1), which admits a built artifact on five controls: its checksum, its attestation, the `security:scan` evidence of its revision, the SBOM and the license review. Another implementation conforms when it checks the same five.
 
 ### 32.3 Compatibility promise  *(E-064)*
 
@@ -187,7 +188,17 @@ requirements remain applicable, with the closed §19.4 proof determining
 mutation applicability only if the entire production scope is
 declaration-only.
 
-## 33. Migration from V4.11.0
+## 33. Migration from V4.11.1
+
+*V4.12.0 is a minor: it says who runs the security gate, who decides it and what a run leaves behind (§24.7), so that a component waits for evidence of its own revision and for nothing in the repository of an executor (E-103). No check, threshold, provider, pin or signature changes. ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
+
+1. **Receipts that exist (E-103).** The receipts written since KaririCode Devkit 1.15.0 already have the form of §24.7. They hold for their revisions, and no released version is scanned again.
+2. **The run (E-103).** Run the approved checks for the next candidate in a place that meets §24.7, where the candidate's own tests run last and cannot write to the receipt. A commit, a pull request or a release in the repository of an executor is no longer a step of a component's release.
+3. **The decision (E-103).** Decide with `tools/verify_security_receipt.py` from a checkout of the signed tag `v4.12.0` or later, and publish what §24.7 asks.
+4. **Quality record.** Write `docs/quality/QD-V4120-COMPLIANCE.md` for the next release; for G6 it says where the release publishes the receipt (§29.4).
+5. **The pilot.** Until 2026-12-29 the runs started from a branch of `KaririCode-PHP/devkit`, which still holds the approved configuration, policy and scripts. The owner moves them, unchanged, to a place that meets §24.7 before that branch is deleted.
+
+### Migration from V4.11.0 (carried forward)
 
 *V4.11.1 records only the Contract 3.0 retirement and declaration-only
 proof (E-102). ARFA stays 1.3; no general compatibility or quality
@@ -203,7 +214,7 @@ threshold changes.*
 
 *V4.11.0 is a minor: it makes the README of an implemented library show what the library can do before how to install it (§17.2), grounded in two revisions of the README of `kariricode/nosql` that document the same runtime (E-101). No gate is withdrawn and no threshold changes; a placeholder and an unreleased library owe less than V4.10.3 asked of them (§17.2). ARFA stays 1.3. Apply these steps, then the carried-forward lists.*
 
-1. **README (E-101).** An implemented library writes the introduction, *Overview* and *Features* that §17.2 describes, from its public types and commands, its supported integrations and its guides, in the README and in its translation where there is one, before it declares `"spec": "4.11.1"`. On 2026-12-28, of the 60 implemented libraries whose repositories are not archived, 2 had both sections, 31 only *Overview*, 17 only *Features* and 10 neither (proof checklist F28).
+1. **README (E-101).** An implemented library writes the introduction, *Overview* and *Features* that §17.2 describes, from its public types and commands, its supported integrations and its guides, in the README and in its translation where there is one, before it declares `"spec": "4.12.0"`. On 2026-12-28, of the 60 implemented libraries whose repositories are not archived, 2 had both sections, 31 only *Overview*, 17 only *Features* and 10 neither (proof checklist F28).
 2. **First screen (E-101).** Move release notes, gate results and links to quality records out of the introduction and *Status*, to *Conformance* or the CHANGELOG.
 3. **Quality record.** Write `docs/quality/QD-V4110-COMPLIANCE.md` for the next release, with the reviewer's decision on the README under *Not automated* (§29.4).
 
@@ -322,5 +333,5 @@ threshold changes.*
 
 ---
 
-*KaririCode Specification **V4.11.1** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.11.1; index: `00-README.md`.*
+*KaririCode Specification **V4.12.0** — ARFA 1.3. Module: Part VI — Process & Governance. Part of the KaririCode Specification V4.12.0; index: `00-README.md`.*
 *© 2025–2026 Walmir Silva. MIT. Security: OWASP ASVS 5.0 · Top 10:2025 · NIST SP 800-63-4. Formatting: PER Coding Style 3.1.*
